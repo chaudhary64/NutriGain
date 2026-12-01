@@ -17,46 +17,7 @@ import {
   Bar,
   Legend,
 } from "recharts";
-
-/* ============ Geist Admin — ink, hairline, mono eyebrows ============ */
-const ADM_CSS = `
-.adm{color:var(--t1);font-family:inherit}
-.adm-h1{font-size:24px;font-weight:600;letter-spacing:-.03em;color:var(--t1);margin:0}
-.adm-ava{width:56px;height:56px;border-radius:var(--ng-r-md,12px);background:var(--sunken);border:1px solid var(--line);color:var(--t1);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;flex-shrink:0}
-.adm-grid{display:grid;grid-template-columns:1fr;gap:16px}
-@media(min-width:768px){.adm-grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1024px){.adm-grid{grid-template-columns:repeat(4,1fr)}}
-.adm-stat{background:var(--card);border:1px solid var(--line);border-radius:var(--ng-r-md,12px);padding:18px}
-.adm-stat-lbl{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
-.adm-stat-lbl svg{color:var(--t3);stroke-width:1.5}
-.adm-stat b{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em;color:var(--t1);margin-top:10px;font-variant-numeric:tabular-nums}
-.adm-stat small{display:block;font-size:12px;font-weight:400;color:var(--t3);margin-top:4px}
-.adm-sec{padding:20px}
-.adm-sec h3{font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--t1);margin:0 0 16px}
-.adm-m4{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:768px){.adm-m4{grid-template-columns:repeat(4,1fr)}}
-.adm-metric{text-align:center;padding:16px 12px;background:var(--sunken);border-radius:var(--ng-r-sm,6px)}
-.adm-metric span{display:block;font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
-.adm-metric b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--t1);margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-/* Macro colour lives in the charts, not the numbers — keep the metric ink. */
-.adm-metric b.cal,.adm-metric b.pro,.adm-metric b.car,.adm-metric b.fat{color:var(--t1)}
-.adm-logs{display:flex;flex-direction:column;gap:12px}
-.adm-log{background:var(--card);border:1px solid var(--line);border-radius:var(--ng-r-md,12px);padding:16px;cursor:pointer;transition:border-color .15s ease}
-.adm-log:hover{border-color:var(--faint)}
-.adm-log-date{font-size:14px;font-weight:500;letter-spacing:-.01em;color:var(--t1);margin:0}
-.adm-log-sub{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-top:3px}
-.adm-log-grid{display:grid;grid-template-columns:repeat(4,auto);gap:22px}
-.adm-log-grid span{display:block;font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
-.adm-log-grid b{display:block;font-size:15px;font-weight:600;color:var(--t1);font-variant-numeric:tabular-nums;margin-top:2px}
-.adm-log-grid b.cal,.adm-log-grid b.pro,.adm-log-grid b.car,.adm-log-grid b.fat{color:var(--t1)}
-.adm-meal{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--sunken);padding:13px 15px;border-radius:var(--ng-r-sm,6px);margin-bottom:8px}
-.adm-meal b{font-size:13px;font-weight:500;color:var(--t1)}
-.adm-meal p{font-size:12px;font-weight:400;color:var(--t3);margin:2px 0 0}
-.adm-meal-v{display:flex;gap:14px;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--t2)}
-.adm-meal-v .cal,.adm-meal-v .pro,.adm-meal-v .car,.adm-meal-v .fat{color:var(--t2)}
-.adm-empty{padding:34px 16px;text-align:center;font-size:13px;font-weight:400;color:var(--t3);background:var(--sunken);border-radius:var(--ng-r-md,12px)}
-.adm .adm-sub{font-size:13px;font-weight:400;color:var(--t2);margin-top:2px}
-`;
+import "./member.css";
 
 /* Meridian stroke icons */
 const I = {
@@ -175,7 +136,6 @@ export default function UserDetailPage() {
 
   return (
     <>
-      <style>{ADM_CSS}</style>
 
       <div className="adm ng-container py-8">
         {/* User info card */}

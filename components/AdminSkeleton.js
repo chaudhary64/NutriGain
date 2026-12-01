@@ -10,7 +10,7 @@ import { Sk, SkFrame } from "@/components/Skeleton";
  *
  * The shapes are the console's own — masthead, the three-way tab switcher, the
  * directory table — rather than a generic card stack. The admin visual
- * language lives in each page's ADM_CSS, which is exactly what has not
+ * language lives in app/admin/admin.css, which is exactly what has not
  * rendered yet, so this frame leans on the .m-sk-* vocabulary instead: those
  * rules carry their own --sk-* tokens and read correctly outside any page
  * scope.

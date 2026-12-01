@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MICRO_KEYS, MICRO_NUTRIENTS } from "@/lib/micros";
 import { MEAL_TYPES } from "@/lib/constants";
+import "./food-sheet.css";
 
 /* ------------------------------------------------------------------ */
 /* FoodSheet — one sheet for the three ways a food enters the log.     */
@@ -17,78 +18,6 @@ import { MEAL_TYPES } from "@/lib/constants";
 /* trigger. Bottom sheet on a phone, centred card on a desk — the same  */
 /* rules the nutrition label already uses.                             */
 /* ------------------------------------------------------------------ */
-
-const SHEET_CSS = `
-.ml-fs{margin:auto;width:min(470px,calc(100vw - 32px));max-height:min(88vh,760px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--t1);box-shadow:var(--ng-shadow-2)}
-/* margin:auto is set here because the project reset zeroes it, and a dialog
-   without it lands in the top-left corner instead of the middle. */
-.ml-fs[open]{display:flex;flex-direction:column;animation:ml-fs-in .18s ease}
-.ml-fs::backdrop{background:rgba(9,9,9,.34);-webkit-backdrop-filter:blur(8px) saturate(.85);backdrop-filter:blur(8px) saturate(.85)}
-.ml-fs-h{display:flex;align-items:flex-start;gap:12px;padding:17px 16px 14px 18px;border-bottom:1px solid var(--line)}
-.ml-fs-h>div{min-width:0}
-.ml-fs-eyebrow{font-family:var(--font-mono);font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
-.ml-fs-title{margin:3px 0 0;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:break-word;outline:none}
-.ml-fs-sub{margin:3px 0 0;font-size:11.5px;line-height:1.5;color:var(--t3)}
-.ml-fs-x{flex:none;width:28px;height:28px;margin:-3px -4px 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:6px;background:none;color:var(--t3);cursor:pointer;transition:.15s}
-.ml-fs-x:hover{color:var(--t1);background:var(--sunken);border-color:var(--line)}
-.ml-fs-x:focus-visible{outline:2px solid var(--t1);outline-offset:1px}
-.ml-fs-body{flex:1;min-height:0;overflow:auto;padding:16px 18px 18px}
-.ml-fs-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
-.ml-fs-lbl{display:block;font-size:11px;font-weight:500;color:var(--t2);margin-bottom:5px}
-.ml-fs-in{width:100%;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 10px;font-family:inherit;font-size:13px;color:var(--t1);outline:none;transition:border-color .15s,box-shadow .15s}
-.ml-fs-in::placeholder{color:var(--faint)}
-.ml-fs-in:focus{border-color:var(--t1);box-shadow:0 0 0 3px rgba(0,112,243,.16)}
-.ml-fs-macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.ml-fs-suffix{position:relative}
-.ml-fs-suffix .ml-fs-in{padding-right:24px;-moz-appearance:textfield}
-.ml-fs-suffix .ml-fs-in::-webkit-outer-spin-button,.ml-fs-suffix .ml-fs-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.ml-fs-suffix span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-size:9.5px;color:var(--t3);pointer-events:none}
-/* A soft check, never a gate: labels round, fibre is excluded from 4/4/9 and
-   food-specific energy factors differ, so a mismatch is information. */
-.ml-fs-note{margin:9px 0 0;font-size:10.5px;line-height:1.5;color:var(--t3);font-variant-numeric:tabular-nums}
-.ml-fs-more{margin-top:15px;border-top:1px solid var(--line);padding-top:13px}
-/* The day sits beside the slot because "Save & log" writes to whatever day the
-   page is showing — on a back-dated page that has to be visible, not assumed. */
-.ml-fs-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.ml-fs-row .ml-fs-lbl{margin-bottom:0}
-.ml-fs-when{font-family:var(--font-mono);font-size:10px;color:var(--t3);white-space:nowrap}
-.ml-fs-when.is-past{color:var(--t2)}
-.ml-fs-toggle{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font-family:inherit;font-size:11.5px;font-weight:500;color:var(--t2);cursor:pointer}
-.ml-fs-toggle:hover{color:var(--t1)}
-.ml-fs-toggle:focus-visible{outline:2px solid var(--t1);outline-offset:2px;border-radius:3px}
-.ml-fs-toggle svg{width:12px;height:12px;transition:transform .18s ease}
-.ml-fs-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
-.ml-fs-micros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.ml-fs-micros .ml-fs-lbl{font-size:10.5px;color:var(--t3)}
-.ml-fs-slots{display:flex;gap:4px;margin-top:10px}
-/* Four slots share one row; the label shrinks before the target does. */
-.ml-fs-slot{flex:1;min-width:0;height:34px;padding:0 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-family:inherit;font-size:11.5px;font-weight:500;color:var(--t3);cursor:pointer;transition:.15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ml-fs-slot:hover{color:var(--t1)}
-.ml-fs-slot.on{border-color:var(--t1);background:var(--sunken);color:var(--t1)}
-.ml-fs-slot:focus-visible{outline:2px solid var(--t1);outline-offset:1px}
-.ml-fs-err{margin:11px 0 0;font-size:11.5px;line-height:1.5;color:var(--red)}
-.ml-fs-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 18px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-.ml-fs-btn{height:38px;padding:0 15px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-family:inherit;font-size:12.5px;font-weight:500;color:var(--t1);cursor:pointer;transition:.15s;white-space:nowrap}
-.ml-fs-btn:hover{background:var(--sunken)}
-.ml-fs-btn:focus-visible{outline:2px solid var(--t1);outline-offset:1px}
-.ml-fs-btn:disabled{opacity:.5;cursor:default}
-.ml-fs-btn.is-primary{border-color:var(--ac);background:var(--ac);color:var(--on-ac)}
-.ml-fs-btn.is-primary:hover{background:var(--ach)}
-.ml-fs-btn.is-danger{margin-right:auto;border-color:transparent;background:none;color:var(--red);padding-left:0}
-.ml-fs-btn.is-danger:hover{background:none;text-decoration:underline}
-.ml-fs-gap{margin-left:auto}
-@keyframes ml-fs-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
-@media(max-width:640px){
-  .ml-fs{width:100%;max-width:none;margin:auto 0 0;border-radius:14px 14px 0 0;border-bottom:0;max-height:90vh}
-  .ml-fs[open]{animation:ml-fs-up .22s cubic-bezier(.2,.8,.2,1)}
-  .ml-fs-macros{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ml-fs-foot .ml-fs-btn{flex:1;justify-content:center}
-  .ml-fs-btn.is-danger{flex:none}
-}
-@keyframes ml-fs-up{from{opacity:.5;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.ml-fs[open]{animation:none}}
-body:has(.ml-fs[open]){overflow:hidden}
-`;
 
 const SLOT_LABEL = {
   breakfast: "Breakfast",
@@ -344,7 +273,6 @@ export default function FoodSheet({
 
   return (
     <>
-      <style>{SHEET_CSS}</style>
       <dialog
         ref={dialogRef}
         className="ml-fs"

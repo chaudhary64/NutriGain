@@ -1,0 +1,208 @@
+/* Gym (/dashboard/gym) — page-local rules.
+
+   The first block re-points shared Meridian pieces for this surface (chart
+   chrome, ghost buttons, toasts); the block after it lays out the session and
+   record UI. */
+
+.gym{color:var(--t1)}
+.gym{background:var(--paper)}
+/* Theme-aware chart + heatmap chrome (overrides SVG presentation attrs) */
+.gym .recharts-cartesian-grid line{stroke:var(--track)!important}
+.gym .recharts-dot{fill:var(--card)!important}
+.gym .recharts-line-curve{stroke:var(--ac)}
+.gym .recharts-cartesian-axis-tick text{fill:var(--t3)}
+.gym .m-btn-ghost{border:1px solid var(--line);color:var(--t1);background:var(--card)}
+.gym .m-btn-ghost:hover{background:var(--sunken)}
+.gym .m-sep{height:1px;background:var(--line)}
+.gym-toast{position:fixed;bottom:24px;right:24px;z-index:var(--pop-z-toast, 80);display:flex;flex-direction:column;gap:10px;width:calc(100% - 48px);max-width:380px}
+.gym-toast-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--ng-r-md,12px);border:1px solid var(--line);background:color-mix(in srgb, var(--card) 88%, transparent);-webkit-backdrop-filter:var(--pop-blur, blur(16px) saturate(1.4));backdrop-filter:var(--pop-blur, blur(16px) saturate(1.4));box-shadow:var(--ng-shadow-2,0 2px 2px rgba(0,0,0,.04),0 8px 16px -4px rgba(0,0,0,.08))}
+.gym-toast-item.err{background:color-mix(in srgb, var(--red-soft) 88%, transparent);border-color:var(--red-soft-b)}
+.gym-toast-item p{font-size:13px;color:var(--t1);flex:1;line-height:1.45}
+.gym-toast-item.err p{color:var(--red)}
+.gym-toast-dot{width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0}
+.gym-toast-item.err .gym-toast-dot{background:var(--red)}
+.gym-toast-x{flex-shrink:0;position:relative;color:var(--t3);background:none;border:0;cursor:pointer;padding:4px;border-radius:6px}
+.gym-toast-x::after{content:"";position:absolute;inset:-6px}
+.gym-toast-x:hover{color:var(--t1);background:var(--sunken)}
+.gym .rt-cell{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:var(--ng-r-sm,6px);font-size:13px;border:1px solid transparent}
+.gym .rt-cell:hover{background:var(--paper)}
+.gym .m-card{min-width:0}
+
+/* Gym-page chrome, loaded after Meridian: the inline dataset-failure
+   notice and the session/record layout below. */
+
+
+.gym .st-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--red-soft-b);background:var(--red-soft);border-radius:var(--ng-r-sm,6px);font-size:12px;font-weight:400;color:var(--red);margin-bottom:12px}
+.gym .st-notice button{flex-shrink:0;background:var(--red);color:#fff;border:0;border-radius:var(--ng-r-sm,6px);font-size:12px;font-weight:500;padding:5px 10px;cursor:pointer}
+.gym .st-notice button:hover{filter:brightness(1.08)}
+/* ==========================================================================
+   Session — training first. The board is the page; the plan follows.
+   Masthead over a full-width session ledger, one exercise open at a time.
+   ========================================================================== */
+/* The masthead owns the stacked status menu, so it has to paint above the
+   session section that follows it (both carry the reveal animation's
+   transform, which makes each its own stacking context). */
+.gym .gy-head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--t1)}
+.gym .gy-head-main{min-width:0}
+.gym .gy-kicker{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:0 0 10px}
+.gym .gy-title{margin:0;font-size:clamp(28px,3.4vw,38px);font-weight:600;letter-spacing:-.035em;line-height:1.05;color:var(--t1)}
+.gym .gy-dek{margin:10px 0 0;font-size:13px;color:var(--t2);font-variant-numeric:tabular-nums}
+.gym .gy-head-tools{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:14px;align-self:stretch}
+.gym .gy-split-link{font-size:12px;font-weight:500;color:var(--t2);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px;white-space:nowrap}
+.gym .gy-split-link:hover{color:var(--t1);border-color:var(--t1)}
+.gym .gy-split-link:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.gym .gy-daynav{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:var(--ng-r-sm,6px);background:var(--card);padding:3px}
+.gym .gy-daynav > button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;background:none;color:var(--t2);border-radius:var(--ng-r-sm,6px);cursor:pointer}
+.gym .gy-daynav > button:hover:not(:disabled){background:var(--sunken);color:var(--t1)}
+.gym .gy-daynav > button:disabled{opacity:.35;cursor:default}
+.gym .gy-daynav > button:focus-visible{outline:2px solid var(--t1);outline-offset:1px}
+.gym .gy-daynav-date{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.04em;color:var(--t1);padding:0 10px;min-width:76px;text-align:center;white-space:nowrap}
+.gym .gy-daynav .gy-today{width:auto;padding:0 9px;font:inherit;font-size:11px;font-weight:600;color:var(--link)}
+/* Day status is a fact that mostly follows from what is logged, so it lives
+   behind one quiet summary beside the date instead of three buttons that
+   compete with the log action. */
+.gym .gy-tools-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.gym .gy-status{position:relative}
+.gym .gy-status > summary{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:var(--ng-r-sm,6px);background:var(--card);color:var(--t2);font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;list-style:none;user-select:none}
+.gym .gy-status > summary::-webkit-details-marker{display:none}
+.gym .gy-status > summary:hover{color:var(--t1);border-color:var(--t2)}
+.gym .gy-status > summary:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+.gym .gy-status > summary svg{flex:none;width:11px;height:11px;transition:transform .15s}
+.gym .gy-status[open] > summary svg{transform:rotate(180deg)}
+.gym .gy-status-dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--t3)}
+.gym .gy-status-dot[data-state="completed"]{background:var(--t1)}
+.gym .gy-status-dot[data-state="partially-completed"]{background:var(--t2)}
+.gym .gy-status-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;display:flex;flex-direction:column;min-width:172px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);box-shadow:var(--ng-shadow-2)}
+.gym .gy-status-menu button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 9px;border:0;border-radius:5px;background:none;color:var(--t2);font:inherit;font-size:12px;font-weight:500;text-align:left;cursor:pointer}
+.gym .gy-status-menu button:hover{background:var(--sunken);color:var(--t1)}
+.gym .gy-status-menu button[aria-pressed="true"]{color:var(--t1);font-weight:600}
+.gym .gy-status-menu button svg{flex:none;width:12px;height:12px}
+.gym .gy-session{margin-top:26px}
+.gym .gy-session-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 28px;flex-wrap:wrap;padding-bottom:14px}
+.gym .gy-session-meta{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.gym .gy-label{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:0}
+.gym .gy-progress{font-size:12.5px;color:var(--t2);font-variant-numeric:tabular-nums}
+.gym .gy-progress b{color:var(--t1);font-weight:600}
+.gym .gy-board{border-top:1px solid var(--t1)}
+.gym .gy-group-h{display:flex;align-items:center;gap:12px;padding:22px 0 8px}
+.gym .gy-group-name{display:inline-flex;align-items:baseline;gap:12px;font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--t1)}
+.gym .gy-group-count{font-family:var(--font-mono);font-size:10px;color:var(--t3);font-variant-numeric:tabular-nums}
+.gym .gy-rule{flex:1;height:1px;background:var(--line)}
+.gym .gy-rows{list-style:none;margin:0;padding:0}
+.gym .gy-row{border-bottom:1px solid var(--line)}
+.gym .gy-row.is-open{background:var(--sunken)}
+.gym .gy-row-h{display:flex;align-items:center;gap:14px;width:100%;padding:14px 6px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s ease}
+.gym .gy-row-h:hover{background:var(--sunken)}
+.gym .gy-row-h:focus-visible{outline:2px solid var(--t1);outline-offset:-2px}
+/* The movement in the index: a small picture ahead of the name, so a row can
+   be recognised before it is read. */
+.gym .gy-thumb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line);border-radius:5px;background:var(--card);overflow:hidden}
+.gym .gy-thumb img{width:32px;height:32px;object-fit:contain;opacity:.92}
+/* The artwork is white line-art on transparency, so it is inverted for the
+   light theme and left as published for the dark one. */
+.gym .gy-thumb img{filter:invert(1)}
+html[data-theme="dark"] .gym .gy-thumb img{filter:none}
+.gym .gy-credit{margin:14px 0 0;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--t3)}
+.gym .gy-credit a{color:var(--t3);text-decoration:underline;text-underline-offset:2px}
+.gym .gy-credit a:hover{color:var(--t2)}
+.gym .gy-row-main{flex:1;min-width:0}
+.gym .gy-row-name{display:block;font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--t1);line-height:1.3}
+.gym .gy-row-meta{display:block;margin-top:3px;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums}
+.gym .gy-row-state{flex:none;font-family:var(--font-mono);font-size:9.5px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.gym .gy-row.is-logged .gy-row-state{color:var(--t2)}
+.gym .gy-row-state.is-pr{color:var(--t1);border-bottom:1px solid var(--t1)}
+.gym .gy-caret{flex:none;display:inline-flex;color:var(--t3);transition:transform .2s ease}
+.gym .gy-row.is-open .gy-caret{transform:rotate(180deg);color:var(--t1)}
+/* The panel is the card's own two-column grid: the logging form keeps a
+   readable width, the movement's trend takes what is left. */
+.gym .gy-panel{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:0 40px;align-items:start;padding:14px 18px 16px 44px;border-top:1px solid var(--line);animation:gy-in .22s ease}
+@keyframes gy-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+/* The form is one column: the facts that inform a set (warm-up, best) sit on
+   a single line, the sets follow, and the action that saves them sits at the
+   end of the rows it submits instead of floating off to the far edge. */
+.gym .gy-main{display:flex;flex-direction:column;min-width:0;max-width:480px}
+.gym .gy-facts{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.gym .gy-fact{display:inline-flex;align-items:baseline;gap:7px;min-width:0}
+.gym .gy-fact .gy-edit{width:20px;height:20px}
+.gym .gy-wu-edit,.gym .gy-pr-edit{padding-top:12px}
+.gym .gy-spec-val{margin:0;font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.5;color:var(--t1);font-variant-numeric:tabular-nums}
+.gym .gy-spec-sub{margin-left:8px;font-family:var(--font-mono);font-size:10.5px;font-weight:500;color:var(--t3)}
+.gym .gy-edit{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;background:none;border-radius:5px;color:var(--t3);cursor:pointer;flex:none}
+.gym .gy-edit:hover{color:var(--t1);background:var(--card)}
+.gym .gy-edit:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.gym .gy-wu-edit{display:grid;gap:6px;min-width:0}
+.gym .gy-pr-edit{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.gym .gy-wu-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gym .gy-edit-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.gym .gy-setblock{padding-top:12px}
+.gym .gy-setblock-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:8px}
+/* Sets are a small aligned table: set no. / load / reps. Volume is summed
+   once under the table, where it answers a question, instead of in a column. */
+.gym .gy-sets{display:grid}
+.gym .gy-setrow{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 28px;align-items:center;gap:10px;padding:4px 0;min-width:0}
+.gym .gy-setrow-head{padding:0 0 7px;border-bottom:1px solid var(--line)}
+.gym .gy-setrow-head span{font-family:var(--font-mono);font-size:9.5px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.gym .gy-setno{font-family:var(--font-mono);font-size:10.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.gym .gy-setrow .gy-input{width:100%}
+.gym .gy-addrow{display:inline-flex;align-items:center;gap:7px;width:fit-content;margin-top:9px;padding:6px 0;border:0;background:none;color:var(--t3);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+.gym .gy-addrow:hover{color:var(--t1)}
+.gym .gy-addrow:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:2px}
+.gym .gy-input{width:84px;min-width:0;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--t1);font:inherit;font-size:13px;font-variant-numeric:tabular-nums}
+.gym .gy-input::placeholder{color:var(--faint)}
+.gym .gy-input:focus{outline:none;border-color:var(--t1)}
+.gym .gy-input:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.gym .gy-input[type="date"]{width:138px;font-size:12px}
+.gym .gy-x{flex:none;color:var(--t3);font-size:11px}
+.gym .gy-icon-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;background:none;border-radius:6px;color:var(--t3);cursor:pointer}
+.gym .gy-icon-btn:hover{background:var(--card);color:var(--t1)}
+.gym .gy-icon-btn:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.gym .gy-text-btn{display:inline-flex;align-items:center;gap:7px;width:fit-content;padding:6px 0;border:0;background:none;color:var(--t2);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+.gym .gy-text-btn:hover{color:var(--t1)}
+.gym .gy-text-btn:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:2px}
+.gym .gy-save-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 14px;border:0;border-radius:var(--ng-r-sm,6px);background:var(--t1);color:var(--card);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.gym .gy-save-btn:hover{opacity:.88}
+.gym .gy-save-btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+/* The action holds the right edge of the table whether or not a running
+   total is present, so it never moves between an empty and a filled form. */
+.gym .gy-main-foot{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.gym .gy-foot-sum{margin-right:auto;font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.gym .gy-log-btn{display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 16px;border:0;border-radius:var(--ng-r-sm,6px);background:var(--t1);color:var(--card);font:inherit;font-size:12.5px;font-weight:600;letter-spacing:-.005em;cursor:pointer;transition:opacity .15s ease}
+.gym .gy-log-btn::after{content:"→";font-weight:500}
+.gym .gy-log-btn:hover{opacity:.88}
+.gym .gy-log-btn:disabled{opacity:.5;cursor:default}
+.gym .gy-log-btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.gym .gy-side{min-width:0;padding-left:40px;border-left:1px solid var(--line);align-self:stretch}
+.gym .gy-side-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.gym .gy-side-sub{font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.gym .gy-side-empty{margin:10px 0 0;max-width:34ch;font-size:12.5px;line-height:1.55;color:var(--t3)}
+.gym .gy-chart{height:200px;margin-top:12px;min-width:0;overflow:hidden}
+@media (max-width:1100px){
+  .gym .gy-panel{grid-template-columns:1fr;gap:18px}
+  .gym .gy-side{padding:18px 0 0;border-left:0;border-top:1px solid var(--line)}
+}
+.gym .gy-rest{border-top:1px solid var(--t1);border-bottom:1px solid var(--line);padding:44px 0;text-align:center}
+.gym .gy-rest-t{margin:0 0 6px;font-size:18px;font-weight:600;letter-spacing:-.02em;color:var(--t1)}
+.gym .gy-rest-d{margin:0 auto;max-width:460px;font-size:13px;line-height:1.6;color:var(--t2)}
+@media (prefers-reduced-motion:reduce){.gym .gy-panel{animation:none}.gym .gy-caret{transition:none}}
+@media (max-width:760px){
+  .gym .gy-main{max-width:none}
+  .gym .gy-group-h{padding-top:18px}
+}
+@media (max-width:640px){
+  .gym .gy-head-tools{width:100%;align-items:flex-end;gap:12px}
+  .gym .gy-tools-row{width:100%;justify-content:flex-end}
+  .gym .gy-row-name{font-size:16px}
+  .gym .gy-row-state{display:none}
+  /* The name needs this width more than the picture does. */
+  .gym .gy-thumb{display:none}
+  .gym .gy-facts{gap:4px 16px}
+}
+@media (max-width:600px){
+  .gym .gy-panel{padding:14px 10px 16px;border-top:0}
+  .gym .gy-title{font-size:27px}
+  .gym .gy-setrow{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 28px;gap:7px}
+}
+@media (max-width:380px){
+  .gym .gy-input{width:72px}
+  .gym .gy-setrow{gap:7px}
+}

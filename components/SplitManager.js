@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { COMPOSITE_GROUP_EXPANSIONS } from "@/lib/muscle-groups";
 import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "@/lib/constants";
+import "./split-manager.css";
 
 /**
  * Training-split manager, rendered on the Account page. Owns the schedule API
@@ -27,97 +28,6 @@ function normalizePicks(raw) {
   }
   return out;
 }
-
-/* Sizes read the Account page's type scale when it is in scope, with the same
-   values as fallbacks so the component survives being placed elsewhere. */
-const SPLIT_CSS = `
-.splitmgr{color:var(--t1)}
-/* Section header — same rhythm as every other section on the page. */
-.sm-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
-.sm-h h2{font-size:var(--acc-h2,18px);font-weight:600;letter-spacing:-.02em;line-height:1.3;color:var(--t1);margin:0}
-.sm-sub{font-size:var(--acc-body,13px);font-weight:400;color:var(--t2);margin:5px 0 0;max-width:56ch;line-height:1.5}
-.sm-acts{display:flex;gap:8px;flex-shrink:0}
-.sm-btn{appearance:none;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:var(--acc-body,13px);font-weight:500;letter-spacing:-.01em;line-height:20px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--t1);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-.sm-btn:hover:not(:disabled){background:var(--sunken)}
-.sm-btn:disabled{opacity:.5;cursor:default}
-.sm-btn-primary{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
-.sm-btn-primary:hover:not(:disabled){background:var(--ach);border-color:var(--ach)}
-.sm-btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-/* The sheet holds every mode: week, editor, or template list. */
-.sm-sheet{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-/* --- Week strip --------------------------------------------------------- */
-.sm-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.sm-day{appearance:none;text-align:left;font:inherit;background:var(--card);border:0;border-left:1px solid var(--line);padding:12px 12px 14px;display:grid;gap:4px;align-content:start;min-width:0}
-.sm-day:first-child{border-left:0}
-.sm-day b{display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:var(--acc-micro,10.5px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
-.sm-day b i{display:none;width:4px;height:4px;background:var(--t1);flex-shrink:0}
-.sm-day span{font-size:var(--acc-body,13px);font-weight:500;color:var(--t1);line-height:1.35;overflow-wrap:anywhere}
-.sm-day.rest span{color:var(--t3);font-weight:400}
-/* Today is the stop you are standing on: tinted, inked, and dotted. */
-.sm-day.today{background:var(--sunken)}
-.sm-day.today b{color:var(--t1)}
-.sm-day.today b i{display:block}
-button.sm-day{cursor:pointer;transition:background .15s,box-shadow .15s}
-button.sm-day:hover{background:var(--sunken)}
-button.sm-day[aria-pressed="true"]{background:var(--sunken);box-shadow:inset 0 0 0 1px var(--t1)}
-button.sm-day:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
-/* Provenance sits under the strip as a footnote, not a second card. */
-.sm-source{margin:0;padding:11px 18px;border-top:1px solid var(--line);font-size:var(--acc-small,12px);font-weight:400;color:var(--t3);line-height:1.45}
-.sm-source b{font-weight:500;color:var(--t2)}
-/* --- Day editor --------------------------------------------------------- */
-.sm-editor{border-top:1px solid var(--line);background:var(--card-2);padding:13px 18px 16px}
-.sm-editor-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
-.sm-editor-k{font-family:var(--font-mono);font-size:var(--acc-micro,10.5px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t1)}
-.sm-editor-n{font-size:var(--acc-small,12px);color:var(--t3)}
-.sm-chips{display:flex;flex-wrap:wrap;gap:6px}
-.sm-chip{appearance:none;font-family:inherit;font-size:var(--acc-body,13px);font-weight:500;letter-spacing:-.01em;padding:6px 11px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--t2);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-.sm-chip:hover{border-color:var(--t1);color:var(--t1)}
-.sm-chip[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
-.sm-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-/* --- Day exercises ------------------------------------------------------ */
-.sm-ex-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 0 8px}
-.sm-ex{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.sm-ex-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
-.sm-ex-n{min-width:0;font-size:var(--acc-body,13px);font-weight:500;letter-spacing:-.01em;color:var(--t1);overflow-wrap:anywhere}
-.sm-ex-g{margin-left:auto;flex-shrink:0;font-family:var(--font-mono);font-size:var(--acc-micro,10.5px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
-.sm-ex-x{appearance:none;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--t3);font:inherit;font-size:14px;line-height:1;cursor:pointer;transition:color .15s,border-color .15s}
-.sm-ex-x:hover{color:var(--red);border-color:var(--red-soft-b)}
-.sm-ex-x:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-.sm-ex-empty{margin:0;padding:9px 0;border-bottom:1px solid var(--line);font-size:var(--acc-small,12px);font-weight:400;color:var(--t3)}
-.sm-ex-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
-.sm-ex-note{margin:0;font-size:var(--acc-small,12px);font-weight:400;color:var(--t3);line-height:1.45}
-.sm-pick{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
-.sm-pick-in{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:9px 12px;font:inherit;font-size:var(--acc-body,13px);font-weight:400;color:var(--t1);outline:none}
-.sm-pick-in::placeholder{color:var(--faint)}
-.sm-pick-in:focus{border-bottom-color:var(--t1)}
-.sm-pick-list{max-height:220px;overflow:auto}
-.sm-pick-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;text-align:left;cursor:pointer}
-.sm-pick-row:last-child{border-bottom:0}
-.sm-pick-row:hover{background:var(--sunken)}
-.sm-pick-row:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
-.sm-pick-add{flex-shrink:0;font-family:var(--font-mono);font-size:var(--acc-micro,10.5px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
-.sm-pick-row:hover .sm-pick-add{color:var(--t1)}
-.sm-pick-empty{margin:0;padding:12px;font-size:var(--acc-small,12px);font-weight:400;color:var(--t3)}
-/* --- Template gallery --------------------------------------------------- */
-.sm-tpls{display:grid}
-.sm-tpls-k{margin:0;padding:12px 18px 10px;font-family:var(--font-mono);font-size:var(--acc-micro,10.5px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);border-bottom:1px solid var(--line)}
-.sm-tpl{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;border-bottom:1px solid var(--line)}
-.sm-tpl:last-child{border-bottom:0}
-.sm-tpl-t{min-width:0}
-.sm-tpl b{display:flex;align-items:center;gap:8px;font-size:var(--acc-body,13px);font-weight:600;letter-spacing:-.01em;color:var(--t1)}
-.sm-tag{font-family:var(--font-mono);font-size:var(--acc-micro,10.5px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
-.sm-tpl p{margin:3px 0 0;font-size:var(--acc-small,12px);font-weight:400;color:var(--t2);line-height:1.45;overflow-wrap:anywhere}
-.sm-empty{margin:0;padding:14px 18px;font-size:var(--acc-small,12px);color:var(--t3)}
-@media (max-width:760px){
-  .sm-h{flex-direction:column;align-items:stretch;gap:12px}
-  .sm-acts{justify-content:flex-end}
-  .sm-week{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .sm-day{padding:10px 10px 12px}
-  .sm-day:nth-child(4n+1){border-left:0}
-  .sm-day:nth-child(n+5){border-top:1px solid var(--line)}
-  .sm-editor{padding:12px 18px 14px}
-}
-`;
 
 export default function SplitManager({ pushToast }) {
   const [days, setDays] = useState(null); // null = still loading
@@ -365,7 +275,6 @@ export default function SplitManager({ pushToast }) {
 
   return (
     <div className="splitmgr">
-      <style>{SPLIT_CSS}</style>
 
       <div className="sm-h">
         <div>
