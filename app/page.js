@@ -923,6 +923,7 @@ export default function LandingPage() {
           <div className="lp2-wrap">
             <div className="lp2-hero-inner">
               <DotHeadline
+                immediate
                 as="h1"
                 delay={160}
                 text="Know what's left. Not what you spent."
@@ -1364,7 +1365,7 @@ export default function LandingPage() {
           <div className="lp2-foot-grid">
             <div className="lp2-foot-brand">
               <span className="lp2-foot-lockup">
-                <Logo size={26} />
+                <Logo size={28} variant="night" />
                 NUTRIGAIN<span style={{ color: "var(--ember)" }}>.</span>
               </span>
               <p>

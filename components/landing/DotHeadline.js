@@ -11,6 +11,12 @@ import { useEffect, useRef } from "react";
  *
  * The readable string is rendered sr-only and the animated copy is aria-hidden,
  * so assistive tech gets the sentence, not the letters.
+ *
+ * `immediate` ships `data-dot-run` in the markup instead of waiting for the
+ * observer. That matters above the fold: the glyph is `opacity: 0` until the
+ * animation starts, so anything gated on hydration leaves the headline blank
+ * for as long as the JS takes to arrive. Server-rendering the attribute paints
+ * the dot grid on the first frame and resolves from there.
  */
 export default function DotHeadline({
   text,
@@ -19,12 +25,13 @@ export default function DotHeadline({
   delay = 0,
   step = 45,
   id,
+  immediate = false,
 }) {
   const ref = useRef(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || immediate) return;
 
     // `run` is not React state: it flips once, and its only job is to set an
     // attribute the CSS reads. Writing it straight to the node keeps the effect
@@ -47,7 +54,7 @@ export default function DotHeadline({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [immediate]);
 
   const words = text.split(" ");
   let index = 0;
@@ -56,6 +63,7 @@ export default function DotHeadline({
     <Tag
       id={id}
       ref={ref}
+      data-dot-run={immediate ? "" : undefined}
       className={`lp2-dot ${className}`}
       style={{
         "--dot-delay": `${delay}ms`,

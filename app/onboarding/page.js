@@ -154,7 +154,7 @@ export default function OnboardingPage() {
     <div className="au">
       <header className="au-bar">
         <Link href="/" className="au-lock">
-          <Logo size={26} className="au-logo" />
+          <Logo size={24} className="au-logo" />
           <span className="au-name">
             NUTRIGAIN<span className="au-name-dot">.</span>
           </span>

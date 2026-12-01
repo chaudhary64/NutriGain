@@ -129,7 +129,7 @@ export default function AuthShell({ next = "", children }) {
       <header className="au-bar">
         {/* Same lockup as the landing page header, down to the ember dot. */}
         <Link href="/" className="au-lock">
-          <Logo size={26} className="au-logo" />
+          <Logo size={24} className="au-logo" />
           <span className="au-name">
             NUTRIGAIN<span className="au-name-dot">.</span>
           </span>
