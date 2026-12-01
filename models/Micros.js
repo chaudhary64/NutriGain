@@ -1,8 +1,16 @@
 import mongoose from "mongoose";
-import { MICRO_UNITS, MICRO_SOURCES, MICRO_BASES } from "../lib/micros.js";
+import {
+  MICRO_UNITS,
+  MICRO_SOURCES,
+  MICRO_BASES,
+} from "../lib/nutrition/micros.js";
 
 /**
  * Micronutrient values attached to a food or a logged entry.
+ *
+ * Not a collection: this file exports `MicroProfileSchema`, a reusable
+ * subdocument schema embedded by Meal and DailyLog, which is why it is the one
+ * file in models/ without a `mongoose.model(...)` registration.
  *
  * Kept as a list of { key, amount, unit } rather than fixed columns: the set of
  * tracked nutrients should be able to grow without a migration, and a nutrient

@@ -1,9 +1,9 @@
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
-import { signToken, tokenCookieOptions } from "@/lib/auth";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { signToken, tokenCookieOptions } from "@/lib/auth/auth";
+import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { validateLogin } from "@/lib/validation";
 
 export async function POST(request) {

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import DailyLog from "@/models/DailyLog";
 import WorkoutSession from "@/models/WorkoutSession";
-import { withAuth } from "@/lib/auth";
-import { heatmapHistoryFromDateString } from "@/lib/daily-log";
+import { withAuth } from "@/lib/auth/auth";
+import { heatmapHistoryFromDateString } from "@/lib/nutrition/daily-log";
 
 export const dynamic = "force-dynamic";
 

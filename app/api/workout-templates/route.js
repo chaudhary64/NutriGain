@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import WorkoutTemplate, {
   TEMPLATE_DAY_KEYS,
   TEMPLATE_MUSCLE_GROUP_OPTIONS,
   toPlainDays,
 } from "@/models/WorkoutTemplate";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 
 function validateTemplateBody(body) {
   const errors = [];

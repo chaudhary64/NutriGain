@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
-import { JWT_ALGORITHM, getJwtKey } from "@/lib/jwt-secret";
+import { JWT_ALGORITHM, getJwtKey } from "@/lib/auth/jwt-secret";
 
 /**
  * Route guard (Next.js 16 "proxy" — the replacement for middleware).
@@ -26,7 +26,7 @@ const PROTECTED_API_PREFIXES = [
 
 // The secret is resolved inside the request path, so a missing or weak value
 // fails the request instead of breaking module evaluation. Importing it from
-// lib/jwt-secret keeps this edge bundle free of the route-handler graph
+// lib/auth/jwt-secret keeps this edge bundle free of the route-handler graph
 // (Mongoose, models) and of any Node-only crypto dependency.
 async function getTokenPayload(request) {
   const token = request.cookies.get("token")?.value;

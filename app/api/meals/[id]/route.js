@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import Meal from "@/models/Meal";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 import { isValidObjectId, validateMeal } from "@/lib/validation";
 
 /**

@@ -1,9 +1,9 @@
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
-import { signToken, tokenCookieOptions } from "@/lib/auth";
-import { getDefaultMacroGoals } from "@/lib/goals";
+import { signToken, tokenCookieOptions } from "@/lib/auth/auth";
+import { getDefaultMacroGoals } from "@/lib/nutrition/goals";
 import { validateRegister } from "@/lib/validation";
 
 export async function POST(request) {

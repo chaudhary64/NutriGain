@@ -5,19 +5,19 @@ import { useAuth } from "@/context/AuthContext";
 import { format, isToday } from "date-fns";
 import FoodSheet from "@/components/features/food/FoodSheet";
 import MealSkeleton from "@/components/skeletons/MealSkeleton";
-import { FALLBACK_MACRO_GOALS } from "@/lib/goals";
+import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
 import {
   calculateEntryMacros,
   calculateEntryMicros,
   resolveEntryMicros,
   rollupEntryMicros,
-} from "@/lib/daily-log";
+} from "@/lib/nutrition/daily-log";
 import {
   MICRO_KEYS,
   MICRO_NUTRIENTS,
   MICRO_RDI_SOURCE,
   microTarget,
-} from "@/lib/micros";
+} from "@/lib/nutrition/micros";
 import { MEAL_TYPES } from "@/lib/constants";
 import "./meal.css";
 

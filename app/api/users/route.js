@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
 import DailyLog from "@/models/DailyLog";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 
 // Admin only — list users with aggregated log stats
 export const GET = withAuth(

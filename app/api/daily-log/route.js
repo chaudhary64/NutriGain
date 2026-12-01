@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import DailyLog from "@/models/DailyLog";
 import Meal from "@/models/Meal";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 import {
   calculateEntryMacros,
   calculateEntryMicros,
@@ -10,7 +10,7 @@ import {
   heatmapHistoryFromDateString,
   recalculateTotals,
   todayDateString,
-} from "@/lib/daily-log";
+} from "@/lib/nutrition/daily-log";
 import {
   isValidDateString,
   validateDailyLogMeal,

@@ -7,7 +7,11 @@ import Logo from "@/components/ui/Logo";
 import Loader from "@/components/ui/Loader";
 import { AuthAlert, AuthSubmit } from "@/components/layout/AuthShell";
 import { useAuth } from "@/context/AuthContext";
-import { suggestMacroGoals, ACTIVITY_LEVELS, GOALS } from "@/lib/tdee";
+import {
+  suggestMacroGoals,
+  ACTIVITY_LEVELS,
+  GOALS,
+} from "@/lib/nutrition/tdee";
 
 /* ------------------------------------------------------------------ */
 /* Onboarding — the second half of sign-up. Same paper shell, mono      */

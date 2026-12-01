@@ -12,9 +12,9 @@ import "./meridian.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import LenisProvider from "@/components/lenis/LenisProvider";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
-import { JWT_ALGORITHM, getJwtKey } from "@/lib/jwt-secret";
+import { JWT_ALGORITHM, getJwtKey } from "@/lib/auth/jwt-secret";
 /* Geist — the app's type system, shared by the dashboard and the landing
    page (Geist Sans for UI, prose and display; Geist Mono for technical
    eyebrows, code and tabular figures). Playfair remains on the error and

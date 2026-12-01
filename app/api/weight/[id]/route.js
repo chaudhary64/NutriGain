@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 
 // DELETE a specific weight entry
 export const DELETE = withAuth(async (request, user, { params }) => {

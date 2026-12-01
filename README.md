@@ -138,18 +138,22 @@ NutriGain/
 ├── context/
 │   ├── AuthContext.js                # Global auth state
 │   └── ThemeContext.js               # Light/dark preference
-├── lib/
-│   ├── auth.js, jwt-secret.js        # JWT sign/verify, cookie options, withAuth
-│   ├── mongodb.js, db-name.js        # Mongoose connection singleton
-│   ├── tdee.js                       # Mifflin-St Jeor BMR/TDEE + macro split
-│   ├── goals.js, micros.js           # Goal seeding, micro-nutrient targets
-│   ├── daily-log.js, heatmap.js      # Day rollups, session → heatmap merge
-│   ├── workout-session.js, muscle-groups.js
-│   ├── exercise-media.js             # Illustration proxy + credit
-│   ├── rate-limit.js, validation.js  # Login limiting, input validation
-│   ├── authForm.js, constants.js
+├── lib/                              # domain logic + infrastructure (never UI)
+│   ├── auth/                         # auth.js · jwt-secret.js · rate-limit.js · authForm.js
+│   │                                 #   JWT sign/verify, withAuth guard, login limiting,
+│   │                                 #   client-side form rules
+│   ├── db/                           # mongodb.js · db-name.js
+│   │                                 #   connection singleton, database name resolution
+│   ├── nutrition/                    # tdee.js · goals.js · micros.js · daily-log.js
+│   │                                 #   BMR/TDEE + macro split, goal seeding, micro
+│   │                                 #   targets, day rollups
+│   ├── training/                     # workout-session.js · muscle-groups.js · heatmap.js
+│   │                                 #   · exercise-media.js — set validation, muscle
+│   │                                 #   mapping, heatmap merge, illustration proxy
+│   ├── constants.js                  # Shared vocabularies (meals, muscles, weekdays)
+│   └── validation.js                 # Payload validation for both domains
 ├── models/                           # User, Meal, DailyLog, Exercise, UserExerciseData,
-│                                     #   UserSchedule, WorkoutSchedule, WorkoutSession,
+│                                     #   UserSchedule, WorkoutSession,
 │                                     #   WorkoutTemplate, Micros
 ├── public/                           # Icons & web manifest
 ├── proxy.js                          # Route guard — Next 16 "proxy" (middleware replacement)

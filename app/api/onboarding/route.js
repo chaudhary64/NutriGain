@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 import { validateOnboarding } from "@/lib/validation";
-import { suggestMacroGoals } from "@/lib/tdee";
+import { suggestMacroGoals } from "@/lib/nutrition/tdee";
 
 /**
  * POST /api/onboarding — completes onboarding for the signed-in user.

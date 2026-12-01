@@ -9,7 +9,7 @@ import { ActivityCalendar } from "react-activity-calendar";
 import { Tooltip as ReactTooltip } from "react-tooltip";
 import "react-tooltip/dist/react-tooltip.css";
 import { useTheme } from "@/context/ThemeContext";
-import { FALLBACK_MACRO_GOALS } from "@/lib/goals";
+import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
 import {
   AreaChart,
   Area,

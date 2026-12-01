@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import Exercise from "@/models/Exercise";
 import UserExerciseData from "@/models/UserExerciseData";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 import { isValidObjectId } from "@/lib/validation";
 
 export const PUT = withAuth(async (request, user, { params }) => {

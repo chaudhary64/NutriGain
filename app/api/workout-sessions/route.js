@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import WorkoutSession from "@/models/WorkoutSession";
 import Exercise from "@/models/Exercise";
 import {
   validateSessionExercises,
   mergeSessionExercises,
   updatePrForExercise,
-} from "@/lib/workout-session";
+} from "@/lib/training/workout-session";
 import { isValidObjectId } from "@/lib/validation";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 

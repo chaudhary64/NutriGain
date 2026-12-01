@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useAuth } from "@/context/AuthContext";
 import Loader from "@/components/ui/Loader";
-import { FALLBACK_MACRO_GOALS } from "@/lib/goals";
+import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
 import "./today.css";
 
 /* ------------------------------------------------------------------ */

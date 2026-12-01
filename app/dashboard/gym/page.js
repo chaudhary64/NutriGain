@@ -4,8 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { format, parseISO } from "date-fns";
-import { expandMuscleGroups } from "@/lib/muscle-groups";
-import { exerciseMedia, EXERCISE_MEDIA_CREDIT } from "@/lib/exercise-media";
+import { expandMuscleGroups } from "@/lib/training/muscle-groups";
+import {
+  exerciseMedia,
+  EXERCISE_MEDIA_CREDIT,
+} from "@/lib/training/exercise-media";
 import { WEEKDAYS } from "@/lib/constants";
 import GymSkeleton from "@/components/skeletons/GymSkeleton";
 import {

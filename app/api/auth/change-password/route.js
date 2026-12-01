@@ -1,9 +1,9 @@
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
-import { withAuth, signToken, tokenCookieOptions } from "@/lib/auth";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { withAuth, signToken, tokenCookieOptions } from "@/lib/auth/auth";
+import { checkRateLimit } from "@/lib/auth/rate-limit";
 
 // Disable caching for this route
 export const dynamic = "force-dynamic";

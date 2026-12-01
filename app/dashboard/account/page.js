@@ -4,8 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import SplitManager from "@/components/features/split/SplitManager";
-import { suggestMacroGoals, ACTIVITY_LEVELS, GOALS } from "@/lib/tdee";
-import { FALLBACK_MACRO_GOALS } from "@/lib/goals";
+import {
+  suggestMacroGoals,
+  ACTIVITY_LEVELS,
+  GOALS,
+} from "@/lib/nutrition/tdee";
+import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
 import "./account.css";
 
 /* The reading line, in viewport px: a section counts as current once its heading

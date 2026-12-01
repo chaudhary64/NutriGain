@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
-import { withAuth } from "@/lib/auth";
-import { getDefaultMacroGoals } from "@/lib/goals";
+import { withAuth } from "@/lib/auth/auth";
+import { getDefaultMacroGoals } from "@/lib/nutrition/goals";
 import { validateMacroGoals } from "@/lib/validation";
 
 // Disable caching for this route

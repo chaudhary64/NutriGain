@@ -10,7 +10,7 @@ import {
   MICRO_NUTRIENTS,
   MICRO_SOURCES,
   MICRO_BASES,
-} from "@/lib/micros";
+} from "@/lib/nutrition/micros";
 import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "@/lib/constants";
 import "./admin.css";
 

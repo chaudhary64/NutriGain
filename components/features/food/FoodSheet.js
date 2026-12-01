@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MICRO_KEYS, MICRO_NUTRIENTS } from "@/lib/micros";
+import { MICRO_KEYS, MICRO_NUTRIENTS } from "@/lib/nutrition/micros";
 import { MEAL_TYPES } from "@/lib/constants";
 import "./food-sheet.css";
 

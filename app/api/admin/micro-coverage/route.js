@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import Meal from "@/models/Meal";
 import DailyLog from "@/models/DailyLog";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 
 /**
  * Foods still without a micronutrient profile, ordered by how often they are

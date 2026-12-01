@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
-import WorkoutSchedule from "@/models/WorkoutSchedule";
+import dbConnect from "@/lib/db/mongodb";
 import WorkoutTemplate, {
   TEMPLATE_DAY_KEYS,
   toPlainDays,
 } from "@/models/WorkoutTemplate";
 import UserSchedule, { toPlainDayExercises } from "@/models/UserSchedule";
 import Exercise from "@/models/Exercise";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 import { isValidObjectId } from "@/lib/validation";
 import { MUSCLE_GROUP_OPTIONS } from "@/lib/constants";
 
@@ -58,40 +57,14 @@ function defaultDaysMap() {
   };
 }
 
-async function migrateGlobalScheduleToTemplate(adminUserId) {
-  // Seed a default template from the legacy global schedule if the gallery is empty.
-  const templateCount = await WorkoutTemplate.estimatedDocumentCount();
-  if (templateCount > 0) return;
-
-  const global = await WorkoutSchedule.find({}).lean();
-  const byDay = new Map(global.map((s) => [s.day, s.muscleGroups]));
-  const days = {};
-  for (const day of TEMPLATE_DAY_KEYS) {
-    days[day] = byDay.get(day)?.length
-      ? byDay.get(day).filter((g) => MUSCLE_GROUP_OPTIONS.includes(g))
-      : ["Rest Day"];
-  }
-
-  await WorkoutTemplate.create({
-    name: "Classic Split",
-    description:
-      "The original NutriGain weekly split, migrated from the global schedule.",
-    days,
-    isDefault: true,
-    createdBy: adminUserId,
-  });
-}
-
 // GET — the current user's private training split. Ensures one exists: the
-// highest-priority default template if any, else a fresh fork of the legacy
-// global schedule, else the classic default.
+// highest-priority default template if any, else the earliest template, else
+// the built-in classic day map.
 export const GET = withAuth(async (request, user) => {
   await dbConnect();
 
   let schedule = await UserSchedule.findOne({ user: user.id });
   if (!schedule) {
-    await migrateGlobalScheduleToTemplate(user.id);
-
     const defaultTemplate = await WorkoutTemplate.findOne({
       isDefault: true,
     }).sort({ updatedAt: -1 });

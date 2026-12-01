@@ -12,7 +12,7 @@ import {
   STRENGTH_LABELS,
   passwordStrength,
   validateRegister,
-} from "@/lib/authForm";
+} from "@/lib/auth/authForm";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");

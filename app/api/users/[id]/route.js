@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
 import DailyLog from "@/models/DailyLog";
 import UserSchedule from "@/models/UserSchedule";
 import WorkoutTemplate, { toPlainDays } from "@/models/WorkoutTemplate";
-import { withAuth } from "@/lib/auth";
-import { calculateStreaks } from "@/lib/daily-log";
+import { withAuth } from "@/lib/auth/auth";
+import { calculateStreaks } from "@/lib/nutrition/daily-log";
 import { isValidObjectId } from "@/lib/validation";
 
 // Admin only — user details with computed stats

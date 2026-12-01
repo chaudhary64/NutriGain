@@ -8,7 +8,7 @@ import AuthShell, {
   EyeToggler,
 } from "@/components/layout/AuthShell";
 import { useAuth } from "@/context/AuthContext";
-import { readSafeNext, validateLogin } from "@/lib/authForm";
+import { readSafeNext, validateLogin } from "@/lib/auth/authForm";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");

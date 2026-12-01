@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/mongodb";
+import dbConnect from "@/lib/db/mongodb";
 import DailyLog from "@/models/DailyLog";
 import Meal from "@/models/Meal";
-import { withAuth } from "@/lib/auth";
+import { withAuth } from "@/lib/auth/auth";
 import {
   calculateEntryMacros,
   calculateEntryMicros,
   recalculateTotals,
-} from "@/lib/daily-log";
+} from "@/lib/nutrition/daily-log";
 import { isValidObjectId, isValidDateString } from "@/lib/validation";
 
 // PUT update meal entry quantity

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { COMPOSITE_GROUP_EXPANSIONS } from "@/lib/muscle-groups";
+import { COMPOSITE_GROUP_EXPANSIONS } from "@/lib/training/muscle-groups";
 import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "@/lib/constants";
 import "./split-manager.css";
 
