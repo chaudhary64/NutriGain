@@ -1434,6 +1434,20 @@
 
 /* liquid paint panels */
 
+/* The two sway coordinates. Registered so they interpolate as numbers instead
+   of jumping between keyframes; inherited so the bands can read them. */
+@property --mx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --my {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .lp2-paint {
   position: relative;
   isolation: isolate;
@@ -1442,6 +1456,69 @@
   min-height: 20rem;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  /* Two loops of different lengths (26s and 38s) describe a Lissajous path, so
+     the field wanders instead of swinging on one axis. ease-in-out gives the
+     turnarounds a dwell, which reads as liquid rather than mechanical. */
+  animation:
+    lp2-sway-x 26s ease-in-out infinite,
+    lp2-sway-y 38s ease-in-out infinite;
+}
+
+@keyframes lp2-sway-x {
+  0%,
+  100% {
+    --mx: 0;
+  }
+
+  25% {
+    --mx: 0.9;
+  }
+
+  50% {
+    --mx: 0;
+  }
+
+  75% {
+    --mx: -0.9;
+  }
+}
+
+@keyframes lp2-sway-y {
+  0%,
+  100% {
+    --my: 0;
+  }
+
+  25% {
+    --my: -0.75;
+  }
+
+  50% {
+    --my: 0;
+  }
+
+  75% {
+    --my: 0.75;
+  }
+}
+
+/* Each row starts mid-cycle, so no two panels move together. */
+.lp2-feature-list > li:nth-child(2) .lp2-paint {
+  animation-delay:
+    -6.5s,
+    -9.5s;
+}
+
+.lp2-feature-list > li:nth-child(3) .lp2-paint {
+  animation-delay:
+    -13s,
+    -19s;
+}
+
+.lp2-feature-list > li:nth-child(4) .lp2-paint {
+  animation-delay:
+    -19.5s,
+    -28.5s;
 }
 
 .lp2-paint::after {
@@ -1457,6 +1534,10 @@
 }
 
 .lp2-paint-ember {
+  --b1: 214, 108, 63;
+  --b2: 240, 176, 118;
+  --b3: 150, 92, 60;
+  --b-shadow: 12, 7, 4;
   background:
     radial-gradient(
       45% 60% at 0% 70%,
@@ -1472,6 +1553,10 @@
 }
 
 .lp2-paint-moss {
+  --b1: 150, 176, 82;
+  --b2: 202, 218, 138;
+  --b3: 96, 118, 58;
+  --b-shadow: 8, 12, 6;
   background:
     radial-gradient(
       45% 60% at 6% 74%,
@@ -1487,6 +1572,10 @@
 }
 
 .lp2-paint-indigo {
+  --b1: 96, 126, 200;
+  --b2: 142, 168, 226;
+  --b3: 62, 78, 128;
+  --b-shadow: 6, 9, 16;
   background:
     radial-gradient(
       45% 60% at 0% 72%,
@@ -1504,151 +1593,198 @@
   overflow: hidden;
   pointer-events: none;
   translate: calc(var(--mx, 0) * -16px) calc(var(--my, 0) * -16px);
-  animation: lp2-liquid 24s ease-in-out infinite;
 }
 
-@keyframes lp2-liquid {
-  0%,
-  100% {
-    scale: 1;
-  }
-  50% {
-    scale: 1.05;
-  }
-}
-
+/* The blobs themselves: soft, blurred, screen-blended light for the body of the
+   field and multiply-blended shadow for the troughs between them. Screen plus
+   multiply is what makes it look like fluid and not a vignette. */
 .lp2-band {
   position: absolute;
-  top: 50%;
-  left: 50%;
   border-radius: 50%;
-  will-change: transform;
-  transform: translate(-50%, -50%)
-    translate(
-      calc(var(--x) + var(--mx, 0) * var(--fx)),
-      calc(var(--y) + var(--my, 0) * var(--fy))
-    )
-    rotate(var(--r));
+  filter: blur(26px);
+  will-change: translate, scale;
+  animation-duration: 46s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes lp2-drift-a {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  33% {
+    translate: 9% 7%;
+    scale: 1.12;
+  }
+
+  66% {
+    translate: -6% 4%;
+    scale: 0.94;
+  }
+}
+
+@keyframes lp2-drift-b {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.06;
+  }
+
+  40% {
+    translate: -10% -6%;
+    scale: 0.96;
+  }
+
+  70% {
+    translate: 5% 9%;
+    scale: 1.14;
+  }
+}
+
+@keyframes lp2-drift-c {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 0.98;
+  }
+
+  50% {
+    translate: 12% -8%;
+    scale: 1.1;
+  }
 }
 
 .lp2-band-0 {
-  width: 115cqw;
-  height: 52cqh;
-  --x: -24cqw;
-  --y: 16cqh;
-  --r: -28deg;
-  --fx: 12cqw;
-  --fy: 16cqh;
+  left: -28%;
+  top: 4%;
+  width: 96%;
+  height: 78%;
+  mix-blend-mode: screen;
   background: radial-gradient(
     closest-side,
-    rgba(196, 103, 63, 0.34),
-    transparent 100%
+    rgb(var(--b1) / 0.62),
+    rgb(var(--b1) / 0.14) 62%,
+    transparent
   );
+  animation-name: lp2-drift-a;
+  animation-duration: 38s;
 }
 
 .lp2-band-1 {
-  width: 85cqw;
-  height: 34cqh;
-  --x: 30cqw;
-  --y: -34cqh;
-  --r: -24deg;
-  --fx: 9cqw;
-  --fy: 13cqh;
+  left: 42%;
+  top: -22%;
+  width: 88%;
+  height: 66%;
+  mix-blend-mode: screen;
   background: radial-gradient(
     closest-side,
-    rgba(224, 154, 106, 0.24),
-    transparent 100%
+    rgb(var(--b2) / 0.44),
+    rgb(var(--b2) / 0.1) 60%,
+    transparent
   );
+  animation-name: lp2-drift-b;
+  animation-duration: 47s;
+  animation-delay: -11s;
 }
 
 .lp2-band-2 {
-  width: 70cqw;
-  height: 30cqh;
-  --x: 34cqw;
-  --y: 44cqh;
-  --r: -30deg;
-  --fx: 7cqw;
-  --fy: 10cqh;
+  left: 6%;
+  top: 44%;
+  width: 72%;
+  height: 54%;
+  mix-blend-mode: screen;
   background: radial-gradient(
     closest-side,
-    rgba(180, 136, 74, 0.26),
-    transparent 100%
+    rgb(var(--b3) / 0.5),
+    rgb(var(--b3) / 0.12) 60%,
+    transparent
   );
+  animation-name: lp2-drift-c;
+  animation-duration: 56s;
+  animation-delay: -23s;
 }
 
 .lp2-band-3 {
-  width: 130cqw;
-  height: 16cqh;
-  --x: 8cqw;
-  --y: 2cqh;
-  --r: -28deg;
-  --fx: 16cqw;
-  --fy: 6cqh;
+  left: 52%;
+  top: 52%;
+  width: 64%;
+  height: 46%;
+  mix-blend-mode: screen;
   background: radial-gradient(
     closest-side,
-    rgba(10, 6, 4, 0.8),
-    transparent 100%
+    rgb(var(--b2) / 0.3),
+    transparent 68%
   );
+  animation-name: lp2-drift-a;
+  animation-duration: 63s;
+  animation-delay: -34s;
 }
 
 .lp2-band-4 {
-  width: 95cqw;
-  height: 13cqh;
-  --x: -18cqw;
-  --y: 38cqh;
-  --r: -22deg;
-  --fx: -9cqw;
-  --fy: 9cqh;
+  left: -18%;
+  top: 26%;
+  width: 112%;
+  height: 58%;
+  mix-blend-mode: multiply;
   background: radial-gradient(
     closest-side,
-    rgba(10, 6, 4, 0.7),
-    transparent 100%
+    rgb(var(--b-shadow) / 0.85),
+    transparent 72%
   );
+  animation-name: lp2-drift-b;
+  animation-duration: 52s;
+  animation-delay: -17s;
 }
 
 .lp2-band-5 {
-  width: 80cqw;
-  height: 22cqh;
-  --x: 42cqw;
-  --y: -8cqh;
-  --r: -32deg;
-  --fx: 14cqw;
-  --fy: -6cqh;
+  left: 30%;
+  top: 58%;
+  width: 94%;
+  height: 46%;
+  mix-blend-mode: multiply;
   background: radial-gradient(
     closest-side,
-    rgba(16, 10, 6, 0.7),
-    transparent 100%
+    rgb(var(--b-shadow) / 0.7),
+    transparent 74%
   );
+  animation-name: lp2-drift-c;
+  animation-duration: 41s;
+  animation-delay: -29s;
 }
 
 .lp2-band-6 {
-  width: 75cqw;
-  height: 6cqh;
-  --x: -12cqw;
-  --y: 9cqh;
-  --r: -28deg;
-  --fx: 14cqw;
-  --fy: 15cqh;
+  left: 18%;
+  top: 18%;
+  width: 52%;
+  height: 34%;
+  mix-blend-mode: screen;
   background: radial-gradient(
     closest-side,
-    rgba(255, 214, 180, 0.16),
-    transparent 100%
+    rgba(255, 244, 232, 0.24),
+    transparent 66%
   );
+  animation-name: lp2-drift-c;
+  animation-duration: 34s;
+  animation-delay: -6s;
 }
 
 .lp2-band-7 {
-  width: 60cqw;
-  height: 5cqh;
-  --x: 28cqw;
-  --y: -26cqh;
-  --r: -24deg;
-  --fx: 10cqw;
-  --fy: 12cqh;
+  left: 62%;
+  top: 30%;
+  width: 40%;
+  height: 26%;
+  mix-blend-mode: screen;
   background: radial-gradient(
     closest-side,
-    rgba(255, 214, 180, 0.12),
-    transparent 100%
+    rgba(255, 244, 232, 0.16),
+    transparent 64%
   );
+  animation-name: lp2-drift-a;
+  animation-duration: 44s;
+  animation-delay: -20s;
 }
 
 .lp2-paint-body {
@@ -3088,9 +3224,5 @@
   .lp2 [data-reveal][data-reveal-run] {
     opacity: 1;
     transform: none;
-  }
-
-  .lp2-liquid {
-    animation: none;
   }
 }
