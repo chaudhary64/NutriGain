@@ -11,7 +11,7 @@ import "./globals.css";
 import "./meridian.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
-import LenisProvider from "@/components/LenisProvider";
+import LenisProvider from "@/components/lenis/LenisProvider";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import { JWT_ALGORITHM, getJwtKey } from "@/lib/jwt-secret";

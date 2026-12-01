@@ -1,4 +1,4 @@
-import { Sk, SkFrame, SkText } from "@/components/Skeleton";
+import { Sk, SkFrame, SkText } from "@/components/skeletons/Skeleton";
 
 /**
  * The neutral dashboard shape, for the pages that have no boundary of their

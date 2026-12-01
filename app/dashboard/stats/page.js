@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, cloneElement } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { StatsBandsSkeleton } from "@/components/StatsSkeleton";
+import { StatsBandsSkeleton } from "@/components/skeletons/StatsSkeleton";
 import { format, parseISO, subDays } from "date-fns";
 import { ActivityCalendar } from "react-activity-calendar";
 import { Tooltip as ReactTooltip } from "react-tooltip";

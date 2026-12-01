@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Logo from "@/components/Logo";
-import Loader from "@/components/Loader";
-import { AuthAlert, AuthSubmit } from "@/components/AuthShell";
+import Logo from "@/components/ui/Logo";
+import Loader from "@/components/ui/Loader";
+import { AuthAlert, AuthSubmit } from "@/components/layout/AuthShell";
 import { useAuth } from "@/context/AuthContext";
 import { suggestMacroGoals, ACTIVITY_LEVELS, GOALS } from "@/lib/tdee";
 

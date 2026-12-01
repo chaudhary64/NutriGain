@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import Logo from "@/components/Logo";
+import Logo from "@/components/ui/Logo";
 import { PathLogo } from "@/components/landing/icons";
 
 const SECTIONS = [

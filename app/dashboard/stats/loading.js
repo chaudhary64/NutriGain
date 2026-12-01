@@ -1,4 +1,4 @@
-import StatsPageSkeleton from "@/components/StatsSkeleton";
+import StatsPageSkeleton from "@/components/skeletons/StatsSkeleton";
 
 /**
  * Route-level loading UI for /dashboard/stats.

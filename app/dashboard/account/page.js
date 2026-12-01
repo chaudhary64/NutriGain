@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
-import SplitManager from "@/components/SplitManager";
+import SplitManager from "@/components/features/split/SplitManager";
 import { suggestMacroGoals, ACTIVITY_LEVELS, GOALS } from "@/lib/tdee";
 import { FALLBACK_MACRO_GOALS } from "@/lib/goals";
 import "./account.css";

@@ -1,4 +1,4 @@
-import { Sk, SkFrame } from "@/components/Skeleton";
+import { Sk, SkFrame } from "@/components/skeletons/Skeleton";
 
 /**
  * The gym log, before the split and exercises have arrived.

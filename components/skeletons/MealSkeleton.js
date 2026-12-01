@@ -1,4 +1,4 @@
-import { Sk, SkFrame, SkText } from "@/components/Skeleton";
+import { Sk, SkFrame, SkText } from "@/components/skeletons/Skeleton";
 
 /**
  * The meal log, before its day has arrived.

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
-import AdminConsoleSkeleton from "@/components/AdminSkeleton";
+import AdminConsoleSkeleton from "@/components/skeletons/AdminSkeleton";
 import { useRouter } from "next/navigation";
 
 import {

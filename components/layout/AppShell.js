@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
-import NavIcon from "@/components/NavIcon";
-import Logo from "@/components/Logo";
+import NavIcon from "@/components/ui/NavIcon";
+import Logo from "@/components/ui/Logo";
 
 /**
  * Shared application shell.

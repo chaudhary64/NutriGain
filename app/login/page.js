@@ -6,7 +6,7 @@ import AuthShell, {
   AuthAlert,
   AuthSubmit,
   EyeToggler,
-} from "@/components/AuthShell";
+} from "@/components/layout/AuthShell";
 import { useAuth } from "@/context/AuthContext";
 import { readSafeNext, validateLogin } from "@/lib/authForm";
 

@@ -1,4 +1,4 @@
-import AdminConsoleSkeleton from "@/components/AdminSkeleton";
+import AdminConsoleSkeleton from "@/components/skeletons/AdminSkeleton";
 
 /**
  * Route-level loading UI for /admin.

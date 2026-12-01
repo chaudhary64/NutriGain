@@ -1,4 +1,4 @@
-import DashboardSkeleton from "@/components/DashboardSkeleton";
+import DashboardSkeleton from "@/components/skeletons/DashboardSkeleton";
 
 /**
  * Route-level loading UI for the dashboard subtree.

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { format, isToday } from "date-fns";
-import FoodSheet from "@/components/FoodSheet";
-import MealSkeleton from "@/components/MealSkeleton";
+import FoodSheet from "@/components/features/food/FoodSheet";
+import MealSkeleton from "@/components/skeletons/MealSkeleton";
 import { FALLBACK_MACRO_GOALS } from "@/lib/goals";
 import {
   calculateEntryMacros,

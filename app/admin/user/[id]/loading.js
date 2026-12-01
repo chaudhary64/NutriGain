@@ -1,4 +1,4 @@
-import { AdminUserSkeleton } from "@/components/AdminSkeleton";
+import { AdminUserSkeleton } from "@/components/skeletons/AdminSkeleton";
 
 /**
  * Route-level loading UI for one member's record.

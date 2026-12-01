@@ -1,4 +1,4 @@
-import { Sk, SkFrame, SkRegion, SkText } from "@/components/Skeleton";
+import { Sk, SkFrame, SkRegion, SkText } from "@/components/skeletons/Skeleton";
 
 /**
  * The progress page, before its window has been measured.

@@ -1,4 +1,4 @@
-import GymSkeleton from "@/components/GymSkeleton";
+import GymSkeleton from "@/components/skeletons/GymSkeleton";
 
 /**
  * Route-level loading UI for /dashboard/gym.

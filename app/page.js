@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Logo from "@/components/Logo";
+import Logo from "@/components/ui/Logo";
 import DotHeadline from "@/components/landing/DotHeadline";
 import PaintPanel from "@/components/landing/PaintPanel";
 import { Reveal } from "@/components/landing/Reveal";

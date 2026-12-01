@@ -122,14 +122,19 @@ NutriGain/
 │   ├── page.js                       # Landing page — hero, features, pricing, FAQ, CTA
 │   └── error.js / global-error.js / not-found.js
 ├── components/
-│   ├── AppShell.js                   # Sidebar + mobile chrome; one nav model, aria-current
-│   ├── AuthShell.js                  # Auth page shell; imports auth.css
-│   ├── MarketingLinks.js             # Landing bar links + section marker
-│   ├── FoodSheet.js / food-sheet.css # Food entry sheet (create, edit, quick) + its sheet
-│   ├── SplitManager.js / split-manager.css  # Training-split editor + its sheet
-│   ├── Skeleton.js + *Skeleton.js    # Page-shaped loading placeholders
-│   ├── landing/                      # LandingHeader, PaintPanel, Reveal, DotHeadline, icons
-│   └── Logo.js, NavIcon.js, Loader.js, LenisProvider.js, HomeMotion.js, AppFooter.js
+│   ├── layout/                       # The two shells that frame a page
+│   │   ├── AppShell.js               # Sidebar + mobile chrome, one nav model, aria-current
+│   │   └── AuthShell.js              # Login / register / onboarding shell (imports auth.css)
+│   ├── ui/                           # Primitives with no domain knowledge
+│   │   └── Logo.js, NavIcon.js, Loader.js
+│   ├── skeletons/                    # Page-shaped placeholders, one base + four variants
+│   │   └── Skeleton.js, Admin/Dashboard/Gym/Meal/StatsSkeleton.js
+│   ├── lenis/                        # Smooth-scroll provider
+│   │   └── LenisProvider.js
+│   ├── features/                     # Domain components, each with its own sheet
+│   │   ├── food/                     # FoodSheet.js + food-sheet.css
+│   │   └── split/                    # SplitManager.js + split-manager.css
+│   └── landing/                      # LandingHeader, PaintPanel, Reveal, DotHeadline, icons
 ├── context/
 │   ├── AuthContext.js                # Global auth state
 │   └── ThemeContext.js               # Light/dark preference
@@ -168,7 +173,8 @@ colour or spacing change happens once.
 | **Surface themes**    | `app/landing.css` (`.lp2`), `app/auth.css` (`.au`)                                                                                     | The two surfaces that legitimately own a palette. Both define their own tokens inside their scope class                                                        |
 | **Route sheets**      | `today.css`, `stats/stats.css`, `gym/gym.css`, `meal/meal.css`, `account/account.css`, `admin/admin.css`, `admin/user/[id]/member.css` | One file per route, co-located with its `page.js`, imported by it. Layout and page-specific composition only                                                   |
 
-`components/food-sheet.css` and `components/split-manager.css` sit beside their
+`components/features/food/food-sheet.css` and
+`components/features/split/split-manager.css` sit beside their
 components for the same reason — a sheet lives with the thing it styles.
 
 **Rules the split depends on:**

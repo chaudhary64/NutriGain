@@ -7,7 +7,7 @@ import { format, parseISO } from "date-fns";
 import { expandMuscleGroups } from "@/lib/muscle-groups";
 import { exerciseMedia, EXERCISE_MEDIA_CREDIT } from "@/lib/exercise-media";
 import { WEEKDAYS } from "@/lib/constants";
-import GymSkeleton from "@/components/GymSkeleton";
+import GymSkeleton from "@/components/skeletons/GymSkeleton";
 import {
   LineChart,
   Line,

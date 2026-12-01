@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Logo from "@/components/Logo";
+import Logo from "@/components/ui/Logo";
 import { useAuth } from "@/context/AuthContext";
 import "@/app/auth.css";
 

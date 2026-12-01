@@ -1,4 +1,4 @@
-import MealSkeleton from "@/components/MealSkeleton";
+import MealSkeleton from "@/components/skeletons/MealSkeleton";
 
 /**
  * Route-level loading UI for /dashboard/meal.
