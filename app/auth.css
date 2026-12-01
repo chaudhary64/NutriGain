@@ -10,13 +10,18 @@
 .au {
   --au-paper: #f5f4f0;
   --au-lifted: #efeee9;
-  --au-ink: #1a1612;
-  --au-muted: #6b665f;
-  --au-subtle: #8f8a82;
-  --au-line: rgba(26, 22, 18, 0.1);
-  --au-line-strong: rgba(26, 22, 18, 0.18);
-  --au-err: #a8432c;
-  --au-err-line: rgba(168, 67, 44, 0.28);
+  /* Contrast ratios are against --au-paper. Text tokens all clear AA (4.5:1)
+     so the smallest mono labels stay readable on paper. */
+  --au-ink: #1a1612; /* 16.3:1 */
+  --au-muted: #5f5b55; /* 6.1:1 — body copy, selected-option captions */
+  --au-subtle: #736d66; /* 4.6:1 — eyebrows, labels, hints, footer */
+  --au-line: rgba(26, 22, 18, 0.1); /* decorative only, never text */
+  --au-line-strong: rgba(26, 22, 18, 0.32); /* section rules, meter track */
+  /* The hairline under a field is the only thing that marks it as an input,
+     so it carries 3:1 (WCAG 1.4.11). Decorative rules stay light. */
+  --au-field-line: rgba(26, 22, 18, 0.5); /* 3.34:1 */
+  --au-err: #a8432c; /* 5.5:1 */
+  --au-err-line: rgba(168, 67, 44, 0.36);
   --au-err-wash: rgba(168, 67, 44, 0.06);
   --au-dot: rgba(26, 22, 18, 0.16);
   --au-ember: #c4673f;
@@ -222,7 +227,7 @@
   width: 100%;
   padding: 0.6rem 0 0.65rem;
   border: 0;
-  border-bottom: 1px solid var(--au-line-strong);
+  border-bottom: 1px solid var(--au-field-line);
   border-radius: 0;
   background: transparent;
   color: var(--au-ink);
@@ -232,8 +237,9 @@
 }
 
 .au-in::placeholder {
+  /* Full strength: a dimmed placeholder fell to 2.4:1 and became unreadable. */
   color: var(--au-subtle);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .au-in:hover {
@@ -506,6 +512,23 @@
    the live macro suggestion are its own.
    ========================================================================== */
 
+/* The onboarding gate shows the app loader while the session resolves. On
+   paper its own light caption (#8f8f8f on #fafafa, 3.1:1) is too faint and
+   its #fafafa plate cuts a seam against the paper — so it borrows the auth
+   palette here instead. Scoped to .au; the app's loaders keep their look. */
+.au .m-loader {
+  background: transparent;
+}
+
+.au .m-loader p {
+  color: var(--au-subtle);
+}
+
+.au .m-loader i {
+  border-color: var(--au-line-strong);
+  border-top-color: var(--au-ink);
+}
+
 .au-col-wide {
   max-width: 42rem;
 }
@@ -596,7 +619,7 @@
   flex-direction: column;
   gap: 0.15rem;
   padding: 0.7rem 0.8rem;
-  border: 1px solid var(--au-line-strong);
+  border: 1px solid var(--au-field-line);
   border-radius: 0.6rem;
   background: transparent;
   font: inherit;

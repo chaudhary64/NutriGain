@@ -373,6 +373,20 @@
     inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
+/* Over the ink chapters the pill turns to dark glass, and an ink CTA on it
+   stopped reading as a button — it matched the glass it sat in. The bar's
+   action inverts to the same white the night chapters use for their own CTA
+   (.lp2-btn-invert), so the one filled button on the page always contrasts
+   with the ground it is over instead of dissolving into it. */
+.lp2-bar.on-night .lp2-bar-pill .lp2-btn-ink {
+  background: #fff;
+  color: var(--ink);
+}
+
+.lp2-bar.on-night .lp2-bar-pill .lp2-btn-ink:hover {
+  background: rgba(255, 255, 255, 0.88);
+}
+
 .lp2-bar-nav {
   display: none;
   align-items: center;
@@ -483,6 +497,14 @@
   box-shadow: inset 0 0 0 1px var(--night-line);
 }
 
+/* The identity block rode on `inherit`, which resolved to the page ink — so
+   over the ink chapters the pill turned dark while the name and monogram stayed
+   #1a1612 on it: 1.04:1, effectively invisible. It now follows the pill the
+   way the links already did. */
+.lp2-bar.on-night .lp2-bar-user {
+  color: var(--night-ink);
+}
+
 .lp2-bar-name {
   max-width: 8.5rem;
   overflow: hidden;
@@ -508,6 +530,17 @@
 
 .lp2-bar-menu:hover {
   background: rgba(0, 0, 0, 0.05);
+}
+
+/* Same inheritance trap the identity block had: the glyph rode on `inherit`
+   and stayed ink on the dark glass. It follows the pill now, and its hover
+   wash flips from a dark tint to a light one so the press is still visible. */
+.lp2-bar.on-night .lp2-bar-menu {
+  color: var(--night-ink);
+}
+
+.lp2-bar.on-night .lp2-bar-menu:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 @media (min-width: 1080px) {

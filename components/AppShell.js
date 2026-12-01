@@ -100,7 +100,7 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
         NUTRIGAIN<span className="text-[var(--shell-accent)]">.</span>
       </span>
       {isAdmin && (
-        <span className="hidden lg:inline-flex items-center font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-[var(--shell-muted)] bg-[var(--shell-sunken)] border border-[var(--shell-line)] rounded-[4px] px-1.5 py-[2px] whitespace-nowrap">
+        <span className="hidden lg:inline-flex items-center font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-[var(--shell-muted-ink)] bg-[var(--shell-sunken)] border border-[var(--shell-line)] rounded-[4px] px-1.5 py-[2px] whitespace-nowrap">
           Admin
         </span>
       )}
