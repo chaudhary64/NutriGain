@@ -804,6 +804,13 @@ const FEATURES = [
 export default function LandingPage() {
   return (
     <div className="lp2 lp2-pad">
+      {/* Reveal targets ship with their hidden start in the markup, so nothing
+          flashes visible before the observer runs. Without JS that start would
+          never be replaced — this restores the finished state. */}
+      <noscript>
+        <style>{`.lp2 [data-reveal][data-reveal-run]{opacity:1;transform:none}`}</style>
+      </noscript>
+
       <LandingHeader />
 
       <main id="main">

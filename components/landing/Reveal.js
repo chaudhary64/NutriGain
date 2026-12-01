@@ -5,9 +5,15 @@ import { useEffect, useRef } from "react";
 /**
  * Scroll reveal: settles 20px up and fades in once, when it enters view.
  *
- * Initial styles live in CSS, not JS, so a no-JS visitor gets the finished
- * state: the hidden start only applies once data-reveal-run is present, which
- * this component sets after mount.
+ * The hidden start is rendered on the server (`data-reveal-run` is in the
+ * markup, not added after mount). Setting it from an effect meant the first
+ * paint showed the finished element and the reveal then snapped it back to
+ * opacity 0 — a visible-then-fade-away flash on every load. `page.js` carries
+ * a <noscript> rule that restores the finished state when JS never runs.
+ *
+ * `threshold: 0` rather than a ratio: the hero panel is taller than a laptop
+ * viewport, so a 0.2 ratio could never be satisfied and it revealed only once
+ * the reader scrolled.
  */
 export function Reveal({
   children,
@@ -21,9 +27,9 @@ export function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Reduced motion keeps the finished state; CSS already forces it.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    el.setAttribute("data-reveal-run", "");
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
@@ -31,8 +37,9 @@ export function Reveal({
           io.disconnect();
         }
       },
-      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0, rootMargin: "0px 0px -8% 0px" },
     );
+
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -41,6 +48,7 @@ export function Reveal({
     <div
       ref={ref}
       data-reveal=""
+      data-reveal-run=""
       className={className}
       style={{
         "--reveal-delay": `${delay}ms`,
