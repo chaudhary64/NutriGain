@@ -205,59 +205,158 @@ const STEPS = [
 
 const SURFACES = [
   {
+    kind: "meals",
     title: "Meals",
     body: "A searchable database with per-serving macros, four meters counting down, and a slot for every part of the day.",
     caption: "meals / macros",
     tone: "ember",
-    float: [
-      {
-        top: "14%",
-        left: "8%",
-        label: "Breakfast",
-        value: "Oats, whey, banana · 520 kcal",
-      },
-      { top: "44%", right: "6%", label: "Protein", value: "110 g of 160 g" },
-      { top: "68%", left: "16%", label: "Dinner", value: "No entries yet" },
-    ],
   },
   {
+    kind: "training",
     title: "Training",
     body: "Numeric set logging with merge-upsert per day, automatic PR detection, and a session that adds up as you lift.",
     caption: "sets / PRs",
     tone: "moss",
-    float: [
-      { top: "16%", left: "10%", label: "Bench press", value: "82.5 kg × 3" },
-      {
-        top: "46%",
-        left: "30%",
-        label: "Top set",
-        value: "New PR · best in 6 months",
-      },
-      { top: "70%", left: "8%", label: "Session", value: "18 sets · 7,850 kg" },
-    ],
   },
   {
+    kind: "progress",
     title: "Progress",
     body: "A year heatmap fed by real volume, a weight trend against your target, and streaks that make a good week visible.",
     caption: "records / trends",
     tone: "indigo",
-    float: [
-      {
-        top: "14%",
-        left: "12%",
-        label: "Weight",
-        value: "78.4 kg · −1.2 kg this month",
-      },
-      {
-        top: "46%",
-        left: "34%",
-        label: "Streak",
-        value: "12 days with a meal logged",
-      },
-      { top: "70%", left: "10%", label: "Window", value: "7 / 30 / 90 days" },
-    ],
   },
 ];
+
+/* --------------------------------------------------- surface mini screens */
+
+/* Small copies of the real screens, one per surface. They carry the same day as
+   the hero mock — the same three meals, the same push session, the same weight —
+   so the row reads as one log rather than three unrelated pictures. */
+
+const MINI_MEALS = [
+  { tone: "breakfast", name: "Oats, whey, banana", kcal: "520" },
+  { tone: "lunch", name: "Paneer, rice, dal", kcal: "670" },
+  { tone: "snacks", name: "Curd, almonds", kcal: "210" },
+];
+
+const MINI_SETS = [
+  { name: "Bench press", done: 3, of: 3, value: "82.5 × 3", pr: true },
+  { name: "Squat", done: 3, of: 3, value: "100 × 5" },
+  { name: "Barbell row", done: 2, of: 3, value: "70 × 8" },
+];
+
+const MINI_HEAT = [1, 2, 3, 2, 4, 1, 2, 3, 4, 3, 4, 2, 3, 4];
+
+function MiniHead({ label, meta }) {
+  return (
+    <div className="lp2-sf-head">
+      <span className="lp2-sf-dots">
+        <i />
+        <i />
+        <i />
+      </span>
+      <b>{label}</b>
+      <span className="lp2-sf-meta">{meta}</span>
+    </div>
+  );
+}
+
+function MealsScreen() {
+  return (
+    <>
+      <MiniHead label="Today" meta="1,400 / 2,600 kcal" />
+      <div className="lp2-sf-meter">
+        <i style={{ width: "54%" }} />
+      </div>
+      <div className="lp2-sf-rows">
+        {MINI_MEALS.map((meal) => (
+          <div key={meal.name}>
+            <span className={"lp2-sf-dot " + meal.tone} />
+            <span className="lp2-sf-name">{meal.name}</span>
+            <b className="lp2-sf-val">{meal.kcal}</b>
+          </div>
+        ))}
+      </div>
+      <div className="lp2-sf-macros">
+        <span>
+          <em>P</em>61 g
+        </span>
+        <span>
+          <em>C</em>148 g
+        </span>
+        <span>
+          <em>F</em>44 g
+        </span>
+      </div>
+    </>
+  );
+}
+
+function TrainingScreen() {
+  return (
+    <>
+      <MiniHead label="Push" meta="12 / 18 sets" />
+      <div className="lp2-sf-rows">
+        {MINI_SETS.map((set) => (
+          <div key={set.name}>
+            <span className="lp2-sf-name">{set.name}</span>
+            <span className="lp2-sf-pips">
+              {Array.from({ length: set.of }, (_, i) => (
+                <i key={i} className={i < set.done ? "on" : undefined} />
+              ))}
+            </span>
+            <b className="lp2-sf-val">{set.value}</b>
+            {set.pr ? <span className="lp2-sf-tag">PR</span> : null}
+          </div>
+        ))}
+      </div>
+      <div className="lp2-sf-macros">
+        <span>
+          <em>Volume</em>7,850 kg
+        </span>
+        <span>
+          <em>PR</em>1
+        </span>
+      </div>
+    </>
+  );
+}
+
+function ProgressScreen() {
+  return (
+    <>
+      <MiniHead label="Weight" meta="last 90 days" />
+      <svg
+        className="lp2-sf-spark"
+        viewBox="0 0 100 24"
+        preserveAspectRatio="none"
+      >
+        <polyline points="0,19 12,16 24,17 36,13 48,14 60,10 72,11 84,7 100,5" />
+        <circle cx="100" cy="5" r="1.7" />
+      </svg>
+      <div className="lp2-sf-rows">
+        <div>
+          <span className="lp2-sf-name">Today</span>
+          <b className="lp2-sf-val">78.4 kg</b>
+        </div>
+        <div>
+          <span className="lp2-sf-name">This month</span>
+          <b className="lp2-sf-val">−1.2 kg</b>
+        </div>
+      </div>
+      <div className="lp2-sf-macros lp2-sf-heat">
+        <span className="lp2-sf-heatgrid">
+          {MINI_HEAT.map((level, i) => (
+            <i key={i} data-level={level} />
+          ))}
+        </span>
+        <span>
+          <em>Streak</em>12 days
+        </span>
+      </div>
+    </>
+  );
+}
 
 const FOOTER_COLS = [
   {
@@ -1133,57 +1232,18 @@ export default function LandingPage() {
                   <article className="lp2-surface">
                     <div className="lp2-surface-frame">
                       <div className={"lp2-surface-bg " + surface.tone} />
-                      <svg
-                        viewBox="0 0 100 62"
-                        preserveAspectRatio="none"
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          color: "rgba(255,255,255,.25)",
-                        }}
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M14 16 C 30 22, 42 26, 58 30 C 70 34, 76 40, 78 48"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="0.35"
-                          strokeDasharray="1.6 1.6"
-                        />
-                        <path
-                          d="M24 58 C 34 54, 42 50, 52 46"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="0.35"
-                          strokeDasharray="1.6 1.6"
-                        />
-                      </svg>
-                      {surface.float.map((item) => (
-                        <div
-                          key={item.value}
-                          className="lp2-float"
-                          style={{
-                            top: item.top,
-                            left: item.left,
-                            right: item.right,
-                          }}
-                        >
-                          <em>{item.label}</em>
-                          <b>{item.value}</b>
-                        </div>
-                      ))}
-                      <span className="lp2-surface-cap">{surface.caption}</span>
-                      <span
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          borderRadius: 12,
-                          boxShadow: "inset 0 0 0 1px rgba(255,255,255,.08)",
-                          pointerEvents: "none",
-                        }}
-                      />
+                      <div className="lp2-surface-ui" aria-hidden="true">
+                        {surface.kind === "meals" ? <MealsScreen /> : null}
+                        {surface.kind === "training" ? (
+                          <TrainingScreen />
+                        ) : null}
+                        {surface.kind === "progress" ? (
+                          <ProgressScreen />
+                        ) : null}
+                        <span className="lp2-surface-cap">
+                          {surface.caption}
+                        </span>
+                      </div>
                     </div>
                     <h3>{surface.title}</h3>
                     <p>{surface.body}</p>
