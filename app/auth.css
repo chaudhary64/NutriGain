@@ -1,0 +1,719 @@
+/* ==========================================================================
+   NutriGain auth — /login and /register in the landing page's language.
+
+   One column on paper: mono eyebrow, serif sentence, hairline fields, a
+   single ink CTA. No photograph, no split screen. Everything is scoped
+   under .au so the Meridian app surfaces are untouched; the tokens flip
+   with the app theme, so the shell works in light and dark.
+   ========================================================================== */
+
+.au {
+  --au-paper: #f5f4f0;
+  --au-lifted: #efeee9;
+  --au-ink: #1a1612;
+  --au-muted: #6b665f;
+  --au-subtle: #8f8a82;
+  --au-line: rgba(26, 22, 18, 0.1);
+  --au-line-strong: rgba(26, 22, 18, 0.18);
+  --au-err: #a8432c;
+  --au-err-line: rgba(168, 67, 44, 0.28);
+  --au-err-wash: rgba(168, 67, 44, 0.06);
+  --au-dot: rgba(26, 22, 18, 0.16);
+  --au-ember: #c4673f;
+
+  --au-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --au-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --au-serif: var(--font-newsreader), ui-serif, Georgia, "Times New Roman", serif;
+  --au-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* Paper is fixed, like the landing page: the auth screens do not follow
+     the app theme. color-scheme keeps native controls (autofill, scrollbars)
+     light too, even when the app around them is dark. */
+  color-scheme: light;
+  background: var(--au-paper);
+  color: var(--au-ink);
+  font-family: var(--au-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+.au *,
+.au *::before,
+.au *::after {
+  box-sizing: border-box;
+}
+
+/* The dot field the landing page opens on, held far back. */
+.au::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--au-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.32;
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 92%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 92%);
+  pointer-events: none;
+}
+
+.au ::selection {
+  background: var(--au-ink);
+  color: var(--au-paper);
+}
+
+/* --- Chrome: wordmark left, one theme control right --------------------- */
+
+.au-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.au-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--au-ink);
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.au-logo {
+  display: block;
+  flex: none;
+  border-radius: 7px;
+}
+
+.au-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.au-name-dot {
+  color: var(--au-ember);
+}
+
+.au-lock:focus-visible,
+.au-foot-link:focus-visible,
+.au-eye:focus-visible,
+.au-link:focus-visible,
+.au-btn:focus-visible {
+  outline: 2px solid var(--au-ink);
+  outline-offset: 3px;
+}
+
+/* --- The column --------------------------------------------------------- */
+
+.au-pane {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 4vh, 3rem) clamp(1.25rem, 5vw, 2rem) clamp(2rem, 6vh, 4rem);
+}
+
+.au-col {
+  width: 100%;
+  max-width: 25.5rem;
+  animation: au-in 0.55s var(--au-ease) both;
+}
+
+@keyframes au-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.au-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--au-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--au-subtle);
+}
+
+.au-eyebrow i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--au-ink);
+}
+
+.au-h1 {
+  margin: 0.85rem 0 0;
+  font-family: var(--au-serif);
+  font-weight: 400;
+  font-size: clamp(2.15rem, 6vw, 2.85rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.au-sub {
+  margin: 0.9rem 0 0;
+  max-width: 32ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--au-muted);
+}
+
+/* --- Form --------------------------------------------------------------- */
+
+.au-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+  margin-top: 2rem;
+}
+
+.au-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.au-lblrow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.au-lbl {
+  font-family: var(--au-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--au-subtle);
+  transition: color 0.2s ease;
+}
+
+.au-lbl-hint {
+  font-family: var(--au-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  color: var(--au-subtle);
+}
+
+.au-wrap {
+  position: relative;
+}
+
+.au-in {
+  width: 100%;
+  padding: 0.6rem 0 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--au-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--au-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.au-in::placeholder {
+  color: var(--au-subtle);
+  opacity: 0.8;
+}
+
+.au-in:hover {
+  border-bottom-color: var(--au-muted);
+}
+
+.au-in:focus {
+  outline: none;
+  border-bottom-color: var(--au-ink);
+  box-shadow: 0 1px 0 0 var(--au-ink);
+}
+
+.au-in.has-eye {
+  padding-right: 2.4rem;
+}
+
+.au-field:focus-within .au-lbl {
+  color: var(--au-ink);
+}
+
+.au-eye {
+  position: absolute;
+  right: -0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--au-subtle);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.au-eye svg {
+  width: 17px;
+  height: 17px;
+}
+
+.au-eye:hover {
+  color: var(--au-ink);
+  background: var(--au-lifted);
+}
+
+.au-field.is-err .au-in,
+.au-field.is-err .au-in:hover {
+  border-bottom-color: var(--au-err);
+  box-shadow: 0 1px 0 0 var(--au-err);
+}
+
+.au-field.is-err .au-lbl {
+  color: var(--au-err);
+}
+
+.au-fmsg {
+  margin: 0.1rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--au-err);
+}
+
+.au-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--au-err-line);
+  border-radius: 0.5rem;
+  background: var(--au-err-wash);
+  color: var(--au-err);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.au-alert svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+/* --- Strength meter ----------------------------------------------------- */
+
+.au-strength {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.55rem;
+}
+
+.au-bars {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+}
+
+.au-bars i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--au-line-strong);
+  transition: background 0.2s ease;
+}
+
+.au-bars i.on {
+  background: var(--au-ink);
+}
+
+.au-strength-txt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+  font-family: var(--au-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--au-subtle);
+}
+
+.au-strength-txt b {
+  font-weight: 500;
+  color: var(--au-ink);
+}
+
+/* --- CTA ---------------------------------------------------------------- */
+
+.au-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  height: 3rem;
+  margin-top: 0.35rem;
+  padding: 0 1.1rem 0 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--au-ink);
+  color: var(--au-paper);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.25s var(--au-ease), opacity 0.2s ease;
+}
+
+.au-btn .au-arrow {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.25s var(--au-ease);
+}
+
+.au-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.au-btn:hover:not(:disabled) .au-arrow {
+  transform: translateX(3px);
+}
+
+.au-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.au-btn:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.au-spin {
+  width: 15px;
+  height: 15px;
+  border: 1.6px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: au-spin 0.7s linear infinite;
+}
+
+@keyframes au-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- The other door ----------------------------------------------------- */
+
+.au-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 2rem 0 0;
+  padding-top: 1.15rem;
+  border-top: 1px dashed var(--au-line-strong);
+  font-size: 0.8125rem;
+  color: var(--au-muted);
+}
+
+.au-link {
+  color: var(--au-ink);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+  border-radius: 2px;
+  transition: opacity 0.2s ease;
+}
+
+.au-link:hover {
+  opacity: 0.7;
+}
+
+/* --- Footer ------------------------------------------------------------- */
+
+.au-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem clamp(1.25rem, 4vw, 2.5rem);
+  border-top: 1px dashed var(--au-line);
+  font-family: var(--au-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--au-subtle);
+}
+
+.au-foot-link {
+  margin-left: auto;
+  color: var(--au-subtle);
+  text-decoration: none;
+  border-radius: 3px;
+  transition: color 0.2s ease;
+}
+
+.au-foot-link:hover {
+  color: var(--au-ink);
+}
+
+@media (max-width: 460px) {
+  .au-foot > span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-col {
+    animation: none;
+  }
+
+  .au-btn,
+  .au-btn .au-arrow,
+  .au-eye,
+  .au-in,
+  .au-opt,
+  .au-skip {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Onboarding — the step after /register. It borrows the whole shell, field
+   and button language above; only the wider column, the option radios and
+   the live macro suggestion are its own.
+   ========================================================================== */
+
+.au-col-wide {
+  max-width: 42rem;
+}
+
+.au-form-wide {
+  gap: 1.9rem;
+  margin-top: 2.2rem;
+}
+
+.au-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.au-sectitle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-family: var(--au-mono);
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--au-subtle);
+}
+
+/* The dashed hairline the landing page uses between sections. */
+.au-sectitle::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-image: linear-gradient(90deg, var(--au-line-strong) 0 4px, transparent 4px 8px);
+  background-size: 8px 1px;
+}
+
+.au-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.15rem 1.5rem;
+}
+
+.au-selectwrap {
+  position: relative;
+}
+
+.au-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1.5rem;
+  cursor: pointer;
+}
+
+.au-selectwrap::after {
+  content: "";
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border-right: 1px solid var(--au-subtle);
+  border-bottom: 1px solid var(--au-subtle);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.au-in[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.au-in[type="number"]::-webkit-outer-spin-button,
+.au-in[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.au-opts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.au-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--au-line-strong);
+  border-radius: 0.6rem;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.au-opt b {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--au-ink);
+}
+
+.au-opt span {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--au-muted);
+}
+
+.au-opt:hover {
+  border-color: var(--au-muted);
+}
+
+.au-opt.on {
+  border-color: var(--au-ink);
+  background: var(--au-lifted);
+}
+
+.au-opt:focus-visible {
+  outline: 2px solid var(--au-ink);
+  outline-offset: 2px;
+}
+
+.au-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem 2.2rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--au-line-strong);
+}
+
+.au-stat b {
+  display: block;
+  font-family: var(--au-mono);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--au-ink);
+}
+
+.au-stat span {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--au-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--au-subtle);
+}
+
+.au-note {
+  width: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--au-subtle);
+}
+
+.au-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.au-actions .au-btn {
+  margin-top: 0;
+}
+
+.au-skip {
+  align-self: center;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: var(--au-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--au-subtle);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.au-skip:hover:not(:disabled) {
+  color: var(--au-ink);
+}
+
+.au-skip:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.au-skip:focus-visible {
+  outline: 2px solid var(--au-ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .au-opts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .au-grid {
+    grid-template-columns: 1fr;
+  }
+}

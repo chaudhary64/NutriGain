@@ -59,28 +59,25 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthShell
-      photo="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?q=80&w=1600&auto=format&fit=crop"
-      photoPosition="50% 32%"
-    >
-      <p className="auth-eyebrow">
+    <AuthShell>
+      <p className="au-eyebrow">
         <i aria-hidden="true" />
         New account
       </p>
-      <h1 className="auth-h1">Create your account</h1>
-      <p className="auth-sub">Set your targets once — then log meals and training in seconds.</p>
+      <h1 className="au-h1">Start the ledger.</h1>
+      <p className="au-sub">Set your targets once — then log meals and training in seconds.</p>
 
       {banner && <AuthAlert>{banner}</AuthAlert>}
 
-      <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        <div className={`auth-field${shown("name") ? " is-err" : ""}`}>
-          <label className="auth-lbl" htmlFor="name">
+      <form className="au-form" onSubmit={handleSubmit} noValidate>
+        <div className={`au-field${shown("name") ? " is-err" : ""}`}>
+          <label className="au-lbl" htmlFor="name">
             Name
           </label>
-          <div className="auth-wrap">
+          <div className="au-wrap">
             <input
               id="name"
-              className="auth-in"
+              className="au-in"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -93,20 +90,20 @@ export default function RegisterPage() {
             />
           </div>
           {shown("name") && (
-            <p className="auth-fmsg" id="name-err">
+            <p className="au-fmsg" id="name-err">
               {shown("name")}
             </p>
           )}
         </div>
 
-        <div className={`auth-field${shown("email") ? " is-err" : ""}`}>
-          <label className="auth-lbl" htmlFor="email">
+        <div className={`au-field${shown("email") ? " is-err" : ""}`}>
+          <label className="au-lbl" htmlFor="email">
             Email
           </label>
-          <div className="auth-wrap">
+          <div className="au-wrap">
             <input
               id="email"
-              className="auth-in"
+              className="au-in"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -122,25 +119,25 @@ export default function RegisterPage() {
             />
           </div>
           {shown("email") && (
-            <p className="auth-fmsg" id="email-err">
+            <p className="au-fmsg" id="email-err">
               {shown("email")}
             </p>
           )}
         </div>
 
-        <div className={`auth-field${shown("password") ? " is-err" : ""}`}>
-          <div className="auth-lblrow">
-            <label className="auth-lbl" htmlFor="password">
+        <div className={`au-field${shown("password") ? " is-err" : ""}`}>
+          <div className="au-lblrow">
+            <label className="au-lbl" htmlFor="password">
               Password
             </label>
-            <span className="auth-lbl-hint" id="password-min">
+            <span className="au-lbl-hint" id="password-min">
               6+ characters
             </span>
           </div>
-          <div className="auth-wrap">
+          <div className="au-wrap">
             <input
               id="password"
-              className="auth-in has-eye"
+              className="au-in has-eye"
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -158,18 +155,18 @@ export default function RegisterPage() {
             />
           </div>
           {shown("password") && (
-            <p className="auth-fmsg" id="password-err">
+            <p className="au-fmsg" id="password-err">
               {shown("password")}
             </p>
           )}
           {password && (
-            <div className="auth-strength">
-              <div className="auth-strength-bars" aria-hidden="true">
+            <div className="au-strength">
+              <div className="au-bars" aria-hidden="true">
                 {[1, 2, 3, 4].map((step) => (
                   <i key={step} className={strength >= step ? "on" : ""} />
                 ))}
               </div>
-              <p className="auth-strength-txt" id="password-strength" role="status">
+              <p className="au-strength-txt" id="password-strength" role="status">
                 <span>Strength</span>
                 <b>{STRENGTH_LABELS[strength]}</b>
               </p>
@@ -177,14 +174,14 @@ export default function RegisterPage() {
           )}
         </div>
 
-        <div className={`auth-field${shown("confirmPassword") ? " is-err" : ""}`}>
-          <label className="auth-lbl" htmlFor="confirmPassword">
+        <div className={`au-field${shown("confirmPassword") ? " is-err" : ""}`}>
+          <label className="au-lbl" htmlFor="confirmPassword">
             Confirm password
           </label>
-          <div className="auth-wrap">
+          <div className="au-wrap">
             <input
               id="confirmPassword"
-              className="auth-in has-eye"
+              className="au-in has-eye"
               type={showConfirm ? "text" : "password"}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -202,7 +199,7 @@ export default function RegisterPage() {
             />
           </div>
           {shown("confirmPassword") && (
-            <p className="auth-fmsg" id="confirmPassword-err">
+            <p className="au-fmsg" id="confirmPassword-err">
               {shown("confirmPassword")}
             </p>
           )}
@@ -211,9 +208,9 @@ export default function RegisterPage() {
         <AuthSubmit loading={loading} label="Create account" loadingLabel="Creating account…" />
       </form>
 
-      <p className="auth-alt">
+      <p className="au-alt">
         Already have an account?
-        <Link href="/login" className="auth-link">
+        <Link href="/login" className="au-link">
           Sign in →
         </Link>
       </p>

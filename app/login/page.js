@@ -54,25 +54,25 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell
-      photo="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1600&auto=format&fit=crop"
-      photoPosition="50% 44%"
-      next={next}
-    >
-      <h1 className="auth-h1">Welcome back</h1>
-      <p className="auth-sub">Sign in to log today’s meals and training.</p>
+    <AuthShell next={next}>
+      <p className="au-eyebrow">
+        <i aria-hidden="true" />
+        Sign in
+      </p>
+      <h1 className="au-h1">Welcome back.</h1>
+      <p className="au-sub">Sign in to log today’s meals and training.</p>
 
       {banner && <AuthAlert>{banner}</AuthAlert>}
 
-      <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        <div className={`auth-field${shown("email") ? " is-err" : ""}`}>
-          <label className="auth-lbl" htmlFor="email">
+      <form className="au-form" onSubmit={handleSubmit} noValidate>
+        <div className={`au-field${shown("email") ? " is-err" : ""}`}>
+          <label className="au-lbl" htmlFor="email">
             Email
           </label>
-          <div className="auth-wrap">
+          <div className="au-wrap">
             <input
               id="email"
-              className="auth-in"
+              className="au-in"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -88,20 +88,20 @@ export default function LoginPage() {
             />
           </div>
           {shown("email") && (
-            <p className="auth-fmsg" id="email-err">
+            <p className="au-fmsg" id="email-err">
               {shown("email")}
             </p>
           )}
         </div>
 
-        <div className={`auth-field${shown("password") ? " is-err" : ""}`}>
-          <label className="auth-lbl" htmlFor="password">
+        <div className={`au-field${shown("password") ? " is-err" : ""}`}>
+          <label className="au-lbl" htmlFor="password">
             Password
           </label>
-          <div className="auth-wrap">
+          <div className="au-wrap">
             <input
               id="password"
-              className="auth-in has-eye"
+              className="au-in has-eye"
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -119,7 +119,7 @@ export default function LoginPage() {
             />
           </div>
           {shown("password") && (
-            <p className="auth-fmsg" id="password-err">
+            <p className="au-fmsg" id="password-err">
               {shown("password")}
             </p>
           )}
@@ -128,9 +128,9 @@ export default function LoginPage() {
         <AuthSubmit loading={loading} label="Sign in" loadingLabel="Signing in…" />
       </form>
 
-      <p className="auth-alt">
+      <p className="au-alt">
         New to NutriGain?
-        <Link href="/register" className="auth-link">
+        <Link href="/register" className="au-link">
           Create an account →
         </Link>
       </p>

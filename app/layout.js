@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist, Geist_Mono, Playfair_Display, Newsreader } from "next/font/google";
 import "./globals.css";
 /* Meridian design system — shared tokens + components for every surface. */
 import "./meridian.css";
@@ -30,6 +30,16 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
   display: "swap",
+});
+
+/* Newsreader — the landing page's display face. A serif for sentences only:
+   the hero, section headings and the closing statement. Everything functional
+   stays on Geist, and every number stays on Geist Mono. */
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  display: "swap",
+  style: ["normal", "italic"],
 });
 
 export const metadata = {
@@ -121,7 +131,7 @@ export default async function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <body
-        className={`${geist.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
+        className={`${geist.variable} ${geistMono.variable} ${playfair.variable} ${newsreader.variable} antialiased`}
         suppressHydrationWarning
       >
         {/* Runs while the body is still being parsed, so whatever it decides is
