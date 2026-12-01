@@ -66,8 +66,5 @@ export function toPlainDayExercises(exercises) {
   );
 }
 
-export const USER_SCHEDULE_DAYS = SCHEDULE_DAYS;
-export const USER_SCHEDULE_MUSCLE_GROUPS = SCHEDULE_MUSCLE_GROUPS;
-
 export default mongoose.models.UserSchedule ||
   mongoose.model("UserSchedule", UserScheduleSchema);

@@ -19,8 +19,7 @@ html:has(.acc-layout) {
    a section heading, the account name, measured data, a control, supporting
    copy, or a mono micro-label. */
 .acc-layout {
-  --acc-hero: 34px; /* the single largest number on the page */
-  --acc-metric: 24px; /* weight readings, goal tiles, suggestions */
+  --acc-hero: 34px; /* the single largest number on the page */ /* weight readings, goal tiles, suggestions */
   --acc-h2: 18px; /* section headings */
   --acc-name: 16px; /* account name, monogram */
   --acc-data: 15px; /* body-detail values */

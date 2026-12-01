@@ -2,14 +2,14 @@
    Meridian — the shared design system.
 
    Every dashboard, admin, and auth surface used to inline its own copy of
-   these rules in a <style> tag. The tokens and the component classes that
+   these rules in a \3c style> tag. The tokens and the component classes that
    were byte-identical across pages now live here, once.
 
    Two conventions keep this safe:
 
    1. Every rule is scoped by the surface's root class (.mrd, .gym, .st,
       .adm, .auth, .onb), so nothing leaks between pages.
-   2. Page-specific CSS still lives in the page. Because a page's <style>
+   2. Page-specific CSS still lives in the page. Because a page's \3c style>
       sits in <body> and this file is linked in <head>, page rules win any
       specificity tie — a page can override a shared class without giving
       up the shared defaults.
@@ -33,7 +33,6 @@
    Page CSS reads these only — never a literal hex. */
 :is(.mrd, .gym, .st, .adm, .auth, .onb, .hub, .splitmgr, .er, .nf) {
   --line: #ebebeb;
-  --hairline-soft: #f2f2f2;
   --t1: #171717;
   --t2: #4d4d4d;
   /* The two quiet steps of the ink ladder are text almost everywhere they
@@ -47,7 +46,6 @@
   --ac: #171717;
   --ach: #383838;
   --link: #0070f3;
-  --link-deep: #0761d1;
   --red: #ee0000;
   --red-deep: #c50000;
   --paper: #fafafa;
@@ -56,16 +54,12 @@
   --sunken: #f2f2f2;
   --track: #f2f2f2;
   --on-ac: #ffffff;
-  --ac-soft: #f2f2f2;
   --ac-soft-b: #ebebeb;
   --green: #0070f3;
-  --green-soft: #f0f7ff;
   --red-soft: #fff5f5;
   --red-soft-b: #ffd9d9;
   --pro: #7928ca;
-  --pro-soft: #f8f2ff;
   --car: #f5a623;
-  --car-soft: #fff8ec;
   --font-mono:
     var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -73,7 +67,6 @@
 html[data-theme="dark"]
   :is(.mrd, .gym, .st, .adm, .auth, .onb, .hub, .splitmgr, .er, .nf) {
   --line: #262626;
-  --hairline-soft: #1a1a1a;
   --t1: #ededed;
   --t2: #a1a1a1;
   /* Dark already passed at 5.8:1; faint did not (3.5:1 on a card) and was the
@@ -83,7 +76,6 @@ html[data-theme="dark"]
   --ac: #ededed;
   --ach: #ffffff;
   --link: #3291ff;
-  --link-deep: #0070f3;
   --red: #ff4d4d;
   --red-deep: #ff1a1a;
   --paper: #0a0a0a;
@@ -92,35 +84,25 @@ html[data-theme="dark"]
   --sunken: #1a1a1a;
   --track: #1f1f1f;
   --on-ac: #0a0a0a;
-  --ac-soft: #1f1f1f;
   --ac-soft-b: #2e2e2e;
   --green: #3291ff;
-  --green-soft: #0d1f33;
   --red-soft: #2a1212;
   --red-soft-b: #4d1a1a;
   --pro: #a78bfa;
-  --pro-soft: #1f1633;
   --car: #f5a623;
-  --car-soft: #2a2008;
 }
 
 /* Scope-only extras: tokens exactly one surface reads. */
 .mrd {
-  --name: #171717;
 }
 
 html[data-theme="dark"] .mrd {
-  --name: #ededed;
 }
 
 .gym {
-  --amber: #f5a623;
-  --amber-soft: #fff8ec;
 }
 
 html[data-theme="dark"] .gym {
-  --amber: #f5a623;
-  --amber-soft: #2a2008;
 }
 
 /* --------------------------------------------------------------------------
@@ -224,11 +206,6 @@ html[data-theme="dark"] .gym {
   color: var(--t2);
 }
 
-:is(.mrd, .gym) .m-chip-ac {
-  background: var(--hairline-soft);
-  color: var(--t1);
-}
-
 /* Buttons — the app square: 6px radius, 14px/500 label, ink fill.
    Marketing pills are a separate shape and a separate surface. */
 :is(.mrd, .gym) .m-btn {
@@ -275,22 +252,7 @@ html[data-theme="dark"] .gym {
   background: var(--sunken);
 }
 
-:is(.mrd, .gym) .m-btn-danger {
-  background: transparent;
-  color: var(--red);
-  border-color: var(--line);
-}
-
-:is(.mrd, .gym) .m-btn-danger:hover {
-  background: var(--red-soft);
-  border-color: var(--red-soft-b);
-}
-
 /* Marketing pill — 100px, reserved for the public surfaces. */
-:is(.mrd, .gym) .m-btn-pill {
-  border-radius: var(--ng-r-pill, 100px);
-  padding: 9px 18px;
-}
 
 /* Fields — the plain input/select treatment. The meal page keeps its own
    .m-field rule (it wraps an icon + input in a flex row and colours the

@@ -31,10 +31,6 @@
 .gym .m-btn-ghost:hover {
   background: var(--sunken);
 }
-.gym .m-sep {
-  height: 1px;
-  background: var(--line);
-}
 .gym-toast {
   position: fixed;
   bottom: 24px;
@@ -103,18 +99,6 @@
 .gym-toast-x:hover {
   color: var(--t1);
   background: var(--sunken);
-}
-.gym .rt-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px;
-  border-radius: var(--ng-r-sm, 6px);
-  font-size: 13px;
-  border: 1px solid transparent;
-}
-.gym .rt-cell:hover {
-  background: var(--paper);
 }
 .gym .m-card {
   min-width: 0;

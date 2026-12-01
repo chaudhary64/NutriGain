@@ -12,72 +12,16 @@
   --background: #fafafa;
   --foreground: #171717;
 
-  /* Canvas + elevated surfaces */
-  --ng-canvas: #fafafa;
-  --ng-elevated: #ffffff;
-  --ng-soft: #f2f2f2;
-
   /* Ink ladder: ink → body → mute → faint */
-  --ng-ink: #171717;
-  --ng-body: #4d4d4d;
-  --ng-mute: #8f8f8f;
-  --ng-faint: #a1a1a1;
-  --ng-hairline: #ebebeb;
-
-  /* Accents — links, focus, illustration. Never chrome fills. */
-  --ng-link: #0070f3;
-  --ng-link-deep: #0761d1;
-  --ng-link-soft: #d3e5ff;
-  --ng-error: #ee0000;
-  --ng-error-deep: #c50000;
-  --ng-warning: #f5a623;
-  --ng-violet: #7928ca;
-  --ng-cyan: #50e3c2;
-  --ng-pink: #ff0080;
-  --ng-magenta: #eb367f;
-
-  /* Gradient trio + the hero mesh built from them */
-  --ng-gradient-develop: linear-gradient(90deg, #007cf0, #00dfd8);
-  --ng-gradient-preview: linear-gradient(90deg, #7928ca, #ff0080);
-  --ng-gradient-ship: linear-gradient(90deg, #ff4d4d, #f9cb28);
   /* Five soft stops — blue, violet, cyan, magenta, amber — blooming across
      the band. Restraint comes from the alphas and the mask, not from making
      the gradient invisible. */
-  --ng-mesh:
-    radial-gradient(
-      44% 78% at 10% 72%,
-      rgba(0, 124, 240, 0.22),
-      transparent 70%
-    ),
-    radial-gradient(
-      38% 66% at 32% 24%,
-      rgba(121, 40, 202, 0.2),
-      transparent 72%
-    ),
-    radial-gradient(
-      46% 84% at 55% 68%,
-      rgba(0, 223, 216, 0.2),
-      transparent 70%
-    ),
-    radial-gradient(
-      40% 70% at 76% 22%,
-      rgba(255, 0, 128, 0.16),
-      transparent 72%
-    ),
-    radial-gradient(
-      36% 66% at 98% 64%,
-      rgba(249, 203, 40, 0.22),
-      transparent 70%
-    );
 
   /* Radius scale — 6px app chrome, 12/16px cards, 100px marketing pills */
   --ng-r-sm: 6px;
   --ng-r-md: 12px;
-  --ng-r-lg: 16px;
-  --ng-r-pill: 100px;
 
   /* Elevation — hairline first; shadows are whispers, never weight */
-  --ng-shadow-1: 0 1px 1px rgba(0, 0, 0, 0.04);
   --ng-shadow-2:
     0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.08);
 }
@@ -107,74 +51,12 @@ body {
 html[data-theme="dark"] {
   --background: #0a0a0a;
   --foreground: #ededed;
-  --ng-canvas: #0a0a0a;
-  --ng-elevated: #111111;
-  --ng-soft: #1a1a1a;
-  --ng-ink: #ededed;
-  --ng-body: #a1a1a1;
-  --ng-mute: #8f8f8f;
-  --ng-faint: #6b6b6b;
-  --ng-hairline: #262626;
-  --ng-link: #3291ff;
-  --ng-link-deep: #0070f3;
-  --ng-link-soft: #0d2a4d;
-  --ng-error: #ff4d4d;
-  --ng-error-deep: #ff1a1a;
   /* The mesh reads as a glow on near-black, so the stops carry more alpha. */
-  --ng-mesh:
-    radial-gradient(
-      44% 78% at 10% 72%,
-      rgba(0, 124, 240, 0.3),
-      transparent 70%
-    ),
-    radial-gradient(
-      38% 66% at 32% 24%,
-      rgba(121, 40, 202, 0.3),
-      transparent 72%
-    ),
-    radial-gradient(
-      46% 84% at 55% 68%,
-      rgba(0, 223, 216, 0.24),
-      transparent 70%
-    ),
-    radial-gradient(
-      40% 70% at 76% 22%,
-      rgba(255, 0, 128, 0.24),
-      transparent 72%
-    ),
-    radial-gradient(
-      34% 60% at 96% 58%,
-      rgba(249, 203, 40, 0.14),
-      transparent 70%
-    );
-  --ng-shadow-1: 0 1px 1px rgba(0, 0, 0, 0.3);
   --ng-shadow-2:
     0 2px 2px rgba(0, 0, 0, 0.3), 0 8px 16px -4px rgba(0, 0, 0, 0.5);
 }
 
 /* Mono is reserved for code, tabular figures, and uppercase eyebrows. */
-.g-eyebrow {
-  display: block;
-  font-family:
-    var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-  color: var(--ng-mute);
-}
-
-/* The mesh — the system's only decorative flourish. Paint it on an
-   absolutely positioned layer inside a positioned, overflow-hidden band. */
-.g-mesh {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: var(--ng-mesh);
-  filter: blur(26px) saturate(1.05);
-  opacity: 0.9;
-}
 
 /* Apply Playfair Display to headings — outside the app shell only.
    Dashboard pages own their type in the Meridian system (Inter). */
@@ -294,7 +176,6 @@ html {
   --shell-danger: #ee0000;
   --shell-danger-soft: #fff5f5;
   /* Ink monogram */
-  --shell-on-ink: #ffffff;
 }
 
 html[data-theme="dark"] .app-shell {
@@ -314,23 +195,9 @@ html[data-theme="dark"] .app-shell {
   --shell-danger: #ff4d4d;
   --shell-danger-soft: #2a1212;
   /* Ink monogram (near-white in dark mode) */
-  --shell-on-ink: #0a0a0a;
 }
 
 /* Whisper mobile menu — staggered editorial rows */
-@keyframes wg-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.wg-row-in {
-  animation: wg-row-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
 
 /* Loader — theme-aware so the pre-hydration flash matches the user's theme.
    The no-flash script sets data-theme before first paint. */
@@ -507,14 +374,6 @@ html[data-theme="dark"] .m-sk-page {
 }
 .m-sk-session {
   margin-top: 26px;
-}
-.m-sk-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--sk-line);
 }
 /* The gym session area, reserved at the rest card's shape — see GymSkeleton
    for why the placeholder does not promise a row count. */
@@ -825,6 +684,21 @@ a:focus-visible,
   --sb-w: 248px;
 }
 
+/* Mono is reserved for code, tabular figures, and uppercase eyebrows. */
+.g-eyebrow {
+  display: block;
+  font-family:
+    var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  /* Renders inside a Meridian surface, so it reads their ink ladder instead of
+     the retired shell grey (which sat at 3.2:1). */
+  color: var(--t3, #616161);
+}
+
 .sb-wrap {
   position: fixed;
   top: 0;
@@ -848,18 +722,6 @@ a:focus-visible,
 }
 
 /* Nav group label — a Geist Mono spec-sheet eyebrow. */
-.sb-eyebrow {
-  display: block;
-  padding: 0 12px;
-  margin: 4px 0 6px;
-  font-family:
-    var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--shell-muted-ink);
-}
 
 .sb-head {
   display: flex;
@@ -1162,570 +1024,47 @@ a:focus-visible,
   top: 10px;
 }
 
-.mk-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  background: var(--shell-chrome);
-  -webkit-backdrop-filter: blur(16px) saturate(1.1);
-  backdrop-filter: blur(16px) saturate(1.1);
-  border-bottom: 1px solid var(--shell-line);
-}
-
 /* Three tracks, not space-between: the wordmark owns the left track and the
    cluster owns the middle one, so the links and the account action sit on the
    bar's own centre line instead of in whatever room the wordmark left over.
    The empty right track is what keeps the two fr tracks equal. */
-.mk-bar-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  height: 64px;
-  gap: 16px;
-}
 
 /* justify-self — a stretched grid item would make the wordmark's link swallow
    the whole left track, so the empty middle of the bar became a home link. */
-.mk-bar-inner > :first-child {
-  grid-column: 1;
-  justify-self: start;
-  min-width: 0;
-}
 
 /* Marketing chrome: quiet text links while there is room, one filled
    accented action at the end of the cluster. The dashboard keeps its own dark
    rail, so nothing here is shared with the signed-in surfaces. */
-.mk-links {
-  display: none;
-  align-items: center;
-  gap: 24px;
-}
-
-@media (min-width: 940px) {
-  .mk-links {
-    display: flex;
-  }
-}
-
-.mk-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding-block: 2px;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  color: var(--shell-ink-2);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    color 0.15s,
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
 /* Nav links draw a rule and lift a hair: enough movement to read as
    interactive without turning the bar into a hover playground. */
-.mk-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 5px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mk-link:hover {
-  color: var(--shell-ink);
-  transform: translateY(-1px);
-}
-
-.mk-link:hover::after {
-  transform: scaleX(1);
-}
-
-.mk-link-ink::after {
-  display: none;
-}
-
-.mk-link-ink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 6px;
-  background: var(--shell-accent);
-  color: var(--shell-on-accent);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  border: 1px solid transparent;
-  transition:
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.18s;
-}
-
-.mk-link-ink:hover {
-  color: var(--shell-on-accent);
-  transform: translateY(-1px);
-  filter: brightness(1.08);
-}
 
 /* The map of the page: the section links, a hairline, then the appearance
    switch. The rule is what keeps the switch from reading as another link. */
-.mk-actions {
-  grid-column: 2;
-  justify-self: center;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  /* max-content, not 0: a group allowed to shrink below its own width spills
-     into its neighbour instead of making the track give way. */
-  min-width: max-content;
-}
 
 /* The account end, held apart from the map so the two never read as one list.
    It ends on the bar's gutter whatever the centre group is doing. */
-.mk-auth {
-  grid-column: 3;
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: max-content;
-}
-
-.mk-sep {
-  display: none;
-  width: 1px;
-  height: 20px;
-  background: var(--shell-line);
-}
 
 /* The appearance switch. A sun and a moon are the one pair of glyphs in this
    bar that can be read as decoration or as a state badge, so where the bar has
    room the action gets its word too — the same word the glyph stands for. */
-.mk-theme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--ng-r-sm, 6px);
-  background: transparent;
-  color: var(--shell-ink-2);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-
-.mk-theme:hover {
-  background: var(--shell-sunken);
-  color: var(--shell-ink);
-}
-
-.mk-theme-label {
-  display: none;
-  white-space: nowrap;
-}
-
-@media (min-width: 1200px) {
-  /* Below this the word would push the centre group off its line, so the glyph
-     carries the control alone — its name and title stay for everyone else. */
-  .mk-theme-label {
-    display: block;
-  }
-}
 
 /* The underline doubles as the current-section marker — drawn, not replaced by
    a second indicator. */
-.mk-link.is-active {
-  color: var(--shell-ink);
-}
-
-.mk-link.is-active::after {
-  height: 2px;
-  bottom: 3px;
-  transform: scaleX(1);
-}
-
-.mk-link.is-active:hover {
-  transform: none;
-}
 
 /* Below 940px the sections move behind one disclosure rather than vanishing. */
 /* The bar's menu. Three lines and no frame: a bordered box around a chevron
    reads as a select, and this button opens the page's sections instead. */
-.mk-more {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 34px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--ng-r-sm, 6px);
-  background: transparent;
-  color: var(--shell-ink-2);
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    background 0.15s;
-}
 
 /* A tint of the ink rather than --shell-sunken: the landing rebinds that token
    to its own surface, which is the same value as the bar's ground in light
    mode, so the pressed state would disappear. */
-.mk-more:hover,
-.mk-more[aria-expanded="true"] {
-  color: var(--shell-ink);
-  background: color-mix(in srgb, var(--shell-ink) 7%, transparent);
-}
-
-.mk-more svg {
-  width: 22px;
-  height: 22px;
-}
-
-.mk-panel-brand {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
 
 /* The menu is the whole screen, not a dropdown under the bar: on a phone the
    section list, the account end and the appearance choice do not fit in a
    panel, and a sheet is what the bar's three lines have always promised. It
    opens on its own header so the wordmark and a named Close stay put while the
    list scrolls. */
-
-/* Reserving the gutter for as long as the sheet exists is what stops the page
-   from jumping: locking the scroll removes the scrollbar, which hands the
-   viewport ~11–17px of width, and every centred block shifts sideways by half
-   of it while the sheet is still dropping in. Scoped with :has() so the space
-   is reserved only while the sheet is open — and the sheet is fixed, so it
-   still paints across the reserved strip instead of stopping short of the
-   window edge. */
-html:has(.mk-panel) {
-  scrollbar-gutter: stable;
-}
-
-.mk-panel {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: flex;
-  flex-direction: column;
-  background: var(--shell-bg);
-  color: var(--shell-ink);
-  /* Both directions are GSAP timelines (MarketingLinks): the sheet drops in
-     from the bar and leaves on the same clock. Kept on a transform so the
-     compositor owns it — the clip-path wipe this replaced repainted the whole
-     sheet on the main thread every frame. */
-  will-change: transform, opacity;
-}
-
-.mk-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 64px;
-  flex: none;
-  border-bottom: 1px solid var(--shell-line);
-}
-
-.mk-panel-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  /* The lists ride at the top, the account block sits on the bottom edge — the
-     same split the signed-in menu uses. */
-  justify-content: space-between;
-  overflow-y: auto;
-  padding-block: 8px 26px;
-}
-
-.mk-panel-close {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  color: var(--shell-muted);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  cursor: pointer;
-  transition: color 0.15s;
-}
-
-.mk-panel-close:hover {
-  color: var(--shell-ink);
-}
-
-.mk-panel-close-lbl {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.mk-panel-close svg {
-  width: 24px;
-  height: 24px;
-}
-
-.mk-panel a {
-  display: flex;
-  align-items: center;
-  min-height: 56px;
-  border-top: 1px solid var(--shell-line);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  color: var(--shell-ink-2);
-  text-decoration: none;
-  transition: color 0.15s;
-}
-
-.mk-panel-nav a:first-child {
-  border-top: 0;
-}
-
-.mk-panel a:hover,
-.mk-panel a[aria-current] {
-  color: var(--shell-ink);
-}
-
-/* The menu's second half: who you are, the way in or out, and the appearance
-   choice. Same 48px rows as the sections, one hairline between the two lists.
-   Scoped past `.mk-panel a` so a row that is a link and a row that is a
-   button are the same object. */
-.mk-menu-more {
-  margin-top: 6px;
-  border-top: 1px solid var(--shell-line);
-  padding-top: 2px;
-}
-
-.mk-menu-id {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 0 10px;
-}
-
-.mk-menu-ava {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: var(--ng-r-sm, 6px);
-  border: 1px solid var(--shell-line);
-  background: var(--shell-sunken);
-  color: var(--shell-ink);
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.mk-menu-id-txt {
-  display: grid;
-  min-width: 0;
-}
-
-.mk-menu-id-txt b {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--shell-ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mk-menu-id-txt i {
-  font-style: normal;
-  font-size: 11.5px;
-  color: var(--shell-muted-ink);
-}
-
-.mk-panel .mk-menu-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  min-height: 56px;
-  padding: 0;
-  border: 0;
-  border-top: 1px solid var(--shell-line);
-  background: transparent;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  color: var(--shell-ink-2);
-  text-decoration: none;
-  text-align: left;
-  cursor: pointer;
-  transition: color 0.15s;
-}
-
-.mk-panel .mk-menu-row:hover {
-  color: var(--shell-ink);
-}
-
-.mk-panel .mk-menu-row svg {
-  width: 18px;
-  height: 18px;
-  color: var(--shell-muted);
-}
-
-.mk-panel .mk-menu-row-ink {
-  justify-content: center;
-  min-height: 44px;
-  margin: 10px 0 4px;
-  border: 0;
-  border-radius: var(--ng-r-sm, 6px);
-  background: var(--shell-accent);
-  color: var(--shell-on-accent);
-  font-weight: 600;
-}
-
-.mk-panel .mk-menu-row-ink:hover {
-  color: var(--shell-on-accent);
-  filter: brightness(1.06);
-}
-
-.mk-menu-theme {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  border-top: 1px solid var(--shell-line);
-}
-
-.mk-menu-theme-lbl {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--shell-muted-ink);
-}
-
-.mk-seg {
-  display: inline-flex;
-  padding: 2px;
-  border: 1px solid var(--shell-line);
-  border-radius: var(--ng-r-sm, 6px);
-}
-
-.mk-seg button {
-  height: 30px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--shell-ink-2);
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-
-.mk-seg button[aria-pressed="true"] {
-  background: var(--shell-ink);
-  color: var(--shell-bg);
-}
-
-@media (min-width: 940px) {
-  .mk-more {
-    display: none;
-  }
-
-  .mk-sep {
-    display: block;
-  }
-}
-
-@media (max-width: 939px) {
-  /* The phone bar is the mark and the menu. Everything the bar cannot hold —
-     the sections, the appearance control, the way in or out — lives inside the
-     menu, so nothing competes with the one target that opens it. */
-  .mk-bar-inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
-  }
-
-  .mk-actions {
-    grid-column: 2;
-    justify-self: end;
-  }
-
-  .mk-auth {
-    display: none;
-  }
-}
-
-@media (max-width: 519px) {
-  /* The mark alone still brands the bar on the narrowest phones, and collapsing
-     the wordmark to a clipped box (rather than display:none) is what lets the
-     sections control, the appearance switch and the action share one row while
-     the home link keeps its name. */
-  .mk-word {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-.mk-bar :is(a, button):focus-visible {
-  outline: 2px solid var(--shell-accent);
-  outline-offset: 3px;
-  border-radius: 8px;
-}
-
-@media (max-width: 640px) {
-  /* The bar keeps the mark and the one action. "Sign in" is repeated in the
-     hero and the closing panel, so dropping it here is what lets the
-     wordmark clear the appearance toggle on a 320px screen. */
-  .mk-link-signin {
-    display: none;
-  }
-
-  .mk-link-ink {
-    height: 34px;
-    padding: 0 12px;
-    font-size: 12.5px;
-  }
-}
 
 @media (min-width: 1024px) {
   .sb-wrap {

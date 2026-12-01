@@ -7,7 +7,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import NavIcon from "@/components/NavIcon";
 import Logo from "@/components/Logo";
-import MarketingLinks from "@/components/MarketingLinks";
 
 /**
  * Shared application shell.
@@ -19,10 +18,6 @@ import MarketingLinks from "@/components/MarketingLinks";
  *    the foot. The content column scrolls beside it. Below 1024px the
  *    sidebar collapses into a sticky top bar plus a full-screen menu, so no
  *    destination is lost on small screens.
- *  - "marketing" — public pages keep the slim fixed top bar; framing the
- *    landing page in app chrome would make it read as a signed-in surface.
- *    Its links, the marker for the section being read, and the narrow-screen
- *    disclosure live in MarketingLinks.
  *
  * The sidebar is a real <aside> landmark and its rows carry aria-current,
  * so keyboard and screen-reader users get the same map as sighted ones.
@@ -44,7 +39,6 @@ export default function AppShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isAdmin = variant === "admin";
-  const isMarketing = variant === "marketing";
 
   // Lock body scroll and close on Escape while the full-screen menu is open.
   useEffect(() => {
@@ -100,7 +94,7 @@ export default function AppShell({
       .join("")
       .toUpperCase() || "·";
 
-  const homeHref = isAdmin ? "/admin" : isMarketing ? "/" : "/dashboard";
+  const homeHref = isAdmin ? "/admin" : "/dashboard";
 
   // The app mark beside the wide-tracked NUTRIGAIN. wordmark.
   const brand = (
@@ -109,7 +103,7 @@ export default function AppShell({
       className="flex items-center gap-2.5 min-w-0 hover:opacity-80 transition-opacity"
     >
       <Logo size={24} className="shrink-0" />
-      <span className="mk-word text-[13px] font-semibold uppercase tracking-[0.22em] leading-none whitespace-nowrap text-[var(--shell-ink)]">
+      <span className="text-[13px] font-semibold uppercase tracking-[0.22em] leading-none whitespace-nowrap text-[var(--shell-ink)]">
         NUTRIGAIN<span className="text-[var(--shell-accent)]">.</span>
       </span>
       {isAdmin && (
@@ -126,9 +120,8 @@ export default function AppShell({
 
      A button whose name is the action it performs, not a switch: APG requires a
      switch's label to stay the same as its state flips, and this one is named
-     for what pressing it will do. `labelled` adds the same word the glyph
-     carries, for the marketing bar's wide layout. */
-  const themeToggle = ({ labelled = false, className = "sb-icon" } = {}) => (
+     for what pressing it will do. */
+  const themeToggle = ({ className = "sb-icon" } = {}) => (
     <button
       type="button"
       onClick={toggleTheme}
@@ -145,13 +138,6 @@ export default function AppShell({
         <NavIcon name="sun" className="sb-theme-sun" />
         <NavIcon name="moon" className="sb-theme-moon" />
       </span>
-      {/* The name already carries this word, so the span stays out of the
-          accessibility tree and the control is not announced twice. */}
-      {labelled && (
-        <span className="mk-theme-label" aria-hidden="true">
-          {theme === "dark" ? "Light" : "Dark"}
-        </span>
-      )}
     </button>
   );
 
@@ -202,8 +188,8 @@ export default function AppShell({
       </nav>
 
       {/* Foot — one identity row: who you are, then the controls. The theme
-          toggle sits with the way out rather than on a labelled row of its
-          own — its switch role, label and title carry the meaning. */}
+          toggle sits with the way out rather than on a row of its own — its
+          label and title carry the meaning. */}
       <div className="sb-foot">
         <div className="sb-user">
           <span className="sb-ava" aria-hidden="true">
@@ -243,150 +229,18 @@ export default function AppShell({
     </div>
   );
 
-  const marketingBar = (
-    <nav className="mk-bar" aria-label="Primary">
-      <div className="ng-container mk-bar-inner">
-        {brand}
-        <div className="mk-actions">
-          {/* In-page signposts — the landing page is one long argument, so its
-              sections are the only navigation it needs. MarketingLinks owns
-              them: the marker for the section being read, and the menu that
-              keeps them reachable below 940px. The menu also carries the
-              account end and the appearance control, so the phone bar is the
-              mark and one button instead of three small targets. */}
-          {!isAdmin && (
-            <MarketingLinks
-              brand={brand}
-              renderMenu={() => (
-                <>
-                  {user ? (
-                    <div className="mk-menu-acct">
-                      <div className="mk-menu-id">
-                        <span className="mk-menu-ava" aria-hidden="true">
-                          {initials}
-                        </span>
-                        <span className="mk-menu-id-txt">
-                          <b>{user.name}</b>
-                          <i>{user.isAdmin ? "Admin" : "Signed in"}</i>
-                        </span>
-                      </div>
-                      <Link href="/dashboard" className="mk-menu-row">
-                        Dashboard
-                      </Link>
-                      {/* data-menu-close: the sheet closes itself on anything
-                          that leaves the page, including this. */}
-                      <button
-                        type="button"
-                        className="mk-menu-row"
-                        data-menu-close
-                        onClick={logout}
-                      >
-                        Log out
-                        <NavIcon name="logout" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mk-menu-acct">
-                      <Link href="/login" className="mk-menu-row">
-                        Sign in
-                      </Link>
-                      <Link
-                        href="/register"
-                        className="mk-menu-row mk-menu-row-ink"
-                      >
-                        Get started free
-                      </Link>
-                    </div>
-                  )}
-
-                  {/* Two states, named. A menu has room for the words an icon
-                      in the bar has to stand in for. */}
-                  <div
-                    className="mk-menu-theme"
-                    role="group"
-                    aria-label="Appearance"
-                  >
-                    <span className="mk-menu-theme-lbl">Appearance</span>
-                    <div className="mk-seg">
-                      <button
-                        type="button"
-                        aria-pressed={theme === "light"}
-                        onClick={() => setTheme("light")}
-                      >
-                        Light
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={theme === "dark"}
-                        onClick={() => setTheme("dark")}
-                      >
-                        Dark
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-            />
-          )}
-        </div>
-
-        {/* The account end: the way the page looks, who you are, and the way in
-            or out — held off the map of the page by a rule, so the links never
-            read as the first two items of one long list. */}
-        <div className="mk-auth">
-          {!isAdmin && <span className="mk-sep" aria-hidden="true" />}
-          {themeToggle({ labelled: true, className: "mk-theme" })}
-          {user ? (
-            <>
-              <Link href="/dashboard" className="mk-link mk-link-dash">
-                Dashboard
-              </Link>
-              <span className="hidden sm:flex items-center gap-2 min-w-0">
-                <span
-                  aria-hidden="true"
-                  className="w-7 h-7 rounded-md bg-[var(--shell-sunken)] border border-[var(--shell-line)] text-[var(--shell-ink)] flex items-center justify-center text-[10px] font-semibold"
-                  style={{ flex: "none" }}
-                >
-                  {initials}
-                </span>
-                <span className="text-[12px] font-medium text-[var(--shell-ink)] max-w-[140px] truncate">
-                  {user.name}
-                </span>
-              </span>
-              {logoutButton}
-            </>
-          ) : (
-            <>
-              <Link href="/login" className="mk-link mk-link-signin">
-                Sign in
-              </Link>
-              <Link href="/register" className="mk-link mk-link-ink">
-                Get started free
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
-    </nav>
-  );
-
   // ------------------------------------------------------------------
   // Render
   // ------------------------------------------------------------------
-  if (isMarketing) {
-    return (
-      <div className="app-shell min-h-screen bg-[var(--shell-bg)] text-[var(--shell-ink)] font-sans selection:bg-[var(--shell-accent)] selection:text-[var(--shell-on-accent)]">
-        <a className="skip-link" href="#main">
-          Skip to content
-        </a>
-        {marketingBar}
-        <div className="pt-16">{children}</div>
-      </div>
-    );
-  }
 
   return (
-    <div className="app-shell min-h-screen bg-[var(--shell-bg)] text-[var(--shell-ink)] font-sans selection:bg-[var(--shell-accent)]">
+    <div className="app-shell min-h-screen bg-[var(--shell-bg)] text-[var(--shell-ink)] font-sans selection:bg-[var(--shell-accent)] selection:text-[var(--shell-on-accent)]">
+      {/* Bypass block: the sidebar repeats on every page, so keyboard and
+          screen-reader users get to skip it. */}
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+
       {/* Desktop sidebar */}
       <div className="sb-wrap">{sidebar}</div>
 
@@ -394,7 +248,7 @@ export default function AppShell({
       <div className="sb-mwrap">{mobileBar}</div>
 
       {/* Content column — offset by the sidebar on desktop. */}
-      <div className="sb-main">
+      <div className="sb-main" id="main">
         {navSlot && (
           <div className="sb-context">
             <div className="ng-container">{navSlot}</div>

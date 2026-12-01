@@ -90,14 +90,6 @@ export function IconSearch({ className = "lp2-ico" }) {
   );
 }
 
-export function IconChevron({ className = "lp2-ico" }) {
-  return (
-    <svg {...base} strokeWidth={1.75} className={className}>
-      <path d="m9 6 6 6-6 6" />
-    </svg>
-  );
-}
-
 export function IconCheck({ className = "lp2-ico" }) {
   return (
     <svg {...base} strokeWidth={2.2} className={className}>
@@ -123,15 +115,6 @@ export function IconTrophy({ className = "lp2-ico" }) {
       <path d="M17 5h3v2a3 3 0 0 1-3 3" />
       <path d="M12 14v3" />
       <path d="M9 20h6" />
-    </svg>
-  );
-}
-
-export function IconFlame({ className = "lp2-ico" }) {
-  return (
-    <svg {...base} className={className}>
-      <path d="M12 3c1.5 3.5 0 5-1.5 6.5S8 12 8 14a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.5-3.5" />
-      <path d="M12 21a7 7 0 0 0 7-7c0-4-3-6.5-4.5-9" />
     </svg>
   );
 }
