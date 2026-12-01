@@ -289,7 +289,8 @@ html[data-theme="dark"] .app-shell {
   --ld-bg: #fafafa;
   --ld-ring: #ebebeb;
   --ld-spin: #171717;
-  --ld-text: #8f8f8f;
+  /* The caption is real text on every cold start; the old grey sat at 3.1:1. */
+  --ld-text: #6b6b6b;
   background: var(--ld-bg);
   color: var(--ld-text);
 }
@@ -320,6 +321,7 @@ html[data-theme="dark"] .m-loader {
   --ld-spin: #ededed;
   --ld-text: #8f8f8f;
 }
+
 @media (prefers-reduced-motion: reduce) {
   .m-loader i {
     animation-duration: 0.01ms !important;

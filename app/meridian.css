@@ -36,8 +36,14 @@
   --hairline-soft: #f2f2f2;
   --t1: #171717;
   --t2: #4d4d4d;
-  --t3: #8f8f8f;
-  --faint: #a1a1a1;
+  /* The two quiet steps of the ink ladder are text almost everywhere they
+     are used (136 colour uses across the dashboard pages, plus chart ticks,
+     placeholders and empty-state values). #8f8f8f sat at 3.2:1 on a card and
+     #a1a1a1 at 2.6:1, so both were below AA at the sizes they are set in.
+     These clear 4.5:1 against card, card-2 and sunken while keeping the
+     ladder readable: 17.9 / 8.4 / 5.9 / 5.0. */
+  --t3: #616161;
+  --faint: #6d6d6d;
   --ac: #171717;
   --ach: #383838;
   --link: #0070f3;
@@ -68,8 +74,10 @@ html[data-theme="dark"] :is(.mrd, .gym, .st, .adm, .auth, .onb, .hub, .splitmgr,
   --hairline-soft: #1a1a1a;
   --t1: #ededed;
   --t2: #a1a1a1;
+  /* Dark already passed at 5.8:1; faint did not (3.5:1 on a card) and was the
+     only step below the line here. */
   --t3: #8f8f8f;
-  --faint: #6b6b6b;
+  --faint: #858585;
   --ac: #ededed;
   --ach: #ffffff;
   --link: #3291ff;
