@@ -32,7 +32,12 @@ import MarketingLinks from "@/components/MarketingLinks";
  *  - navSlot    — rendered in a hairline context strip above the content
  *  - mobileSlot — rendered at the top of the mobile menu
  */
-export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, children }) {
+export default function AppShell({
+  variant = "dashboard",
+  navSlot,
+  mobileSlot,
+  children,
+}) {
   const { user, logout } = useAuth();
   const { theme, setTheme, toggleTheme } = useTheme();
   const pathname = usePathname();
@@ -60,7 +65,12 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
     if (isAdmin) {
       return [
         { label: "Console", href: "/admin", icon: "console", strict: true },
-        { label: "My dashboard", href: "/dashboard", icon: "feed", strict: true },
+        {
+          label: "My dashboard",
+          href: "/dashboard",
+          icon: "feed",
+          strict: true,
+        },
       ];
     }
     const items = [
@@ -71,12 +81,15 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
       { label: "Account", href: "/dashboard/account", icon: "profile" },
     ];
     // Admins are users too — the console is one extra row, never a second app.
-    if (user?.isAdmin) items.push({ label: "Console", href: "/admin", icon: "console" });
+    if (user?.isAdmin)
+      items.push({ label: "Console", href: "/admin", icon: "console" });
     return items;
   }, [isAdmin, user?.isAdmin]);
 
   const isActive = (item) =>
-    item.strict ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
+    item.strict
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(item.href + "/");
 
   const initials =
     (user?.name || "")
@@ -120,10 +133,15 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
       type="button"
       onClick={toggleTheme}
       className={className}
-      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={
+        theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+      }
       title={theme === "dark" ? "Light mode" : "Dark mode"}
     >
-      <span className={"sb-theme-glyph" + (theme === "light" ? " is-moon" : "")} aria-hidden="true">
+      <span
+        className={"sb-theme-glyph" + (theme === "light" ? " is-moon" : "")}
+        aria-hidden="true"
+      >
         <NavIcon name="sun" className="sb-theme-sun" />
         <NavIcon name="moon" className="sb-theme-moon" />
       </span>
@@ -138,7 +156,12 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
   );
 
   const logoutButton = (
-    <button onClick={logout} className="sb-icon sb-icon-danger" aria-label="Log out" title="Log out">
+    <button
+      onClick={logout}
+      className="sb-icon sb-icon-danger"
+      aria-label="Log out"
+      title="Log out"
+    >
       <NavIcon name="logout" />
     </button>
   );
@@ -183,7 +206,9 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
           own — its switch role, label and title carry the meaning. */}
       <div className="sb-foot">
         <div className="sb-user">
-          <span className="sb-ava" aria-hidden="true">{initials}</span>
+          <span className="sb-ava" aria-hidden="true">
+            {initials}
+          </span>
           <span className="sb-user-txt">
             <b>{user?.name || "Guest"}</b>
             <i>{isAdmin ? "Admin" : "Signed in"}</i>
@@ -237,7 +262,9 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
                   {user ? (
                     <div className="mk-menu-acct">
                       <div className="mk-menu-id">
-                        <span className="mk-menu-ava" aria-hidden="true">{initials}</span>
+                        <span className="mk-menu-ava" aria-hidden="true">
+                          {initials}
+                        </span>
                         <span className="mk-menu-id-txt">
                           <b>{user.name}</b>
                           <i>{user.isAdmin ? "Admin" : "Signed in"}</i>
@@ -263,7 +290,10 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
                       <Link href="/login" className="mk-menu-row">
                         Sign in
                       </Link>
-                      <Link href="/register" className="mk-menu-row mk-menu-row-ink">
+                      <Link
+                        href="/register"
+                        className="mk-menu-row mk-menu-row-ink"
+                      >
                         Get started free
                       </Link>
                     </div>
@@ -271,7 +301,11 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
 
                   {/* Two states, named. A menu has room for the words an icon
                       in the bar has to stand in for. */}
-                  <div className="mk-menu-theme" role="group" aria-label="Appearance">
+                  <div
+                    className="mk-menu-theme"
+                    role="group"
+                    aria-label="Appearance"
+                  >
                     <span className="mk-menu-theme-lbl">Appearance</span>
                     <div className="mk-seg">
                       <button
@@ -310,7 +344,8 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
               <span className="hidden sm:flex items-center gap-2 min-w-0">
                 <span
                   aria-hidden="true"
-                  className="w-7 h-7 rounded-md bg-[var(--shell-sunken)] border border-[var(--shell-line)] text-[var(--shell-ink)] flex items-center justify-center text-[10px] font-semibold" style={{ flex: "none" }}
+                  className="w-7 h-7 rounded-md bg-[var(--shell-sunken)] border border-[var(--shell-line)] text-[var(--shell-ink)] flex items-center justify-center text-[10px] font-semibold"
+                  style={{ flex: "none" }}
                 >
                   {initials}
                 </span>
@@ -398,7 +433,9 @@ export default function AppShell({ variant = "dashboard", navSlot, mobileSlot, c
           </nav>
 
           <div className="sb-menu-foot ng-container">
-            <span className="sb-ava" aria-hidden="true">{initials}</span>
+            <span className="sb-ava" aria-hidden="true">
+              {initials}
+            </span>
             <span className="sb-user-txt">
               <b>{user?.name || "Guest"}</b>
               <i>{isAdmin ? "Admin" : "Signed in"}</i>

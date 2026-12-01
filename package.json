@@ -7,10 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-    "sync-indexes": "node scripts/sync-indexes.js",
-    "migrate-sets": "node scripts/migrate-sets.js",
-    "cleanup-legacy-exercise-fields": "node scripts/cleanup-legacy-exercise-fields.js"
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -32,6 +31,7 @@
     "baseline-browser-mapping": "^2.9.19",
     "eslint": "^9",
     "eslint-config-next": "16.0.1",
+    "prettier": "^3.10.1",
     "sharp": "^0.35.4",
     "tailwindcss": "^4"
   }

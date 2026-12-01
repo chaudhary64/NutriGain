@@ -76,7 +76,8 @@ export default function LenisProvider({ children }) {
           if (!l || l.isScrolling) return;
           l.resize();
         };
-        if (document.fonts?.ready) document.fonts.ready.then(safeSync).catch(() => {});
+        if (document.fonts?.ready)
+          document.fonts.ready.then(safeSync).catch(() => {});
         window.addEventListener("load", safeSync);
         const ro = new ResizeObserver(safeSync);
         ro.observe(document.body);
@@ -90,7 +91,8 @@ export default function LenisProvider({ children }) {
         const guard = setInterval(() => {
           const l = lenisRef.current;
           if (!l || l.isScrolling) return;
-          const real = document.documentElement.scrollHeight - window.innerHeight;
+          const real =
+            document.documentElement.scrollHeight - window.innerHeight;
           if (real > 0 && l.limit !== real) l.resize();
         }, 400);
 

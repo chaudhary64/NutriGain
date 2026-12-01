@@ -1,12 +1,12 @@
-import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import User from '@/models/User';
-import DailyLog from '@/models/DailyLog';
-import UserSchedule from '@/models/UserSchedule';
-import WorkoutTemplate, { toPlainDays } from '@/models/WorkoutTemplate';
-import { withAuth } from '@/lib/auth';
-import { calculateStreaks } from '@/lib/daily-log';
-import { isValidObjectId } from '@/lib/validation';
+import { NextResponse } from "next/server";
+import dbConnect from "@/lib/mongodb";
+import User from "@/models/User";
+import DailyLog from "@/models/DailyLog";
+import UserSchedule from "@/models/UserSchedule";
+import WorkoutTemplate, { toPlainDays } from "@/models/WorkoutTemplate";
+import { withAuth } from "@/lib/auth";
+import { calculateStreaks } from "@/lib/daily-log";
+import { isValidObjectId } from "@/lib/validation";
 
 // Admin only — user details with computed stats
 export const GET = withAuth(
@@ -16,14 +16,14 @@ export const GET = withAuth(
     const { id } = await params;
 
     if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: 'Invalid user id' }, { status: 400 });
+      return NextResponse.json({ error: "Invalid user id" }, { status: 400 });
     }
 
     // Get user details
-    const targetUser = await User.findById(id).select('-password');
+    const targetUser = await User.findById(id).select("-password");
 
     if (!targetUser) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     // Get all daily logs for the user (entries already carry denormalized
@@ -55,7 +55,9 @@ export const GET = withAuth(
       });
 
       // Calculate averages
-      stats.averageCalories = Math.round(stats.totalCalories / dailyLogs.length);
+      stats.averageCalories = Math.round(
+        stats.totalCalories / dailyLogs.length,
+      );
       stats.averageProtein = Math.round(stats.totalProtein / dailyLogs.length);
       stats.averageCarbs = Math.round(stats.totalCarbs / dailyLogs.length);
       stats.averageFats = Math.round(stats.totalFats / dailyLogs.length);
@@ -63,7 +65,7 @@ export const GET = withAuth(
       // Current streak = consecutive run ending today (or yesterday — an
       // unfinished today doesn't hide an active streak); longest = best run.
       const { currentStreak, longestStreak } = calculateStreaks(
-        dailyLogs.map((log) => log.date)
+        dailyLogs.map((log) => log.date),
       );
       stats.currentStreak = currentStreak;
       stats.longestStreak = longestStreak;
@@ -102,5 +104,5 @@ export const GET = withAuth(
       activeSplit,
     });
   },
-  { admin: true }
+  { admin: true },
 );

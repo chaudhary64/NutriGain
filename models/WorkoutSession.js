@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 /**
  * A WorkoutSession is everything a user actually trained on one day:
@@ -13,36 +13,36 @@ const SetSchema = new mongoose.Schema(
     weight: { type: Number, required: true, min: 0, max: 1000 },
     reps: { type: Number, required: true, min: 0, max: 500 },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const SessionExerciseSchema = new mongoose.Schema(
   {
     exercise: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Exercise',
-      required: [true, 'Exercise is required'],
+      ref: "Exercise",
+      required: [true, "Exercise is required"],
     },
     sets: {
       type: [SetSchema],
       validate: {
         validator: (sets) => Array.isArray(sets) && sets.length > 0,
-        message: 'At least one set is required per exercise',
+        message: "At least one set is required per exercise",
       },
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const WorkoutSessionSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: [true, 'User ID is required'],
+    ref: "User",
+    required: [true, "User ID is required"],
   },
   date: {
     type: String,
-    required: [true, 'Date is required (yyyy-MM-dd)'],
+    required: [true, "Date is required (yyyy-MM-dd)"],
   },
   exercises: {
     type: [SessionExerciseSchema],
@@ -50,7 +50,7 @@ const WorkoutSessionSchema = new mongoose.Schema({
   },
   notes: {
     type: String,
-    default: '',
+    default: "",
     maxlength: 500,
   },
   createdAt: {
@@ -66,12 +66,12 @@ const WorkoutSessionSchema = new mongoose.Schema({
 // One session per user per calendar day.
 WorkoutSessionSchema.index({ user: 1, date: 1 }, { unique: true });
 // Fast lookups of an exercise's history across all sessions (PR series).
-WorkoutSessionSchema.index({ user: 1, 'exercises.exercise': 1, date: 1 });
+WorkoutSessionSchema.index({ user: 1, "exercises.exercise": 1, date: 1 });
 
-WorkoutSessionSchema.pre('save', function (next) {
+WorkoutSessionSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
   next();
 });
 
 export default mongoose.models.WorkoutSession ||
-  mongoose.model('WorkoutSession', WorkoutSessionSchema);
+  mongoose.model("WorkoutSession", WorkoutSessionSchema);

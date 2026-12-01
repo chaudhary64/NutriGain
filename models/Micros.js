@@ -1,5 +1,5 @@
-import mongoose from 'mongoose';
-import { MICRO_UNITS, MICRO_SOURCES, MICRO_BASES } from '../lib/micros.js';
+import mongoose from "mongoose";
+import { MICRO_UNITS, MICRO_SOURCES, MICRO_BASES } from "../lib/micros.js";
 
 /**
  * Micronutrient values attached to a food or a logged entry.
@@ -32,10 +32,10 @@ const MicroValueSchema = new mongoose.Schema(
     unit: {
       type: String,
       enum: MICRO_UNITS,
-      default: 'mg',
+      default: "mg",
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const MicroProfileSchema = new mongoose.Schema(
@@ -57,7 +57,7 @@ const MicroProfileSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 export { MicroProfileSchema };

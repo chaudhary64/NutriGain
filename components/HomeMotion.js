@@ -14,9 +14,12 @@ import { useLayoutEffect } from "react";
  */
 export default function HomeMotion() {
   useLayoutEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const targets = [...document.querySelectorAll("[data-reveal]")];
-    if (reduce || !("IntersectionObserver" in window) || targets.length === 0) return;
+    if (reduce || !("IntersectionObserver" in window) || targets.length === 0)
+      return;
 
     targets.forEach((el) => {
       el.style.opacity = "0";
@@ -40,7 +43,7 @@ export default function HomeMotion() {
           io.unobserve(entry.target);
         });
       },
-      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
     );
 
     targets.forEach((el) => io.observe(el));

@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import User from '@/models/User';
-import DailyLog from '@/models/DailyLog';
-import { withAuth } from '@/lib/auth';
+import { NextResponse } from "next/server";
+import dbConnect from "@/lib/mongodb";
+import User from "@/models/User";
+import DailyLog from "@/models/DailyLog";
+import { withAuth } from "@/lib/auth";
 
 // Admin only — list users with aggregated log stats
 export const GET = withAuth(
@@ -15,32 +15,38 @@ export const GET = withAuth(
       { $sort: { date: -1 } },
       {
         $group: {
-          _id: '$user',
+          _id: "$user",
           daysLogged: { $sum: 1 },
-          latestLogDate: { $first: '$date' },
-          latestMacros: { $first: '$totalMacros' },
-          totalCalories: { $sum: '$totalMacros.calories' },
-          totalProtein: { $sum: '$totalMacros.protein' },
-          totalCarbs: { $sum: '$totalMacros.carbs' },
-          totalFats: { $sum: '$totalMacros.fats' },
+          latestLogDate: { $first: "$date" },
+          latestMacros: { $first: "$totalMacros" },
+          totalCalories: { $sum: "$totalMacros.calories" },
+          totalProtein: { $sum: "$totalMacros.protein" },
+          totalCarbs: { $sum: "$totalMacros.carbs" },
+          totalFats: { $sum: "$totalMacros.fats" },
         },
       },
       {
         $addFields: {
-          avgCalories: { $round: [{ $divide: ['$totalCalories', '$daysLogged'] }, 0] },
-          avgProtein: { $round: [{ $divide: ['$totalProtein', '$daysLogged'] }, 0] },
-          avgCarbs: { $round: [{ $divide: ['$totalCarbs', '$daysLogged'] }, 0] },
-          avgFats: { $round: [{ $divide: ['$totalFats', '$daysLogged'] }, 0] },
+          avgCalories: {
+            $round: [{ $divide: ["$totalCalories", "$daysLogged"] }, 0],
+          },
+          avgProtein: {
+            $round: [{ $divide: ["$totalProtein", "$daysLogged"] }, 0],
+          },
+          avgCarbs: {
+            $round: [{ $divide: ["$totalCarbs", "$daysLogged"] }, 0],
+          },
+          avgFats: { $round: [{ $divide: ["$totalFats", "$daysLogged"] }, 0] },
         },
       },
     ]);
 
     const statsByUser = new Map(
-      logStats.map((stats) => [stats._id.toString(), stats])
+      logStats.map((stats) => [stats._id.toString(), stats]),
     );
 
     const users = await User.find({ isAdmin: false })
-      .select('-password')
+      .select("-password")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -68,5 +74,5 @@ export const GET = withAuth(
 
     return NextResponse.json(usersWithStats);
   },
-  { admin: true }
+  { admin: true },
 );

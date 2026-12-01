@@ -1,12 +1,12 @@
-import { NextResponse } from 'next/server';
-import mongoose from 'mongoose';
-import dbConnect from '@/lib/mongodb';
-import DailyLog from '@/models/DailyLog';
-import WorkoutSession from '@/models/WorkoutSession';
-import { withAuth } from '@/lib/auth';
-import { heatmapHistoryFromDateString } from '@/lib/daily-log';
+import { NextResponse } from "next/server";
+import mongoose from "mongoose";
+import dbConnect from "@/lib/mongodb";
+import DailyLog from "@/models/DailyLog";
+import WorkoutSession from "@/models/WorkoutSession";
+import { withAuth } from "@/lib/auth";
+import { heatmapHistoryFromDateString } from "@/lib/daily-log";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 /* ------------------------------------------------------------------ */
 /* Local-date helpers — the app stores all day keys as local           */
@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 
 function todayLocal() {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function addDays(dateStr, delta) {
@@ -54,7 +54,7 @@ const round = (v) => Math.round(v || 0);
  */
 export const GET = withAuth(async (request, user) => {
   const url = new URL(request.url);
-  let days = parseInt(url.searchParams.get('days'), 10);
+  let days = parseInt(url.searchParams.get("days"), 10);
   if (!Number.isFinite(days)) days = 30;
   days = Math.min(Math.max(days, 7), 365);
 
@@ -73,22 +73,31 @@ export const GET = withAuth(async (request, user) => {
 
   const [logs, volumeRows] = await Promise.all([
     DailyLog.find({ user: user.id, date: { $gte: windowFrom } })
-      .select('date totalMacros gymStatus')
+      .select("date totalMacros gymStatus")
       .sort({ date: 1 })
       .lean(),
     WorkoutSession.aggregate([
-      { $match: { user: new mongoose.Types.ObjectId(user.id), date: { $gte: windowFrom } } },
-      { $unwind: '$exercises' },
-      { $unwind: '$exercises.sets' },
+      {
+        $match: {
+          user: new mongoose.Types.ObjectId(user.id),
+          date: { $gte: windowFrom },
+        },
+      },
+      { $unwind: "$exercises" },
+      { $unwind: "$exercises.sets" },
       {
         $group: {
-          _id: '$date',
+          _id: "$date",
           volume: {
-            $sum: { $multiply: ['$exercises.sets.weight', '$exercises.sets.reps'] },
+            $sum: {
+              $multiply: ["$exercises.sets.weight", "$exercises.sets.reps"],
+            },
           },
         },
       },
-      { $project: { _id: 0, date: '$_id', volume: { $round: ['$volume', 0] } } },
+      {
+        $project: { _id: 0, date: "$_id", volume: { $round: ["$volume", 0] } },
+      },
       { $sort: { date: 1 } },
     ]),
   ]);
@@ -98,14 +107,18 @@ export const GET = withAuth(async (request, user) => {
   // The query reaches back a full year so the heatmap can render any of its
   // year chips, but every window number must be sliced to the requested
   // range — otherwise `days=7` would still report a year of averages.
-  const yearNutritionLogs = logs.filter((l) => (l.totalMacros?.calories || 0) > 0);
-  const daily = yearNutritionLogs.filter((l) => l.date >= from).map((l) => ({
-    date: l.date,
-    calories: round(l.totalMacros?.calories),
-    protein: round(l.totalMacros?.protein),
-    carbs: round(l.totalMacros?.carbs),
-    fats: round(l.totalMacros?.fats),
-  }));
+  const yearNutritionLogs = logs.filter(
+    (l) => (l.totalMacros?.calories || 0) > 0,
+  );
+  const daily = yearNutritionLogs
+    .filter((l) => l.date >= from)
+    .map((l) => ({
+      date: l.date,
+      calories: round(l.totalMacros?.calories),
+      protein: round(l.totalMacros?.protein),
+      carbs: round(l.totalMacros?.carbs),
+      fats: round(l.totalMacros?.fats),
+    }));
 
   const sumMacros = (rows) =>
     rows.reduce(
@@ -115,7 +128,7 @@ export const GET = withAuth(async (request, user) => {
         carbs: acc.carbs + r.carbs,
         fats: acc.fats + r.fats,
       }),
-      { calories: 0, protein: 0, carbs: 0, fats: 0 }
+      { calories: 0, protein: 0, carbs: 0, fats: 0 },
     );
 
   const overall = sumMacros(daily);
@@ -127,7 +140,11 @@ export const GET = withAuth(async (request, user) => {
   for (const row of daily) {
     const wk = weekStart(row.date);
     if (!nutritionWeeks.has(wk)) {
-      nutritionWeeks.set(wk, { weekStart: wk, daysLogged: 0, totals: { calories: 0, protein: 0, carbs: 0, fats: 0 } });
+      nutritionWeeks.set(wk, {
+        weekStart: wk,
+        daysLogged: 0,
+        totals: { calories: 0, protein: 0, carbs: 0, fats: 0 },
+      });
     }
     const bucket = nutritionWeeks.get(wk);
     bucket.daysLogged += 1;
@@ -154,7 +171,9 @@ export const GET = withAuth(async (request, user) => {
   const windowVolume = volumeRows.filter((r) => r.date >= from);
   const sessionsInRange = windowVolume.length;
   const volumeInRange = round(windowVolume.reduce((s, r) => s + r.volume, 0));
-  const activeDaysLast30 = volumeRows.filter((r) => r.date >= last30From).length;
+  const activeDaysLast30 = volumeRows.filter(
+    (r) => r.date >= last30From,
+  ).length;
 
   const trainingWeeks = new Map();
   for (const row of windowVolume) {
@@ -168,7 +187,11 @@ export const GET = withAuth(async (request, user) => {
   }
   const trainingWeekly = [...trainingWeeks.values()]
     .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
-    .map((w) => ({ weekStart: w.weekStart, sessions: w.sessions, volume: round(w.volume) }));
+    .map((w) => ({
+      weekStart: w.weekStart,
+      sessions: w.sessions,
+      volume: round(w.volume),
+    }));
 
   /* ----------------------------- Consistency ----------------------------- */
 
@@ -176,10 +199,13 @@ export const GET = withAuth(async (request, user) => {
   // the logged-days reading the cards label as "of N-day window".
   const mealDays = new Set(yearNutritionLogs.map((l) => l.date));
   const sessionDays = new Set(volumeRows.map((r) => r.date));
-  const activeInWindow = [...new Set([...mealDays, ...sessionDays])].filter((d) => d >= from).length;
+  const activeInWindow = [...new Set([...mealDays, ...sessionDays])].filter(
+    (d) => d >= from,
+  ).length;
 
   let anchor = today;
-  if (!mealDays.has(anchor) && !sessionDays.has(anchor)) anchor = addDays(anchor, -1);
+  if (!mealDays.has(anchor) && !sessionDays.has(anchor))
+    anchor = addDays(anchor, -1);
   let currentStreak = 0;
   let cursor = anchor;
   while (mealDays.has(cursor) || sessionDays.has(cursor)) {

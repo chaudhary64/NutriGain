@@ -12,42 +12,110 @@ import {
   resolveEntryMicros,
   rollupEntryMicros,
 } from "@/lib/daily-log";
-import { MICRO_KEYS, MICRO_NUTRIENTS, MICRO_RDI_SOURCE, microTarget } from "@/lib/micros";
+import {
+  MICRO_KEYS,
+  MICRO_NUTRIENTS,
+  MICRO_RDI_SOURCE,
+  microTarget,
+} from "@/lib/micros";
 import { MEAL_TYPES } from "@/lib/constants";
 import "./meal.css";
 
 /* Shared drawn icons — one stroke weight, no emoji. */
 const Icon = ({ d, className = "m-ic" }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     {d}
   </svg>
 );
 
 const ICONS = {
-  flame: <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />,
+  flame: (
+    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+  ),
   /* Food-source macro glyphs, drawn to match the system stroke style. A meat
      leg for protein and a grain ear for carbs: the two pictures people read as
      those nutrients, where the earlier drumstick's detached knuckles read as a
      magnifying glass and stacked chevrons read as an arrow. */
-  drumstick: <><path d="M16.2 3.4c3 0 4.9 2.4 4.9 4.9 0 1.5-.6 2.8-1.6 3.8l-4.6 4.6a2.9 2.9 0 0 1-4.1 0l-1.9-1.9a2.9 2.9 0 0 1 0-4.1l4.6-4.6c1-1 2.1-1.7 2.7-2.7z" /><circle cx="7.4" cy="18.4" r="2.2" /><path d="M11.4 14.4 9 16.8" /></>,
-  wheat: <><path d="M12 21.5v-6" /><path d="M12 15.5c-2.6 0-4-1.6-4-4.2 2.6 0 4 1.6 4 4.2z" /><path d="M12 15.5c2.6 0 4-1.6 4-4.2-2.6 0-4 1.6-4 4.2z" /><path d="M12 11.3c-2.6 0-4-1.6-4-4.2 2.6 0 4 1.6 4 4.2z" /><path d="M12 11.3c2.6 0 4-1.6 4-4.2-2.6 0-4 1.6-4 4.2z" /><path d="M12 7.1V2.5" /></>,
-  avocado: <><path d="M12 3c3.2 3.2 6.5 7 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 10 8.8 6.2 12 3z" /><circle cx="12" cy="14.2" r="2.8" /></>,
-  search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
+  drumstick: (
+    <>
+      <path d="M16.2 3.4c3 0 4.9 2.4 4.9 4.9 0 1.5-.6 2.8-1.6 3.8l-4.6 4.6a2.9 2.9 0 0 1-4.1 0l-1.9-1.9a2.9 2.9 0 0 1 0-4.1l4.6-4.6c1-1 2.1-1.7 2.7-2.7z" />
+      <circle cx="7.4" cy="18.4" r="2.2" />
+      <path d="M11.4 14.4 9 16.8" />
+    </>
+  ),
+  wheat: (
+    <>
+      <path d="M12 21.5v-6" />
+      <path d="M12 15.5c-2.6 0-4-1.6-4-4.2 2.6 0 4 1.6 4 4.2z" />
+      <path d="M12 15.5c2.6 0 4-1.6 4-4.2-2.6 0-4 1.6-4 4.2z" />
+      <path d="M12 11.3c-2.6 0-4-1.6-4-4.2 2.6 0 4 1.6 4 4.2z" />
+      <path d="M12 11.3c2.6 0 4-1.6 4-4.2-2.6 0-4 1.6-4 4.2z" />
+      <path d="M12 7.1V2.5" />
+    </>
+  ),
+  avocado: (
+    <>
+      <path d="M12 3c3.2 3.2 6.5 7 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 10 8.8 6.2 12 3z" />
+      <circle cx="12" cy="14.2" r="2.8" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </>
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   /* The gym page's trash can (Feather trash-2): the two pages drew the same
      icon as two different shapes. */
-  trash: <><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /></>,
-  calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></>,
-  info: <><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></>,
+  trash: (
+    <>
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <path d="M10 11v6M14 11v6" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M8 3v4M16 3v4M3 10h18" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8h.01M11 12h1v4h1" />
+    </>
+  ),
   x: <path d="M18 6 6 18M6 6l12 12" />,
   /* Byte-identical to the shell nav's progress glyph (and to the gym page's
      trend), so the same chart draws everywhere. */
-  trend: <><path d="M3 3v18h18" /><path d="M6.5 15.5 10 11l3 2.7L18.7 8" /></>,
+  trend: (
+    <>
+      <path d="M3 3v18h18" />
+      <path d="M6.5 15.5 10 11l3 2.7L18.7 8" />
+    </>
+  ),
   chevL: <path d="m15 18-6-6 6-6" />,
   chevR: <path d="m9 18 6-6-6-6" />,
   chevD: <path d="m6 9 6 6 6-6" />,
   check: <path d="M20 6 9 17l-5-5" />,
-  pencil: <><path d="M4 20h4l10.4-10.4a2.1 2.1 0 0 0-3-3L5 17v3z" /><path d="m13.4 6.6 4 4" /></>,
+  pencil: (
+    <>
+      <path d="M4 20h4l10.4-10.4a2.1 2.1 0 0 0-3-3L5 17v3z" />
+      <path d="m13.4 6.6 4 4" />
+    </>
+  ),
   zap: <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" />,
 };
 
@@ -104,7 +172,9 @@ function entryMacros(entry) {
   const mealMacros = entry.meal?.macros || {};
   const hasSnapshot = Number.isFinite(Number(snapshot?.calories));
   const pick = (key) =>
-    hasSnapshot ? Number(snapshot[key]) || 0 : (mealMacros[key] || 0) * quantity;
+    hasSnapshot
+      ? Number(snapshot[key]) || 0
+      : (mealMacros[key] || 0) * quantity;
 
   return {
     quantity,
@@ -125,7 +195,10 @@ function ToastHost({ toasts, onDismiss }) {
   return (
     <div className="mrd mrd-toast" aria-live="polite" role="status">
       {toasts.map((t) => (
-        <div key={t.id} className={`mrd-toast-item ${t.tone === "error" ? "err" : ""}`}>
+        <div
+          key={t.id}
+          className={`mrd-toast-item ${t.tone === "error" ? "err" : ""}`}
+        >
           <span className="mrd-toast-dot"></span>
           <p>{t.message}</p>
           {t.actionLabel && (
@@ -139,7 +212,11 @@ function ToastHost({ toasts, onDismiss }) {
               {t.actionLabel}
             </button>
           )}
-          <button onClick={() => onDismiss(t.id)} aria-label="Dismiss notification" className="mrd-toast-x">
+          <button
+            onClick={() => onDismiss(t.id)}
+            aria-label="Dismiss notification"
+            className="mrd-toast-x"
+          >
             <Icon d={ICONS.x} className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -191,7 +268,9 @@ function TargetCol({ label, macroKey, value, goal, preview = 0, mode }) {
       </div>
       <div className="ml-val m-num">
         {shownText}
-        <small>{unit} {modeWord}</small>
+        <small>
+          {unit} {modeWord}
+        </small>
       </div>
       <div className="ml-bar">
         <i
@@ -202,7 +281,10 @@ function TargetCol({ label, macroKey, value, goal, preview = 0, mode }) {
           <i
             aria-hidden="true"
             className={`${meta.barCls} is-ghost`}
-            style={{ opacity: 0.4, transform: `translateX(${committedPct}%) scaleX(${ghostPct / 100})` }}
+            style={{
+              opacity: 0.4,
+              transform: `translateX(${committedPct}%) scaleX(${ghostPct / 100})`,
+            }}
           />
         )}
       </div>
@@ -273,7 +355,11 @@ function MicroCell({ nutrientKey, meta, value, profile }) {
       }`;
 
   return (
-    <li className={`ml-micro-cell${value ? "" : " is-empty"}`} title={title} data-micro={nutrientKey}>
+    <li
+      className={`ml-micro-cell${value ? "" : " is-empty"}`}
+      title={title}
+      data-micro={nutrientKey}
+    >
       <span className="ml-micro-lbl">{meta.label}</span>
       <span className="ml-micro-val m-num">
         {value ? fmtMicro(value.amount) : "—"}
@@ -287,7 +373,10 @@ function MicroCell({ nutrientKey, meta, value, profile }) {
           glance reads as "how far along", not as a code to learn. */}
       <span className="ml-micro-bar" aria-hidden="true">
         {pct !== null && pct > 0 && (
-          <span className="ml-micro-fill" style={{ width: `${Math.min(100, pct)}%` }} />
+          <span
+            className="ml-micro-fill"
+            style={{ width: `${Math.min(100, pct)}%` }}
+          />
         )}
       </span>
       <span className="ml-micro-foot">
@@ -311,7 +400,9 @@ function MicroPanel({ rollup, profile }) {
   // repeating the caveat in all six cells is noise, not detail.
   const [open, setOpen] = useState(false);
   const byKey = new Map(rollup.values.map((value) => [value.key, value]));
-  const partlyEstimated = rollup.values.some((value) => value.estimatedEntries > 0);
+  const partlyEstimated = rollup.values.some(
+    (value) => value.estimatedEntries > 0,
+  );
 
   // Weakest nutrient first: the strip exists to show where the day is short,
   // and a fixed alphabetical-ish order would bury that under "vitamin D".
@@ -334,13 +425,18 @@ function MicroPanel({ rollup, profile }) {
       ? "No logged food reported micronutrients"
       : [
           `${reported.length} of ${cells.length} reported`,
-          lowest ? `${MICRO_NUTRIENTS[lowest.key].label} lowest at ${fmtPct(lowest.pct)}` : null,
+          lowest
+            ? `${MICRO_NUTRIENTS[lowest.key].label} lowest at ${fmtPct(lowest.pct)}`
+            : null,
         ]
           .filter(Boolean)
           .join(" · ");
 
   return (
-    <section className={`ml-micros m-in${open ? " is-open" : ""}`} aria-label="Micronutrient coverage">
+    <section
+      className={`ml-micros m-in${open ? " is-open" : ""}`}
+      aria-label="Micronutrient coverage"
+    >
       <button
         type="button"
         className="ml-micros-h"
@@ -349,7 +445,10 @@ function MicroPanel({ rollup, profile }) {
         onClick={() => setOpen((value) => !value)}
       >
         <span className="ml-eyebrow">Nutrient coverage</span>
-        <span className="ml-micro-sum" title={`${summary} · ${MICRO_RDI_SOURCE} adult RDA`}>
+        <span
+          className="ml-micro-sum"
+          title={`${summary} · ${MICRO_RDI_SOURCE} adult RDA`}
+        >
           {summary}
         </span>
         <span className="ml-micro-chev" aria-hidden="true">
@@ -372,9 +471,11 @@ function MicroPanel({ rollup, profile }) {
           ))}
         </ul>
         <p className="ml-micro-note">
-          Targets are {MICRO_RDI_SOURCE} adult RDA · “—” means no logged food reported that
-          nutrient.
-          {partlyEstimated ? " Some values are estimated from recipe ingredients." : ""}
+          Targets are {MICRO_RDI_SOURCE} adult RDA · “—” means no logged food
+          reported that nutrient.
+          {partlyEstimated
+            ? " Some values are estimated from recipe ingredients."
+            : ""}
         </p>
       </div>
     </section>
@@ -387,7 +488,15 @@ function MicroPanel({ rollup, profile }) {
 /* stated once in the header, so no number here needs a second column. */
 /* ------------------------------------------------------------------ */
 
-function NutritionDialog({ open, onClose, meal, qty, macros, micros, profile }) {
+function NutritionDialog({
+  open,
+  onClose,
+  meal,
+  qty,
+  macros,
+  micros,
+  profile,
+}) {
   const ref = useRef(null);
   const titleRef = useRef(null);
   const name = toTitleCase(meal.name);
@@ -405,7 +514,9 @@ function NutritionDialog({ open, onClose, meal, qty, macros, micros, profile }) 
     }
   }, [open]);
 
-  const amounts = new Map((micros?.values || []).map((value) => [value.key, value.amount]));
+  const amounts = new Map(
+    (micros?.values || []).map((value) => [value.key, value.amount]),
+  );
   const missing = MICRO_KEYS.filter((key) => amounts.get(key) == null).length;
   // Some foods are stored with a bare "1" as their serving size, where "1 × 1"
   // says nothing; and a plain "1 bowl" reads better counted ("2 bowls") than
@@ -439,7 +550,12 @@ function NutritionDialog({ open, onClose, meal, qty, macros, micros, profile }) 
       <div className="ml-nut-h">
         <div>
           <div className="ml-nut-eyebrow">Nutrition</div>
-          <h2 id="ml-nut-title" className="ml-nut-title" ref={titleRef} tabIndex={-1}>
+          <h2
+            id="ml-nut-title"
+            className="ml-nut-title"
+            ref={titleRef}
+            tabIndex={-1}
+          >
             {name}
           </h2>
           <div className="ml-nut-sub">{basis}</div>
@@ -486,11 +602,19 @@ function NutritionDialog({ open, onClose, meal, qty, macros, micros, profile }) 
             const amount = amounts.get(key);
             const unitLabel = MICRO_UNIT_LABEL[meta.unit] || meta.unit;
             const target = microTarget(key, profile);
-            const pct = amount != null && target ? (amount / target) * 100 : null;
+            const pct =
+              amount != null && target ? (amount / target) * 100 : null;
             const pctLabel =
-              pct === null ? "" : pct > 0 && pct < 1 ? "<1%" : `${Math.round(pct)}%`;
+              pct === null
+                ? ""
+                : pct > 0 && pct < 1
+                  ? "<1%"
+                  : `${Math.round(pct)}%`;
             return (
-              <div key={key} className={`ml-nut-row${amount == null ? " is-missing" : ""}`}>
+              <div
+                key={key}
+                className={`ml-nut-row${amount == null ? " is-missing" : ""}`}
+              >
                 <span>{meta.label}</span>
                 <b>
                   {amount == null ? (
@@ -507,7 +631,9 @@ function NutritionDialog({ open, onClose, meal, qty, macros, micros, profile }) 
             );
           })}
           {missing > 0 && missing < MICRO_KEYS.length && (
-            <p className="ml-nut-miss">A dash means this food does not report that nutrient.</p>
+            <p className="ml-nut-miss">
+              A dash means this food does not report that nutrient.
+            </p>
           )}
         </div>
 
@@ -542,7 +668,7 @@ function EntryRow({ entry, onUpdateQuantity, onDelete }) {
     (Array.isArray(micros?.values) ? micros.values : []).map((value) => [
       String(value.key).toLowerCase(),
       Number(value.amount) || 0,
-    ])
+    ]),
   );
   const hasMicros = microValues.size > 0;
   const [showMicros, setShowMicros] = useState(false);
@@ -605,7 +731,9 @@ function EntryRow({ entry, onUpdateQuantity, onDelete }) {
           step="0.5"
           min="0.5"
           value={entry.quantity}
-          onChange={(e) => onUpdateQuantity(entry._id, parseFloat(e.target.value))}
+          onChange={(e) =>
+            onUpdateQuantity(entry._id, parseFloat(e.target.value))
+          }
           aria-label={`Quantity of ${toTitleCase(entry.mealName)}`}
         />
         <button
@@ -632,7 +760,9 @@ function EntryRow({ entry, onUpdateQuantity, onDelete }) {
       {showMicros && (
         <div className="ml-entry-micro-wrap" id={`entry-micros-${entry._id}`}>
           <div className="ml-entry-micro-head">
-            <span>{micros?.verified ? "Verified profile" : "Estimated profile"}</span>
+            <span>
+              {micros?.verified ? "Verified profile" : "Estimated profile"}
+            </span>
             <span>this entry · ×{q}</span>
           </div>
           <div className="ml-entry-micro-grid">
@@ -642,8 +772,12 @@ function EntryRow({ entry, onUpdateQuantity, onDelete }) {
               const unit = MICRO_UNIT_LABEL[meta.unit] || meta.unit;
               return (
                 <div key={key} className="ml-entry-micro-cell">
-                  <span className="ml-entry-micro-l">{meta.short || meta.label}</span>
-                  <span className={`ml-entry-micro-v${amount === undefined ? " is-blank" : ""}`}>
+                  <span className="ml-entry-micro-l">
+                    {meta.short || meta.label}
+                  </span>
+                  <span
+                    className={`ml-entry-micro-v${amount === undefined ? " is-blank" : ""}`}
+                  >
                     {amount === undefined ? (
                       "—"
                     ) : (
@@ -707,7 +841,16 @@ const SLOT_ICONS = {
   ),
 };
 
-function LedgerSection({ slot, label, entries, open, onToggle, onAdd, onUpdateQuantity, onDelete }) {
+function LedgerSection({
+  slot,
+  label,
+  entries,
+  open,
+  onToggle,
+  onAdd,
+  onUpdateQuantity,
+  onDelete,
+}) {
   const totals = entries.reduce(
     (acc, e) => {
       const logged = entryMacros(e);
@@ -739,7 +882,9 @@ function LedgerSection({ slot, label, entries, open, onToggle, onAdd, onUpdateQu
     .join(" · ");
 
   return (
-    <section className={`ml-slot${has ? "" : " is-empty"}${expanded ? " is-open" : ""}`}>
+    <section
+      className={`ml-slot${has ? "" : " is-empty"}${expanded ? " is-open" : ""}`}
+    >
       <div className="ml-slot-head">
         <button
           type="button"
@@ -769,16 +914,37 @@ function LedgerSection({ slot, label, entries, open, onToggle, onAdd, onUpdateQu
                 title="Protein · carbohydrates · fats, in grams"
                 aria-label={`Protein ${fmtMacro(totals.p)} grams, carbohydrates ${fmtMacro(totals.c)} grams, fats ${fmtMacro(totals.f)} grams${otherKcal >= 1 ? `, ${Math.round(otherKcal)} calories unaccounted` : ""}`}
               >
-                <span className="ml-macro is-p"><i>P</i><b>{fmtMacro(totals.p)}</b></span>
-                <span className="ml-macro is-c"><i>C</i><b>{fmtMacro(totals.c)}</b></span>
-                <span className="ml-macro is-f"><i>F</i><b>{fmtMacro(totals.f)}</b></span>
+                <span className="ml-macro is-p">
+                  <i>P</i>
+                  <b>{fmtMacro(totals.p)}</b>
+                </span>
+                <span className="ml-macro is-c">
+                  <i>C</i>
+                  <b>{fmtMacro(totals.c)}</b>
+                </span>
+                <span className="ml-macro is-f">
+                  <i>F</i>
+                  <b>{fmtMacro(totals.f)}</b>
+                </span>
               </span>
               {(macroCals > 0 || totals.kcal > 0) && (
-                <span className="ml-slot-split" aria-hidden="true" title={splitTitle}>
-                  {totals.p > 0 && <i className="seg-p" style={{ flexGrow: totals.p * 4 }} />}
-                  {totals.c > 0 && <i className="seg-c" style={{ flexGrow: totals.c * 4 }} />}
-                  {totals.f > 0 && <i className="seg-f" style={{ flexGrow: totals.f * 9 }} />}
-                  {otherKcal >= 1 && <i className="seg-o" style={{ flexGrow: otherKcal }} />}
+                <span
+                  className="ml-slot-split"
+                  aria-hidden="true"
+                  title={splitTitle}
+                >
+                  {totals.p > 0 && (
+                    <i className="seg-p" style={{ flexGrow: totals.p * 4 }} />
+                  )}
+                  {totals.c > 0 && (
+                    <i className="seg-c" style={{ flexGrow: totals.c * 4 }} />
+                  )}
+                  {totals.f > 0 && (
+                    <i className="seg-f" style={{ flexGrow: totals.f * 9 }} />
+                  )}
+                  {otherKcal >= 1 && (
+                    <i className="seg-o" style={{ flexGrow: otherKcal }} />
+                  )}
                 </span>
               )}
               <span className="ml-slot-kcal">
@@ -927,8 +1093,7 @@ export default function MealTrackingPage() {
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () =>
-      document.removeEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showMealDropdown]);
 
   // Keyboard accelerators: "/" or Ctrl/Cmd+K focuses search, Esc steps back out.
@@ -940,7 +1105,10 @@ export default function MealTrackingPage() {
         target instanceof HTMLSelectElement ||
         target instanceof HTMLTextAreaElement;
 
-      if ((event.key === "k" || event.key === "K") && (event.metaKey || event.ctrlKey)) {
+      if (
+        (event.key === "k" || event.key === "K") &&
+        (event.metaKey || event.ctrlKey)
+      ) {
         event.preventDefault();
         searchInputRef.current?.focus();
         return;
@@ -1003,7 +1171,10 @@ export default function MealTrackingPage() {
     e.preventDefault();
 
     if (!selectedMeal || !(parseFloat(quantity) > 0)) {
-      pushToast("Pick a meal from the search list and set a quantity above 0.", "error");
+      pushToast(
+        "Pick a meal from the search list and set a quantity above 0.",
+        "error",
+      );
       return;
     }
     if (submitting) return;
@@ -1042,7 +1213,10 @@ export default function MealTrackingPage() {
       }
     } catch (error) {
       console.error("Error adding meal:", error);
-      pushToast("Couldn't reach the server. Check your connection and retry.", "error");
+      pushToast(
+        "Couldn't reach the server. Check your connection and retry.",
+        "error",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -1052,7 +1226,10 @@ export default function MealTrackingPage() {
     const qty = parseFloat(newQuantity);
 
     if (isNaN(qty) || qty <= 0) {
-      pushToast("Quantity has to be at least 0.5. Adjusted back for you.", "error");
+      pushToast(
+        "Quantity has to be at least 0.5. Adjusted back for you.",
+        "error",
+      );
       return;
     }
 
@@ -1072,11 +1249,17 @@ export default function MealTrackingPage() {
       } else {
         const data = await res.json();
         console.error("Update failed:", data);
-        pushToast(data.error || "Couldn't update that entry. Try again.", "error");
+        pushToast(
+          data.error || "Couldn't update that entry. Try again.",
+          "error",
+        );
       }
     } catch (error) {
       console.error("Error updating quantity:", error);
-      pushToast("Couldn't reach the server. Check your connection and retry.", "error");
+      pushToast(
+        "Couldn't reach the server. Check your connection and retry.",
+        "error",
+      );
     }
   };
 
@@ -1099,46 +1282,51 @@ export default function MealTrackingPage() {
       if (res.ok) {
         const data = await res.json();
         setDailyLog(data.dailyLog);
-        pushToast(
-          `${toTitleCase(entry.mealName)} removed.`,
-          "success",
-          {
-            actionLabel: "Undo",
-            onAction: () => {
-              const restore = async () => {
-                try {
-                  const res = await fetch("/api/daily-log", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      mealId: entry.meal?._id || entry.meal,
-                      quantity: entry.quantity,
-                      mealType: entry.mealType,
-                      date: currentDate,
-                    }),
-                  });
-                  if (res.ok) {
-                    const data = await res.json();
-                    setDailyLog(data.dailyLog);
-                  } else {
-                    setDailyLog(snapshot);
-                    pushToast("Couldn't restore it. Your log is back as it was.", "error");
-                  }
-                } catch (error) {
-                  console.error("Error restoring entry:", error);
+        pushToast(`${toTitleCase(entry.mealName)} removed.`, "success", {
+          actionLabel: "Undo",
+          onAction: () => {
+            const restore = async () => {
+              try {
+                const res = await fetch("/api/daily-log", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    mealId: entry.meal?._id || entry.meal,
+                    quantity: entry.quantity,
+                    mealType: entry.mealType,
+                    date: currentDate,
+                  }),
+                });
+                if (res.ok) {
+                  const data = await res.json();
+                  setDailyLog(data.dailyLog);
+                } else {
                   setDailyLog(snapshot);
-                  pushToast("Couldn't reach the server. Your log is back as it was.", "error");
+                  pushToast(
+                    "Couldn't restore it. Your log is back as it was.",
+                    "error",
+                  );
                 }
-              };
-              restore();
-            },
+              } catch (error) {
+                console.error("Error restoring entry:", error);
+                setDailyLog(snapshot);
+                pushToast(
+                  "Couldn't reach the server. Your log is back as it was.",
+                  "error",
+                );
+              }
+            };
+            restore();
           },
-        );
+        });
       } else {
         const data = await res.json();
         console.error("Delete failed:", data);
         setDailyLog(snapshot);
-        pushToast(data.error || "Couldn't remove that entry. Try again.", "error");
+        pushToast(
+          data.error || "Couldn't remove that entry. Try again.",
+          "error",
+        );
       }
     } catch (error) {
       console.error("Error deleting entry:", error);
@@ -1167,7 +1355,6 @@ export default function MealTrackingPage() {
   // what this day recorded.
   const microRollup = rollupEntryMicros(dailyLog?.meals || []);
 
-
   // Per-user daily goals (editable on the profile page)
   const goals = user?.macroGoals || FALLBACK_MACRO_GOALS;
 
@@ -1180,7 +1367,9 @@ export default function MealTrackingPage() {
     ? "today"
     : format(
         selDate,
-        selDate.getFullYear() === new Date().getFullYear() ? "EEE, d MMM" : "d MMM yyyy",
+        selDate.getFullYear() === new Date().getFullYear()
+          ? "EEE, d MMM"
+          : "d MMM yyyy",
       );
 
   const mealCount = dailyLog?.meals?.length || 0;
@@ -1236,7 +1425,10 @@ export default function MealTrackingPage() {
         return next;
       });
       fetchMeals();
-      pushToast(`${label} deleted. Days it was logged keep their own numbers.`, "success");
+      pushToast(
+        `${label} deleted. Days it was logged keep their own numbers.`,
+        "success",
+      );
       // The trigger that opened the sheet is gone with the row; without this
       // the caret lands on the document body.
       requestAnimationFrame(() => searchInputRef.current?.focus());
@@ -1248,7 +1440,10 @@ export default function MealTrackingPage() {
 
     if (result.logged) {
       if (result.meal?._id) rememberMeal(result.meal._id);
-      pushToast(`${label} added to ${result.slot || selectedMealType}.`, "success");
+      pushToast(
+        `${label} added to ${result.slot || selectedMealType}.`,
+        "success",
+      );
       requestAnimationFrame(() => searchInputRef.current?.focus());
       return;
     }
@@ -1256,7 +1451,8 @@ export default function MealTrackingPage() {
     if (result.edited) {
       // An edit is not a pick: only refresh the field if the edited food is the
       // one already selected, so a rename can't silently swap the log target.
-      if (selectedMeal === result.meal?._id) setMealSearch(toTitleCase(result.meal.name));
+      if (selectedMeal === result.meal?._id)
+        setMealSearch(toTitleCase(result.meal.name));
       requestAnimationFrame(() => searchInputRef.current?.focus());
     } else if (result.meal?._id) {
       // Saved without logging: load it into the log bar so the remaining step
@@ -1323,7 +1519,9 @@ export default function MealTrackingPage() {
   // Scaled to the picked quantity, like the kcal and macros beside it, so the
   // preview answers "what does this add?" rather than "what is one serving?".
   const previewMicros =
-    previewMeal && previewQty > 0 ? calculateEntryMicros(previewMeal, previewQty) : null;
+    previewMeal && previewQty > 0
+      ? calculateEntryMicros(previewMeal, previewQty)
+      : null;
   const previewing = Boolean(previewMacros);
   const previewOf = (key) => previewMacros?.[key] || 0;
   const displayedCalories = totalMacros.calories + previewOf("calories");
@@ -1331,465 +1529,526 @@ export default function MealTrackingPage() {
   return (
     <>
       <ToastHost toasts={toasts} onDismiss={dismissToast} />
-        <div
-          className="mrd ng-container"
-          style={{ padding: "32px var(--layout-gutter) 56px" }}
-        >
-          {/* Page head — title block left, day navigator right */}
-          <div className="ml-head m-in">
-            <div style={{ minWidth: 0 }}>
-              <p className="ml-kicker">Nutrition · Meal log</p>
-              <h1 className="ml-title">Meals</h1>
-              <p className="ml-sub">
-                {selectedIsToday ? "Today" : format(selDate, "EEEE, MMMM d")} ·{" "}
-                <b>{daySummary}</b>
-                {previewing && (
-                  <>
-                    {" "}· <b>{Math.round(previewOf("calories")).toLocaleString()} kcal preview</b>
-                  </>
-                )}
-              </p>
-            </div>
-
-            <div className="ml-nav" role="group" aria-label="Change day">
-              <button
-                type="button"
-                className="ml-nav-btn"
-                onClick={() => shiftDay(-1)}
-                aria-label="Previous day"
-                title="Previous day"
-              >
-                <Icon d={ICONS.chevL} />
-              </button>
-
-              <div className="ml-date">
-                <span className={`ml-status${selectedIsToday ? " is-today" : ""}`}>
-                  <i aria-hidden="true" />
-                  {selectedIsToday ? "Today" : "Viewing"}
-                </span>
-                <span className="ml-datestr">{format(selDate, "EEE, MMM d")}</span>
-                <span className="ml-datewrap">
-                  <Icon d={ICONS.calendar} className="m-ic" />
-                  <input
-                    type="date"
-                    value={currentDate}
-                    onChange={(e) => e.target.value && setCurrentDate(e.target.value)}
-                    aria-label="Select date"
-                  />
-                </span>
-              </div>
-
-              <button
-                type="button"
-                className="ml-nav-btn"
-                onClick={() => shiftDay(1)}
-                aria-label="Next day"
-                title="Next day"
-              >
-                <Icon d={ICONS.chevR} />
-              </button>
-
-              {!selectedIsToday && (
-                <button
-                  type="button"
-                  className="ml-nav-today"
-                  onClick={() => setCurrentDate(format(new Date(), "yyyy-MM-dd"))}
-                >
-                  Today
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Targets — one strip, four columns. The only place the numbers live. */}
-          <section className="ml-targets m-in" aria-label="Daily targets">
-            <div className="ml-targets-h">
-              <span className="ml-eyebrow">Daily targets</span>
-              <div className="ml-seg" role="group" aria-label="Macro breakdown view">
-                {["consumed", "remaining"].map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    aria-pressed={macroView === v}
-                    className={macroView === v ? "on" : ""}
-                    onClick={() => setMacroView(v)}
-                  >
-                    {v === "consumed" ? "Eaten" : "Left"}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="ml-cols">
-              <TargetCol
-                label="Calories"
-                macroKey="calories"
-                value={totalMacros.calories}
-                goal={goals.calories}
-                preview={previewOf("calories")}
-                mode={macroView}
-              />
-              <TargetCol
-                label="Protein"
-                macroKey="protein"
-                value={totalMacros.protein}
-                goal={goals.protein}
-                preview={previewOf("protein")}
-                mode={macroView}
-              />
-              <TargetCol
-                label="Carbs"
-                macroKey="carbs"
-                value={totalMacros.carbs}
-                goal={goals.carbs}
-                preview={previewOf("carbs")}
-                mode={macroView}
-              />
-              <TargetCol
-                label="Fats"
-                macroKey="fats"
-                value={totalMacros.fats}
-                goal={goals.fats}
-                preview={previewOf("fats")}
-                mode={macroView}
-              />
-            </div>
-          </section>
-
-          {/* Micronutrients — derived from the entries above, never stored.
-              Shown on any day with food, including a day whose foods have no
-              profiles: the six labels are how someone learns what is tracked,
-              and a hidden board reads as a missing feature. */}
-          {microRollup.totalEntries > 0 && (
-            <MicroPanel rollup={microRollup} profile={user?.profile} />
-          )}
-
-          {/* Log bar — search first, slot assigned before it is logged. */}
-          <section className={`ml-log m-in${showMealDropdown ? " m-dd-open" : ""}`} aria-label="Log food">
-            <div className="ml-log-h">
-              <span className="ml-eyebrow">Log food</span>
-              <span className="ml-hint">↑↓ to browse · Enter to add</span>
-            </div>
-
-            <form onSubmit={handleAddMeal}>
-              <div className="ml-form">
-                <div className={`ml-dd-anchor ml-search${previewMacros ? " is-picked" : ""}`}>
-                  <span className="ml-search-ico" aria-hidden="true">
-                    <Icon d={ICONS.search} />
-                  </span>
-                  <input
-                    id="m-search"
-                    type="text"
-                    ref={searchInputRef}
-                    autoComplete="off"
-                    value={mealSearch}
-                    onChange={(e) => {
-                      // Editing the text means searching again — drop any
-                      // picked meal so the input is a single source of truth.
-                      setSelectedMeal("");
-                      setMealSearch(e.target.value);
-                      openDropdown();
-                      setActiveIdx(0);
-                    }}
-                    onFocus={(e) => {
-                      openDropdown();
-                      // Revisiting a picked meal: select-all so typing or one
-                      // backspace replaces it cleanly.
-                      if (selectedMeal) e.target.select();
-                    }}
-                    role="combobox"
-                    aria-expanded={showMealDropdown}
-                    aria-controls="m-food-panel"
-                    aria-autocomplete="list"
-                    aria-activedescendant={
-                      showMealDropdown && activeIdx < visibleMeals.length
-                        ? `m-food-${activeIdx}`
-                        : undefined
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        if (!showMealDropdown) {
-                          openDropdown();
-                          setActiveIdx(0);
-                        } else {
-                          setActiveIdx((i) => Math.min(i + 1, menuSize - 1));
-                        }
-                        return;
-                      }
-                      if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setActiveIdx((i) => Math.max(i - 1, 0));
-                        return;
-                      }
-                      if (e.key === "Enter") {
-                        // With a food already picked and the list closed, Enter
-                        // belongs to the form (it adds the entry).
-                        if (selectedMeal && !showMealDropdown) return;
-                        e.preventDefault();
-                        if (!showMealDropdown) {
-                          openDropdown();
-                          setActiveIdx(0);
-                          return;
-                        }
-                        runMenuItem(Math.min(activeIdx, menuSize - 1));
-                      }
-                    }}
-                    placeholder="Search foods…"
-                    aria-label="Search foods"
-                    required={!selectedMeal}
-                  />                  {previewMeal && previewMacros ? (
-                    <button
-                      type="button"
-                      className="ml-nut-btn"
-                      onClick={() => {
-                        setShowMealDropdown(false);
-                        setNutritionFor(previewMeal._id);
-                      }}
-                      aria-haspopup="dialog"
-                      aria-label={`Nutrition details for ${toTitleCase(previewMeal.name)}`}
-                    >
-                      <Icon d={ICONS.info} />
-                      <span>Nutrition</span>
-                    </button>
-                  ) : (
-                    <span className="ml-kbd" aria-hidden="true">
-                      /
-                    </span>
-                  )}
-
-                  {showMealDropdown && (
-                    <div
-                      className={`m-dd${dropUp ? " is-up" : ""}`}
-                      id="m-food-panel"
-                      data-lenis-prevent="true"
-                    >
-                      {visibleMeals.length > 0 ? (
-                        <div id="m-food-list" role="listbox" aria-label="Matching foods">
-                          {visibleMeals.map((meal, idx) => (
-                            <div
-                              key={meal._id}
-                              id={`m-food-${idx}`}
-                              role="option"
-                              aria-selected={activeIdx === idx}
-                              tabIndex={-1}
-                              onMouseEnter={() => setActiveIdx(idx)}
-                              onClick={() => pickMeal(meal)}
-                              className={`m-dd-item${activeIdx === idx ? " is-active" : ""}${selectedMeal === meal._id ? " is-picked" : ""}`}
-                            >
-                              <span className="m-dd-main">
-                                <span className="m-dd-name">{toTitleCase(meal.name)}</span>
-                                <span className="m-dd-sub">
-                                  {meal.servingSize} · {meal.macros?.protein || 0}P · {meal.macros?.carbs || 0}C · {meal.macros?.fats || 0}F
-                                </span>
-                              </span>
-                              <span style={{ display: "flex", alignItems: "center", gap: 6, flex: "none" }}>
-                                {recentSet.has(meal._id) && <span className="m-dd-recent">Recent</span>}
-                                <span className="m-dd-kcal m-num">{meal.macros?.calories || 0} kcal</span>
-                                {/* Only reachable for a food this user made: the
-                                    API never returns someone else's private food. */}
-                                {meal.isPrivate && (
-                                  <button
-                                    type="button"
-                                    className="m-dd-edit"
-                                    aria-label={`Edit ${toTitleCase(meal.name)}`}
-                                    title="Edit this food"
-                                    onClick={(event) => {
-                                      // The row's own click picks the food;
-                                      // editing is a separate action here.
-                                      event.stopPropagation();
-                                      openFoodSheet({ mode: "edit", meal });
-                                    }}
-                                  >
-                                    <Icon d={ICONS.pencil} />
-                                  </button>
-                                )}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="m-dd-empty" role="status">
-                          No food matches{searchTerm ? ` “${searchTerm}”` : " your search"}.
-                        </p>
-                      )}
-
-                      {filteredMeals.length > visibleMeals.length && (
-                        <p className="m-dd-more">
-                          Showing {visibleMeals.length} of {filteredMeals.length} — keep
-                          typing to narrow.
-                        </p>
-                      )}
-
-                      {/* A food that isn't in the library is not a dead end:
-                          it can be saved for next time, or counted once. The
-                          footer stays pinned so the way out never scrolls
-                          away behind 30 results. */}
-                      <div className="m-dd-foot">
-                        <button
-                          type="button"
-                          id="m-food-create"
-                          className={`m-dd-act${activeIdx === visibleMeals.length ? " is-active" : ""}`}
-                          onMouseEnter={() => setActiveIdx(visibleMeals.length)}
-                          onClick={() => openFoodSheet({ mode: "create", name: searchTerm })}
-                        >
-                          <span className="m-dd-act-ico" aria-hidden="true">
-                            <Icon d={ICONS.plus} />
-                          </span>
-                          <span className="m-dd-act-main">
-                            <span className="m-dd-act-name">
-                              {searchTerm ? `Create “${searchTerm}”` : "Create a food"}
-                            </span>
-                            <span className="m-dd-act-sub">Saved to your foods</span>
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          id="m-food-quick"
-                          className={`m-dd-act${activeIdx === visibleMeals.length + 1 ? " is-active" : ""}`}
-                          onMouseEnter={() => setActiveIdx(visibleMeals.length + 1)}
-                          onClick={() => openFoodSheet({ mode: "quick" })}
-                        >
-                          <span className="m-dd-act-ico" aria-hidden="true">
-                            <Icon d={ICONS.zap} />
-                          </span>
-                          <span className="m-dd-act-main">
-                            <span className="m-dd-act-name">Quick add</span>
-                            <span className="m-dd-act-sub">Counted once, this day only</span>
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="ml-qty">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.max(0.5, (parseFloat(q) || 0) - 0.5))}
-                    aria-label="Decrease quantity"
-                  >
-                    −
-                  </button>
-                  <input
-                    id="m-qty"
-                    type="number"
-                    ref={qtyInputRef}
-                    step="0.5"
-                    min="0.5"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        submitRef.current?.click();
-                      }
-                    }}
-                    aria-label="Quantity"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => (parseFloat(q) || 0) + 0.5)}
-                    aria-label="Increase quantity"
-                  >
-                    +
-                  </button>
-                </div>
-
-                <div className="ml-slotwrap">
-                  <select
-                    id="m-type"
-                    value={selectedMealType}
-                    onChange={(e) => setSelectedMealType(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        searchInputRef.current?.focus();
-                      }
-                    }}
-                    aria-label="Meal slot"
-                    title="Meal slot"
-                  >
-                    {MEAL_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {SLOT_LABEL[type]}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="ml-selchev" aria-hidden="true">
-                    <Icon d={ICONS.chevD} />
-                  </span>
-                </div>
-
-                <div className="ml-addwrap">
-                  <button type="submit" ref={submitRef} disabled={submitting} className="m-btn m-btn-primary">
-                    <Icon d={ICONS.plus} />
-                    {submitting ? "Adding…" : "Add entry"}
-                  </button>
-                </div>
-              </div>
-
-              {/* The trigger sits inside the field, so the sheet it opens is
-                  attached to the food named there and the card gains no row. */}
-              {previewMeal && previewMacros && (
+      <div
+        className="mrd ng-container"
+        style={{ padding: "32px var(--layout-gutter) 56px" }}
+      >
+        {/* Page head — title block left, day navigator right */}
+        <div className="ml-head m-in">
+          <div style={{ minWidth: 0 }}>
+            <p className="ml-kicker">Nutrition · Meal log</p>
+            <h1 className="ml-title">Meals</h1>
+            <p className="ml-sub">
+              {selectedIsToday ? "Today" : format(selDate, "EEEE, MMMM d")} ·{" "}
+              <b>{daySummary}</b>
+              {previewing && (
                 <>
-                  <NutritionDialog
-                    open={nutritionFor === previewMeal._id}
-                    onClose={() => setNutritionFor(null)}
-                    meal={previewMeal}
-                    qty={previewQty}
-                    macros={previewMacros}
-                    micros={previewMicros}
-                    profile={user?.profile}
-                  />
+                  {" "}
+                  ·{" "}
+                  <b>
+                    {Math.round(previewOf("calories")).toLocaleString()} kcal
+                    preview
+                  </b>
                 </>
               )}
-            </form>
-          </section>
+            </p>
+          </div>
 
-          {/* One sheet for all three ways a food enters the log: created,
-              edited, or counted once. Mounted only while open, so its form
-              state is always the current food's. */}
-          {foodSheet && (
-            <FoodSheet
-              mode={foodSheet.mode}
-              meal={foodSheet.meal || null}
-              initialName={foodSheet.name || ""}
-              date={currentDate}
-              dateLabel={selectedDateLabel}
-              mealType={selectedMealType}
-              onClose={() => setFoodSheet(null)}
-              onDone={handleFoodDone}
-            />
-          )}
+          <div className="ml-nav" role="group" aria-label="Change day">
+            <button
+              type="button"
+              className="ml-nav-btn"
+              onClick={() => shiftDay(-1)}
+              aria-label="Previous day"
+              title="Previous day"
+            >
+              <Icon d={ICONS.chevL} />
+            </button>
 
-          {/* Day log — one slot per meal, collapsible rows */}
-          <section className="ml-ledger m-in" aria-label="Food logged for this day">
-            <div className="ml-ledger-h">
-              <span className="ml-eyebrow">Day log</span>
-              <span className="ml-ledger-meta">
-                {mealCount === 0
-                  ? "Nothing logged yet"
-                  : `${mealCount} ${mealCount === 1 ? "entry" : "entries"} · ${Math.round(totalMacros.calories).toLocaleString()} kcal`}
+            <div className="ml-date">
+              <span
+                className={`ml-status${selectedIsToday ? " is-today" : ""}`}
+              >
+                <i aria-hidden="true" />
+                {selectedIsToday ? "Today" : "Viewing"}
+              </span>
+              <span className="ml-datestr">
+                {format(selDate, "EEE, MMM d")}
+              </span>
+              <span className="ml-datewrap">
+                <Icon d={ICONS.calendar} className="m-ic" />
+                <input
+                  type="date"
+                  value={currentDate}
+                  onChange={(e) =>
+                    e.target.value && setCurrentDate(e.target.value)
+                  }
+                  aria-label="Select date"
+                />
               </span>
             </div>
 
-            {MEAL_TYPES.map((type) => (
-              <LedgerSection
-                key={type}
-                slot={type}
-                label={SLOT_LABEL[type]}
-                entries={getMealsByType(type)}
-                open={openSlots[type]}
-                onToggle={() => toggleSlot(type)}
-                onAdd={() => focusSlot(type)}
-                onUpdateQuantity={handleUpdateQuantity}
-                onDelete={handleDeleteEntry}
-              />
-            ))}
-          </section>
+            <button
+              type="button"
+              className="ml-nav-btn"
+              onClick={() => shiftDay(1)}
+              aria-label="Next day"
+              title="Next day"
+            >
+              <Icon d={ICONS.chevR} />
+            </button>
+
+            {!selectedIsToday && (
+              <button
+                type="button"
+                className="ml-nav-today"
+                onClick={() => setCurrentDate(format(new Date(), "yyyy-MM-dd"))}
+              >
+                Today
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Targets — one strip, four columns. The only place the numbers live. */}
+        <section className="ml-targets m-in" aria-label="Daily targets">
+          <div className="ml-targets-h">
+            <span className="ml-eyebrow">Daily targets</span>
+            <div
+              className="ml-seg"
+              role="group"
+              aria-label="Macro breakdown view"
+            >
+              {["consumed", "remaining"].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={macroView === v}
+                  className={macroView === v ? "on" : ""}
+                  onClick={() => setMacroView(v)}
+                >
+                  {v === "consumed" ? "Eaten" : "Left"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="ml-cols">
+            <TargetCol
+              label="Calories"
+              macroKey="calories"
+              value={totalMacros.calories}
+              goal={goals.calories}
+              preview={previewOf("calories")}
+              mode={macroView}
+            />
+            <TargetCol
+              label="Protein"
+              macroKey="protein"
+              value={totalMacros.protein}
+              goal={goals.protein}
+              preview={previewOf("protein")}
+              mode={macroView}
+            />
+            <TargetCol
+              label="Carbs"
+              macroKey="carbs"
+              value={totalMacros.carbs}
+              goal={goals.carbs}
+              preview={previewOf("carbs")}
+              mode={macroView}
+            />
+            <TargetCol
+              label="Fats"
+              macroKey="fats"
+              value={totalMacros.fats}
+              goal={goals.fats}
+              preview={previewOf("fats")}
+              mode={macroView}
+            />
+          </div>
+        </section>
+
+        {/* Micronutrients — derived from the entries above, never stored.
+              Shown on any day with food, including a day whose foods have no
+              profiles: the six labels are how someone learns what is tracked,
+              and a hidden board reads as a missing feature. */}
+        {microRollup.totalEntries > 0 && (
+          <MicroPanel rollup={microRollup} profile={user?.profile} />
+        )}
+
+        {/* Log bar — search first, slot assigned before it is logged. */}
+        <section
+          className={`ml-log m-in${showMealDropdown ? " m-dd-open" : ""}`}
+          aria-label="Log food"
+        >
+          <div className="ml-log-h">
+            <span className="ml-eyebrow">Log food</span>
+            <span className="ml-hint">↑↓ to browse · Enter to add</span>
+          </div>
+
+          <form onSubmit={handleAddMeal}>
+            <div className="ml-form">
+              <div
+                className={`ml-dd-anchor ml-search${previewMacros ? " is-picked" : ""}`}
+              >
+                <span className="ml-search-ico" aria-hidden="true">
+                  <Icon d={ICONS.search} />
+                </span>
+                <input
+                  id="m-search"
+                  type="text"
+                  ref={searchInputRef}
+                  autoComplete="off"
+                  value={mealSearch}
+                  onChange={(e) => {
+                    // Editing the text means searching again — drop any
+                    // picked meal so the input is a single source of truth.
+                    setSelectedMeal("");
+                    setMealSearch(e.target.value);
+                    openDropdown();
+                    setActiveIdx(0);
+                  }}
+                  onFocus={(e) => {
+                    openDropdown();
+                    // Revisiting a picked meal: select-all so typing or one
+                    // backspace replaces it cleanly.
+                    if (selectedMeal) e.target.select();
+                  }}
+                  role="combobox"
+                  aria-expanded={showMealDropdown}
+                  aria-controls="m-food-panel"
+                  aria-autocomplete="list"
+                  aria-activedescendant={
+                    showMealDropdown && activeIdx < visibleMeals.length
+                      ? `m-food-${activeIdx}`
+                      : undefined
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      if (!showMealDropdown) {
+                        openDropdown();
+                        setActiveIdx(0);
+                      } else {
+                        setActiveIdx((i) => Math.min(i + 1, menuSize - 1));
+                      }
+                      return;
+                    }
+                    if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setActiveIdx((i) => Math.max(i - 1, 0));
+                      return;
+                    }
+                    if (e.key === "Enter") {
+                      // With a food already picked and the list closed, Enter
+                      // belongs to the form (it adds the entry).
+                      if (selectedMeal && !showMealDropdown) return;
+                      e.preventDefault();
+                      if (!showMealDropdown) {
+                        openDropdown();
+                        setActiveIdx(0);
+                        return;
+                      }
+                      runMenuItem(Math.min(activeIdx, menuSize - 1));
+                    }
+                  }}
+                  placeholder="Search foods…"
+                  aria-label="Search foods"
+                  required={!selectedMeal}
+                />{" "}
+                {previewMeal && previewMacros ? (
+                  <button
+                    type="button"
+                    className="ml-nut-btn"
+                    onClick={() => {
+                      setShowMealDropdown(false);
+                      setNutritionFor(previewMeal._id);
+                    }}
+                    aria-haspopup="dialog"
+                    aria-label={`Nutrition details for ${toTitleCase(previewMeal.name)}`}
+                  >
+                    <Icon d={ICONS.info} />
+                    <span>Nutrition</span>
+                  </button>
+                ) : (
+                  <span className="ml-kbd" aria-hidden="true">
+                    /
+                  </span>
+                )}
+                {showMealDropdown && (
+                  <div
+                    className={`m-dd${dropUp ? " is-up" : ""}`}
+                    id="m-food-panel"
+                    data-lenis-prevent="true"
+                  >
+                    {visibleMeals.length > 0 ? (
+                      <div
+                        id="m-food-list"
+                        role="listbox"
+                        aria-label="Matching foods"
+                      >
+                        {visibleMeals.map((meal, idx) => (
+                          <div
+                            key={meal._id}
+                            id={`m-food-${idx}`}
+                            role="option"
+                            aria-selected={activeIdx === idx}
+                            tabIndex={-1}
+                            onMouseEnter={() => setActiveIdx(idx)}
+                            onClick={() => pickMeal(meal)}
+                            className={`m-dd-item${activeIdx === idx ? " is-active" : ""}${selectedMeal === meal._id ? " is-picked" : ""}`}
+                          >
+                            <span className="m-dd-main">
+                              <span className="m-dd-name">
+                                {toTitleCase(meal.name)}
+                              </span>
+                              <span className="m-dd-sub">
+                                {meal.servingSize} · {meal.macros?.protein || 0}
+                                P · {meal.macros?.carbs || 0}C ·{" "}
+                                {meal.macros?.fats || 0}F
+                              </span>
+                            </span>
+                            <span
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 6,
+                                flex: "none",
+                              }}
+                            >
+                              {recentSet.has(meal._id) && (
+                                <span className="m-dd-recent">Recent</span>
+                              )}
+                              <span className="m-dd-kcal m-num">
+                                {meal.macros?.calories || 0} kcal
+                              </span>
+                              {/* Only reachable for a food this user made: the
+                                    API never returns someone else's private food. */}
+                              {meal.isPrivate && (
+                                <button
+                                  type="button"
+                                  className="m-dd-edit"
+                                  aria-label={`Edit ${toTitleCase(meal.name)}`}
+                                  title="Edit this food"
+                                  onClick={(event) => {
+                                    // The row's own click picks the food;
+                                    // editing is a separate action here.
+                                    event.stopPropagation();
+                                    openFoodSheet({ mode: "edit", meal });
+                                  }}
+                                >
+                                  <Icon d={ICONS.pencil} />
+                                </button>
+                              )}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="m-dd-empty" role="status">
+                        No food matches
+                        {searchTerm ? ` “${searchTerm}”` : " your search"}.
+                      </p>
+                    )}
+
+                    {filteredMeals.length > visibleMeals.length && (
+                      <p className="m-dd-more">
+                        Showing {visibleMeals.length} of {filteredMeals.length}{" "}
+                        — keep typing to narrow.
+                      </p>
+                    )}
+
+                    {/* A food that isn't in the library is not a dead end:
+                          it can be saved for next time, or counted once. The
+                          footer stays pinned so the way out never scrolls
+                          away behind 30 results. */}
+                    <div className="m-dd-foot">
+                      <button
+                        type="button"
+                        id="m-food-create"
+                        className={`m-dd-act${activeIdx === visibleMeals.length ? " is-active" : ""}`}
+                        onMouseEnter={() => setActiveIdx(visibleMeals.length)}
+                        onClick={() =>
+                          openFoodSheet({ mode: "create", name: searchTerm })
+                        }
+                      >
+                        <span className="m-dd-act-ico" aria-hidden="true">
+                          <Icon d={ICONS.plus} />
+                        </span>
+                        <span className="m-dd-act-main">
+                          <span className="m-dd-act-name">
+                            {searchTerm
+                              ? `Create “${searchTerm}”`
+                              : "Create a food"}
+                          </span>
+                          <span className="m-dd-act-sub">
+                            Saved to your foods
+                          </span>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        id="m-food-quick"
+                        className={`m-dd-act${activeIdx === visibleMeals.length + 1 ? " is-active" : ""}`}
+                        onMouseEnter={() =>
+                          setActiveIdx(visibleMeals.length + 1)
+                        }
+                        onClick={() => openFoodSheet({ mode: "quick" })}
+                      >
+                        <span className="m-dd-act-ico" aria-hidden="true">
+                          <Icon d={ICONS.zap} />
+                        </span>
+                        <span className="m-dd-act-main">
+                          <span className="m-dd-act-name">Quick add</span>
+                          <span className="m-dd-act-sub">
+                            Counted once, this day only
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="ml-qty">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuantity((q) =>
+                      Math.max(0.5, (parseFloat(q) || 0) - 0.5),
+                    )
+                  }
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
+                <input
+                  id="m-qty"
+                  type="number"
+                  ref={qtyInputRef}
+                  step="0.5"
+                  min="0.5"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      submitRef.current?.click();
+                    }
+                  }}
+                  aria-label="Quantity"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => (parseFloat(q) || 0) + 0.5)}
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
+              </div>
+
+              <div className="ml-slotwrap">
+                <select
+                  id="m-type"
+                  value={selectedMealType}
+                  onChange={(e) => setSelectedMealType(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      searchInputRef.current?.focus();
+                    }
+                  }}
+                  aria-label="Meal slot"
+                  title="Meal slot"
+                >
+                  {MEAL_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {SLOT_LABEL[type]}
+                    </option>
+                  ))}
+                </select>
+                <span className="ml-selchev" aria-hidden="true">
+                  <Icon d={ICONS.chevD} />
+                </span>
+              </div>
+
+              <div className="ml-addwrap">
+                <button
+                  type="submit"
+                  ref={submitRef}
+                  disabled={submitting}
+                  className="m-btn m-btn-primary"
+                >
+                  <Icon d={ICONS.plus} />
+                  {submitting ? "Adding…" : "Add entry"}
+                </button>
+              </div>
+            </div>
+
+            {/* The trigger sits inside the field, so the sheet it opens is
+                  attached to the food named there and the card gains no row. */}
+            {previewMeal && previewMacros && (
+              <>
+                <NutritionDialog
+                  open={nutritionFor === previewMeal._id}
+                  onClose={() => setNutritionFor(null)}
+                  meal={previewMeal}
+                  qty={previewQty}
+                  macros={previewMacros}
+                  micros={previewMicros}
+                  profile={user?.profile}
+                />
+              </>
+            )}
+          </form>
+        </section>
+
+        {/* One sheet for all three ways a food enters the log: created,
+              edited, or counted once. Mounted only while open, so its form
+              state is always the current food's. */}
+        {foodSheet && (
+          <FoodSheet
+            mode={foodSheet.mode}
+            meal={foodSheet.meal || null}
+            initialName={foodSheet.name || ""}
+            date={currentDate}
+            dateLabel={selectedDateLabel}
+            mealType={selectedMealType}
+            onClose={() => setFoodSheet(null)}
+            onDone={handleFoodDone}
+          />
+        )}
+
+        {/* Day log — one slot per meal, collapsible rows */}
+        <section
+          className="ml-ledger m-in"
+          aria-label="Food logged for this day"
+        >
+          <div className="ml-ledger-h">
+            <span className="ml-eyebrow">Day log</span>
+            <span className="ml-ledger-meta">
+              {mealCount === 0
+                ? "Nothing logged yet"
+                : `${mealCount} ${mealCount === 1 ? "entry" : "entries"} · ${Math.round(totalMacros.calories).toLocaleString()} kcal`}
+            </span>
+          </div>
+
+          {MEAL_TYPES.map((type) => (
+            <LedgerSection
+              key={type}
+              slot={type}
+              label={SLOT_LABEL[type]}
+              entries={getMealsByType(type)}
+              open={openSlots[type]}
+              onToggle={() => toggleSlot(type)}
+              onAdd={() => focusSlot(type)}
+              onUpdateQuantity={handleUpdateQuantity}
+              onDelete={handleDeleteEntry}
+            />
+          ))}
+        </section>
+      </div>
     </>
   );
 }
-

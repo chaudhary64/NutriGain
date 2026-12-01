@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import DailyLog from '@/models/DailyLog';
-import Meal from '@/models/Meal';
-import { withAuth } from '@/lib/auth';
+import { NextResponse } from "next/server";
+import dbConnect from "@/lib/mongodb";
+import DailyLog from "@/models/DailyLog";
+import Meal from "@/models/Meal";
+import { withAuth } from "@/lib/auth";
 import {
   calculateEntryMacros,
   calculateEntryMicros,
@@ -10,30 +10,30 @@ import {
   heatmapHistoryFromDateString,
   recalculateTotals,
   todayDateString,
-} from '@/lib/daily-log';
+} from "@/lib/daily-log";
 import {
   isValidDateString,
   validateDailyLogMeal,
   validateGymStatus,
   validateQuickAddEntry,
-} from '@/lib/validation';
+} from "@/lib/validation";
 
 // GET daily log (read-only — never creates documents or mutates data)
 export const GET = withAuth(async (request, user) => {
   const { searchParams } = new URL(request.url);
-  const date = searchParams.get('date') || todayDateString();
+  const date = searchParams.get("date") || todayDateString();
 
   if (!isValidDateString(date)) {
     return NextResponse.json(
-      { error: 'date must be a valid yyyy-MM-dd string' },
-      { status: 400 }
+      { error: "date must be a valid yyyy-MM-dd string" },
+      { status: 400 },
     );
   }
 
   await dbConnect();
 
   const dailyLog = await DailyLog.findOne({ user: user.id, date }).populate(
-    'meals.meal'
+    "meals.meal",
   );
 
   // Return an ephemeral empty log instead of creating one — a log is only
@@ -53,12 +53,12 @@ export const GET = withAuth(async (request, user) => {
     date: { $gte: heatmapHistoryFromDateString(user.createdAt) },
   })
     .sort({ date: 1 })
-    .select('date gymStatus gymCompletedAt')
+    .select("date gymStatus gymCompletedAt")
     .lean();
 
   return NextResponse.json(
     { dailyLog: dailyLogResponse, gymHistory },
-    { status: 200 }
+    { status: 200 },
   );
 });
 
@@ -75,7 +75,7 @@ export const POST = withAuth(async (request, user) => {
   if (validationErrors.length > 0) {
     return NextResponse.json(
       { error: validationErrors[0], errors: validationErrors },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -85,9 +85,9 @@ export const POST = withAuth(async (request, user) => {
   if (isQuick) {
     meal = await Meal.create({
       name: normalized.name,
-      servingSize: '1 serving',
+      servingSize: "1 serving",
       macros: normalized.macros,
-      category: 'general',
+      category: "general",
       createdBy: user.id,
       isPrivate: true,
       isQuickAdd: true,
@@ -98,9 +98,11 @@ export const POST = withAuth(async (request, user) => {
     // rather than forbidden so an id cannot be probed for existence.
     if (
       !meal ||
-      (meal.isPrivate && !user.isAdmin && String(meal.createdBy) !== String(user.id))
+      (meal.isPrivate &&
+        !user.isAdmin &&
+        String(meal.createdBy) !== String(user.id))
     ) {
-      return NextResponse.json({ error: 'Meal not found' }, { status: 404 });
+      return NextResponse.json({ error: "Meal not found" }, { status: 404 });
     }
   }
 
@@ -110,7 +112,7 @@ export const POST = withAuth(async (request, user) => {
   const dailyLog = await DailyLog.findOneAndUpdate(
     { user: user.id, date },
     { $setOnInsert: createEmptyDailyLog(user.id, date) },
-    { new: true, upsert: true }
+    { new: true, upsert: true },
   );
 
   // Add meal entry
@@ -128,7 +130,7 @@ export const POST = withAuth(async (request, user) => {
   dailyLog.updatedAt = new Date();
   await dailyLog.save();
 
-  await dailyLog.populate('meals.meal');
+  await dailyLog.populate("meals.meal");
 
   return NextResponse.json({ dailyLog }, { status: 200 });
 });
@@ -141,7 +143,7 @@ export const PATCH = withAuth(async (request, user) => {
   if (validationErrors.length > 0) {
     return NextResponse.json(
       { error: validationErrors[0], errors: validationErrors },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -154,7 +156,7 @@ export const PATCH = withAuth(async (request, user) => {
   // below (a $setOnInsert/$set collision would make the upsert fail).
   const { gymStatus: _ignoredGymStatus, ...insertBase } = createEmptyDailyLog(
     user.id,
-    logDate
+    logDate,
   );
 
   const dailyLog = await DailyLog.findOneAndUpdate(
@@ -162,12 +164,12 @@ export const PATCH = withAuth(async (request, user) => {
     {
       $set: {
         gymStatus,
-        gymCompletedAt: gymStatus !== 'not-completed' ? new Date() : null,
+        gymCompletedAt: gymStatus !== "not-completed" ? new Date() : null,
         updatedAt: new Date(),
       },
       $setOnInsert: insertBase,
     },
-    { new: true, upsert: true }
+    { new: true, upsert: true },
   );
 
   // Gym history for the calendar (up to 3 years, bounded by signup) — lean
@@ -178,13 +180,13 @@ export const PATCH = withAuth(async (request, user) => {
     date: { $gte: heatmapHistoryFromDateString(user.createdAt) },
   })
     .sort({ date: 1 })
-    .select('date gymStatus gymCompletedAt');
+    .select("date gymStatus gymCompletedAt");
 
   return NextResponse.json(
     {
       dailyLog,
       gymHistory,
     },
-    { status: 200 }
+    { status: 200 },
   );
 });

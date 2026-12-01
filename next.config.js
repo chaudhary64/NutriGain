@@ -16,10 +16,26 @@ const nextConfig = {
     // Profile and Settings merged into one Account surface. Fragments survive
     // these redirects, so old deep links still land on the right page.
     return [
-      { source: "/dashboard/profile", destination: "/dashboard/account", permanent: false },
-      { source: "/dashboard/profile/:path*", destination: "/dashboard/account", permanent: false },
-      { source: "/dashboard/settings", destination: "/dashboard/account", permanent: false },
-      { source: "/dashboard/settings/:path*", destination: "/dashboard/account", permanent: false },
+      {
+        source: "/dashboard/profile",
+        destination: "/dashboard/account",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/profile/:path*",
+        destination: "/dashboard/account",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/settings",
+        destination: "/dashboard/account",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/settings/:path*",
+        destination: "/dashboard/account",
+        permanent: false,
+      },
     ];
   },
   async headers() {

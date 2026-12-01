@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const WeightEntrySchema = new mongoose.Schema({
   weight: {
@@ -18,18 +18,18 @@ const WeightEntrySchema = new mongoose.Schema({
 const UserSchema = new mongoose.Schema({
   email: {
     type: String,
-    required: [true, 'Please provide an email'],
+    required: [true, "Please provide an email"],
     unique: true,
     lowercase: true,
     trim: true,
   },
   password: {
     type: String,
-    required: [true, 'Please provide a password'],
+    required: [true, "Please provide a password"],
   },
   name: {
     type: String,
-    required: [true, 'Please provide a name'],
+    required: [true, "Please provide a name"],
   },
   isAdmin: {
     type: Boolean,
@@ -53,11 +53,15 @@ const UserSchema = new mongoose.Schema({
   },
   // Onboarding profile (optional — only set once the wizard is completed).
   profile: {
-    sex: { type: String, enum: ['male', 'female', 'other', ''] , default: '' },
+    sex: { type: String, enum: ["male", "female", "other", ""], default: "" },
     age: { type: Number, min: 13, max: 100 },
     heightCm: { type: Number, min: 100, max: 250 },
-    activityLevel: { type: String, enum: ['sedentary', 'light', 'moderate', 'active', 'athlete', ''], default: '' },
-    goal: { type: String, enum: ['cut', 'maintain', 'bulk', ''], default: '' },
+    activityLevel: {
+      type: String,
+      enum: ["sedentary", "light", "moderate", "active", "athlete", ""],
+      default: "",
+    },
+    goal: { type: String, enum: ["cut", "maintain", "bulk", ""], default: "" },
   },
   // Set once onboarding (or its skip) completes. Null = not onboarded —
   // the dashboard layout gates on this; profile-editable via /api/onboarding.
@@ -79,9 +83,9 @@ const UserSchema = new mongoose.Schema({
 });
 
 // Force complete model recompilation in development to ensure schema changes are recognized
-if (process.env.NODE_ENV !== 'production' && mongoose.models.User) {
+if (process.env.NODE_ENV !== "production" && mongoose.models.User) {
   delete mongoose.models.User;
   delete mongoose.connection.models.User;
 }
 
-export default mongoose.models.User || mongoose.model('User', UserSchema);
+export default mongoose.models.User || mongoose.model("User", UserSchema);

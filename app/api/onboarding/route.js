@@ -1,9 +1,9 @@
-import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import User from '@/models/User';
-import { withAuth } from '@/lib/auth';
-import { validateOnboarding } from '@/lib/validation';
-import { suggestMacroGoals } from '@/lib/tdee';
+import { NextResponse } from "next/server";
+import dbConnect from "@/lib/mongodb";
+import User from "@/models/User";
+import { withAuth } from "@/lib/auth";
+import { validateOnboarding } from "@/lib/validation";
+import { suggestMacroGoals } from "@/lib/tdee";
 
 /**
  * POST /api/onboarding — completes onboarding for the signed-in user.
@@ -25,17 +25,20 @@ export const POST = withAuth(async (request, user) => {
 
   const [validationErrors, normalized] = validateOnboarding(body);
   if (validationErrors) {
-    return NextResponse.json({ error: validationErrors[0], errors: validationErrors }, { status: 400 });
+    return NextResponse.json(
+      { error: validationErrors[0], errors: validationErrors },
+      { status: 400 },
+    );
   }
 
   await dbConnect();
 
   const userData = await User.findById(user.id);
   if (!userData) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
-  if (normalized.action === 'skip') {
+  if (normalized.action === "skip") {
     if (!userData.onboardedAt) userData.onboardedAt = new Date();
     await userData.save();
     return NextResponse.json({ success: true, skipped: true });
@@ -74,8 +77,8 @@ export const POST = withAuth(async (request, user) => {
     };
   } else {
     return NextResponse.json(
-      { error: 'Could not compute macro goals from the provided profile' },
-      { status: 400 }
+      { error: "Could not compute macro goals from the provided profile" },
+      { status: 400 },
     );
   }
 
@@ -87,16 +90,19 @@ export const POST = withAuth(async (request, user) => {
   let weightEntryAdded = false;
   if (normalized.currentWeightKg != null) {
     const today = new Date();
-    const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(
-      today.getDate()
-    ).padStart(2, '0')}`;
+    const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
+      today.getDate(),
+    ).padStart(2, "0")}`;
     const existing = (userData.weightEntries || []).find(
-      (entry) => new Date(entry.date).toDateString() === today.toDateString()
+      (entry) => new Date(entry.date).toDateString() === today.toDateString(),
     );
     if (existing) {
       existing.weight = normalized.currentWeightKg;
     } else {
-      userData.weightEntries.push({ weight: normalized.currentWeightKg, date: new Date(`${dateStr}T00:00:00Z`) });
+      userData.weightEntries.push({
+        weight: normalized.currentWeightKg,
+        date: new Date(`${dateStr}T00:00:00Z`),
+      });
       weightEntryAdded = true;
     }
     await userData.save();

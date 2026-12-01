@@ -64,7 +64,10 @@ export default function MarketingLinks({ renderMenu, brand }) {
       setClosing(false);
     };
 
-    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      !node ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       done();
       return;
     }
@@ -115,14 +118,17 @@ export default function MarketingLinks({ renderMenu, brand }) {
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
       tl.from(node, { yPercent: -100, duration: 0.6 });
       if (closeBtn) tl.from(closeBtn, { opacity: 0, duration: 0.4 }, 0.12);
-      if (rows.length) tl.from(rows, { y: 14, opacity: 0, duration: 0.5, stagger: 0.05 }, 0.1);
+      if (rows.length)
+        tl.from(rows, { y: 14, opacity: 0, duration: 0.5, stagger: 0.05 }, 0.1);
       if (more) tl.from(more, { y: 14, opacity: 0, duration: 0.5 }, 0.3);
     },
-    { scope: panelRef, dependencies: [open, closing] }
+    { scope: panelRef, dependencies: [open, closing] },
   );
 
   useEffect(() => {
-    const targets = SECTIONS.map((section) => document.getElementById(section.id)).filter(Boolean);
+    const targets = SECTIONS.map((section) =>
+      document.getElementById(section.id),
+    ).filter(Boolean);
     if (!targets.length) return;
 
     // Four rectangles and a comparison: cheap enough to read on the event, and
@@ -225,7 +231,9 @@ export default function MarketingLinks({ renderMenu, brand }) {
             aria-label="Menu"
           >
             <div className="ng-container mk-panel-head">
-              <div className="mk-panel-brand" onClick={close}>{brand}</div>
+              <div className="mk-panel-brand" onClick={close}>
+                {brand}
+              </div>
               <button
                 ref={closeRef}
                 type="button"
@@ -252,7 +260,9 @@ export default function MarketingLinks({ renderMenu, brand }) {
                   <Link
                     key={section.id}
                     href={`/#${section.id}`}
-                    aria-current={active === section.id ? "location" : undefined}
+                    aria-current={
+                      active === section.id ? "location" : undefined
+                    }
                   >
                     {section.label}
                   </Link>
@@ -264,7 +274,7 @@ export default function MarketingLinks({ renderMenu, brand }) {
               {renderMenu && <div className="mk-menu-more">{renderMenu()}</div>}
             </div>
           </div>,
-          document.querySelector(".app-shell") || document.body
+          document.querySelector(".app-shell") || document.body,
         )}
     </>
   );

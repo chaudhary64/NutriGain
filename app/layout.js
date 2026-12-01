@@ -1,6 +1,11 @@
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
-import { Geist, Geist_Mono, Playfair_Display, Newsreader } from "next/font/google";
+import {
+  Geist,
+  Geist_Mono,
+  Playfair_Display,
+  Newsreader,
+} from "next/font/google";
 import "./globals.css";
 /* Meridian design system — shared tokens + components for every surface. */
 import "./meridian.css";
@@ -47,30 +52,30 @@ export const metadata = {
   description: "Track your daily macros and achieve your fitness goals",
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
     ],
     apple: {
-      url: '/apple-touch-icon.png',
-      sizes: '180x180',
-      type: 'image/png',
+      url: "/apple-touch-icon.png",
+      sizes: "180x180",
+      type: "image/png",
     },
   },
-  manifest: '/site.webmanifest',
+  manifest: "/site.webmanifest",
 };
 
 export const viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
 };
 
-const THEME_COOKIE = 'ng_theme';
-const CANVAS = { light: '#fafafa', dark: '#0a0a0a' };
+const THEME_COOKIE = "ng_theme";
+const CANVAS = { light: "#fafafa", dark: "#0a0a0a" };
 
-const isTheme = (value) => value === 'light' || value === 'dark';
+const isTheme = (value) => value === "light" || value === "dark";
 
 /**
  * The theme the very first paint should use, and whether it is authoritative.
@@ -95,10 +100,10 @@ async function resolveFirstPaintTheme() {
   try {
     cookieStore = await cookies();
   } catch {
-    return { theme: 'light', resolved: false };
+    return { theme: "light", resolved: false };
   }
 
-  const token = cookieStore.get('token')?.value;
+  const token = cookieStore.get("token")?.value;
   if (token) {
     try {
       const { payload } = await jwtVerify(token, getJwtKey(), {
@@ -106,8 +111,9 @@ async function resolveFirstPaintTheme() {
       });
       const userId = payload.userId;
       await dbConnect();
-      const account = await User.findById(userId).select('theme').lean();
-      if (isTheme(account?.theme)) return { theme: account.theme, resolved: true };
+      const account = await User.findById(userId).select("theme").lean();
+      if (isTheme(account?.theme))
+        return { theme: account.theme, resolved: true };
     } catch {
       /* Bad or expired token: fall back to the device preference below. */
     }
@@ -116,7 +122,7 @@ async function resolveFirstPaintTheme() {
   const preference = cookieStore.get(THEME_COOKIE)?.value;
   if (isTheme(preference)) return { theme: preference, resolved: true };
 
-  return { theme: 'light', resolved: false };
+  return { theme: "light", resolved: false };
 }
 
 export default async function RootLayout({ children }) {
@@ -126,7 +132,7 @@ export default async function RootLayout({ children }) {
     <html
       lang="en"
       data-theme={theme}
-      data-theme-resolved={resolved ? '1' : '0'}
+      data-theme-resolved={resolved ? "1" : "0"}
       style={{ colorScheme: theme, backgroundColor: CANVAS[theme] }}
       suppressHydrationWarning
     >

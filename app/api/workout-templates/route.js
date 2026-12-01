@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
-import WorkoutTemplate, { TEMPLATE_DAY_KEYS, TEMPLATE_MUSCLE_GROUP_OPTIONS, toPlainDays } from "@/models/WorkoutTemplate";
+import WorkoutTemplate, {
+  TEMPLATE_DAY_KEYS,
+  TEMPLATE_MUSCLE_GROUP_OPTIONS,
+  toPlainDays,
+} from "@/models/WorkoutTemplate";
 import { withAuth } from "@/lib/auth";
 
 function validateTemplateBody(body) {
   const errors = [];
   const name = typeof body.name === "string" ? body.name.trim() : "";
-  const description = typeof body.description === "string" ? body.description.trim() : "";
+  const description =
+    typeof body.description === "string" ? body.description.trim() : "";
 
   if (name.length < 2 || name.length > 40) {
     errors.push("name must be 2-40 characters");
@@ -34,7 +39,9 @@ function validateTemplateBody(body) {
       days[day] = groups;
     }
     if (!daysValid) {
-      errors.push(`each day needs 1-4 muscle groups from: ${TEMPLATE_MUSCLE_GROUP_OPTIONS.join(", ")}`);
+      errors.push(
+        `each day needs 1-4 muscle groups from: ${TEMPLATE_MUSCLE_GROUP_OPTIONS.join(", ")}`,
+      );
       days = null;
     }
   } else {
@@ -53,7 +60,7 @@ export const GET = withAuth(async () => {
     .lean();
 
   return NextResponse.json(
-    templates.map((t) => ({ ...t, days: toPlainDays(t.days) }))
+    templates.map((t) => ({ ...t, days: toPlainDays(t.days) })),
   );
 });
 
@@ -71,7 +78,10 @@ export const POST = withAuth(
 
     const duplicate = await WorkoutTemplate.findOne({ name });
     if (duplicate) {
-      return NextResponse.json({ error: `A template named "${name}" already exists` }, { status: 409 });
+      return NextResponse.json(
+        { error: `A template named "${name}" already exists` },
+        { status: 409 },
+      );
     }
 
     const template = await WorkoutTemplate.create({
@@ -83,13 +93,16 @@ export const POST = withAuth(
     });
 
     if (template.isDefault) {
-      await WorkoutTemplate.updateMany({ _id: { $ne: template._id } }, { $set: { isDefault: false } });
+      await WorkoutTemplate.updateMany(
+        { _id: { $ne: template._id } },
+        { $set: { isDefault: false } },
+      );
     }
 
     return NextResponse.json(
       { ...template.toObject(), days: toPlainDays(template.days) },
-      { status: 201 }
+      { status: 201 },
     );
   },
-  { admin: true }
+  { admin: true },
 );

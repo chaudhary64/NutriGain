@@ -10,18 +10,45 @@ import { Tooltip as ReactTooltip } from "react-tooltip";
 import "react-tooltip/dist/react-tooltip.css";
 import { useTheme } from "@/context/ThemeContext";
 import { FALLBACK_MACRO_GOALS } from "@/lib/goals";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from "recharts";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
+  ResponsiveContainer,
+} from "recharts";
 import "./stats.css";
 
 const Icon = ({ d, className = "m-ic", style }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" className={className} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    style={style}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     {d}
   </svg>
-);const ICONS = {
+);
+const ICONS = {
   pencil: <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />,
   check: <path d="M5 13l4 4L19 7" />,
   x: <path d="M18 6 6 18M6 6l12 12" />,
-  trash: <><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /></>,
+  trash: (
+    <>
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <path d="M10 11v6M14 11v6" />
+    </>
+  ),
 };
 
 const RANGES = [7, 30, 90];
@@ -60,7 +87,10 @@ function buildYearCalendarData(yearMap, year) {
 const fmtDate = (dateStr) => format(parseISO(`${dateStr}T00:00:00`), "MMM d");
 
 /** Share of a goal, clamped so a heavy day still fills exactly the track. */
-const goalPct = (value, goal) => (goal > 0 && Number.isFinite(value) ? Math.min(100, Math.round((value / goal) * 100)) : 0);
+const goalPct = (value, goal) =>
+  goal > 0 && Number.isFinite(value)
+    ? Math.min(100, Math.round((value / goal) * 100))
+    : 0;
 
 /** Signed one-decimal delta, e.g. "−2.0". */
 const signed = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`;
@@ -90,7 +120,9 @@ export default function StatsPage() {
     // Note: no synchronous setLoading(true) here — while a new range
     // loads, the previous range's stats stay visible (stale-while-revalidate).
     fetch(`/api/stats?days=${days}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((res) =>
+        res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`)),
+      )
       .then((data) => {
         if (!cancelled) {
           setStats(data);
@@ -104,10 +136,15 @@ export default function StatsPage() {
         if (!cancelled) setLoading(false);
       });
     fetch("/api/weight")
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((res) =>
+        res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`)),
+      )
       .then((data) => {
         if (!cancelled && data) {
-          setWeight({ entries: data.weightEntries || [], targetWeight: data.targetWeight || 75 });
+          setWeight({
+            entries: data.weightEntries || [],
+            targetWeight: data.targetWeight || 75,
+          });
           setWeightError("");
         }
       })
@@ -126,13 +163,20 @@ export default function StatsPage() {
       [...weight.entries]
         .sort((a, b) => new Date(a.date) - new Date(b.date))
         .slice(-90)
-        .map((e) => ({ date: format(new Date(e.date), "yyyy-MM-dd"), weight: e.weight })),
-    [weight.entries]
+        .map((e) => ({
+          date: format(new Date(e.date), "yyyy-MM-dd"),
+          weight: e.weight,
+        })),
+    [weight.entries],
   );
 
-  const latestWeight = weightRows.length > 0 ? weightRows[weightRows.length - 1].weight : null;
+  const latestWeight =
+    weightRows.length > 0 ? weightRows[weightRows.length - 1].weight : null;
   const firstWeight = weightRows.length > 0 ? weightRows[0].weight : null;
-  const weightChange = latestWeight != null && firstWeight != null ? Math.round((latestWeight - firstWeight) * 10) / 10 : null;
+  const weightChange =
+    latestWeight != null && firstWeight != null
+      ? Math.round((latestWeight - firstWeight) * 10) / 10
+      : null;
 
   /* Sparkline geometry for the lead plate's weight reading — a line plus a
      closed area, so two weigh-ins still read as a chart and not a rule. */
@@ -167,7 +211,10 @@ export default function StatsPage() {
     };
     measure();
     window.addEventListener("resize", measure);
-    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    const ro =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(measure);
     ro?.observe(el);
     return () => {
       window.removeEventListener("resize", measure);
@@ -179,7 +226,9 @@ export default function StatsPage() {
   /* Last 30 calendar days of activity, independent of the selected window
      so the strip keeps a fixed resolution — meals, sessions, or both. */
   const recent30 = useMemo(() => {
-    const byDate = new Map((stats?.consistency?.yearMap || []).map((d) => [d.date, d]));
+    const byDate = new Map(
+      (stats?.consistency?.yearMap || []).map((d) => [d.date, d]),
+    );
     return Array.from({ length: 30 }, (_, i) => {
       const key = format(subDays(new Date(), 29 - i), "yyyy-MM-dd");
       const day = byDate.get(key);
@@ -196,7 +245,10 @@ export default function StatsPage() {
     e.preventDefault();
     const parsed = parseFloat(newWeight);
     if (!Number.isFinite(parsed) || parsed <= 0) {
-      setWeightNote({ text: "Enter a weight in kilograms first (e.g. 74.5).", tone: "err" });
+      setWeightNote({
+        text: "Enter a weight in kilograms first (e.g. 74.5).",
+        tone: "err",
+      });
       return;
     }
 
@@ -205,19 +257,36 @@ export default function StatsPage() {
       const res = await fetch("/api/weight", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ weight: parsed, date: format(new Date(), "yyyy-MM-dd") }),
+        body: JSON.stringify({
+          weight: parsed,
+          date: format(new Date(), "yyyy-MM-dd"),
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setWeightNote({ text: data.error || "Couldn't log that weight. Check the value and retry.", tone: "err" });
+        setWeightNote({
+          text:
+            data.error ||
+            "Couldn't log that weight. Check the value and retry.",
+          tone: "err",
+        });
         return;
       }
-      setWeight((prev) => ({ ...prev, entries: data.weightEntries || prev.entries }));
+      setWeight((prev) => ({
+        ...prev,
+        entries: data.weightEntries || prev.entries,
+      }));
       setNewWeight("");
       setWeightError("");
-      setWeightNote({ text: `Logged ${parsed} kg for ${format(new Date(), "d MMM")}.`, tone: "ok" });
+      setWeightNote({
+        text: `Logged ${parsed} kg for ${format(new Date(), "d MMM")}.`,
+        tone: "ok",
+      });
     } catch (err) {
-      setWeightNote({ text: `Network error — your weight wasn't logged. ${err?.message || "Try again."}`, tone: "err" });
+      setWeightNote({
+        text: `Network error — your weight wasn't logged. ${err?.message || "Try again."}`,
+        tone: "err",
+      });
     } finally {
       setSavingWeight(false);
     }
@@ -228,23 +297,34 @@ export default function StatsPage() {
       const res = await fetch(`/api/weight/${entryId}`, { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setWeightNote({ text: data.error || "Couldn't remove that entry. Try again.", tone: "err" });
+        setWeightNote({
+          text: data.error || "Couldn't remove that entry. Try again.",
+          tone: "err",
+        });
         return;
       }
       setWeight((prev) => ({
         ...prev,
-        entries: data.weightEntries || prev.entries.filter((entry) => entry._id !== entryId),
+        entries:
+          data.weightEntries ||
+          prev.entries.filter((entry) => entry._id !== entryId),
       }));
       setWeightNote({ text: `Removed the ${weightKg} kg entry.`, tone: "ok" });
     } catch (err) {
-      setWeightNote({ text: `Network error — the entry is still there. ${err?.message || "Try again."}`, tone: "err" });
+      setWeightNote({
+        text: `Network error — the entry is still there. ${err?.message || "Try again."}`,
+        tone: "err",
+      });
     }
   };
 
   const handleSaveTarget = async () => {
     const parsed = parseFloat(targetDraft);
     if (!Number.isFinite(parsed) || parsed < 20 || parsed > 400) {
-      setWeightNote({ text: "Target weight must be between 20 and 400 kg.", tone: "err" });
+      setWeightNote({
+        text: "Target weight must be between 20 and 400 kg.",
+        tone: "err",
+      });
       return;
     }
 
@@ -257,14 +337,23 @@ export default function StatsPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setWeightNote({ text: data.error || "Couldn't update the target weight. Try again.", tone: "err" });
+        setWeightNote({
+          text: data.error || "Couldn't update the target weight. Try again.",
+          tone: "err",
+        });
         return;
       }
-      setWeight((prev) => ({ ...prev, targetWeight: data.targetWeight ?? parsed }));
+      setWeight((prev) => ({
+        ...prev,
+        targetWeight: data.targetWeight ?? parsed,
+      }));
       setEditingTarget(false);
       setWeightNote({ text: `Target weight set to ${parsed} kg.`, tone: "ok" });
     } catch (err) {
-      setWeightNote({ text: `Network error — target weight wasn't saved. ${err?.message || "Try again."}`, tone: "err" });
+      setWeightNote({
+        text: `Network error — target weight wasn't saved. ${err?.message || "Try again."}`,
+        tone: "err",
+      });
     } finally {
       setSavingTarget(false);
     }
@@ -293,7 +382,8 @@ export default function StatsPage() {
     for (let i = 0; i < maxRows; i += 1) {
       const y = now.getFullYear() - i;
       if (signup && y < signup.getFullYear()) break; // account didn't exist this year
-      if (signup && y === signup.getFullYear() && now < signup && i === 0) break;
+      if (signup && y === signup.getFullYear() && now < signup && i === 0)
+        break;
       years.push(y);
     }
     return years;
@@ -315,12 +405,16 @@ export default function StatsPage() {
     const yearActive = yearData.filter((d) => d.meals || d.session).length;
     // 53 week columns + a 46px weekday gutter; squares grow with the card
     // (10px on a narrow viewport, up to 17px on a wide one).
-    const blockSize = heatWidth ? Math.max(8, Math.min(17, Math.floor((heatWidth - 42) / 53) - 4)) : 10;
+    const blockSize = heatWidth
+      ? Math.max(8, Math.min(17, Math.floor((heatWidth - 42) / 53) - 4))
+      : 10;
     return (
       <>
         <div className="gy-year-hd">
           <span className="m-crumb m-num">
-            {heatmapYear} · {yearActive} active {yearActive === 1 ? "day" : "days"} · {yearSessions} {yearSessions === 1 ? "session" : "sessions"}
+            {heatmapYear} · {yearActive} active{" "}
+            {yearActive === 1 ? "day" : "days"} · {yearSessions}{" "}
+            {yearSessions === 1 ? "session" : "sessions"}
           </span>
         </div>
         <div className="gy-year-map" ref={heatRef}>
@@ -338,7 +432,14 @@ export default function StatsPage() {
             renderBlock={(block, activity) =>
               cloneElement(block, {
                 ...(activity.meals || activity.session
-                  ? { fill: activity.meals && activity.session ? yearFill.both : activity.meals ? yearFill.meals : yearFill.session }
+                  ? {
+                      fill:
+                        activity.meals && activity.session
+                          ? yearFill.both
+                          : activity.meals
+                            ? yearFill.meals
+                            : yearFill.session,
+                    }
                   : {}),
                 "data-tooltip-id": "st-tooltip",
                 "data-tooltip-content": `${format(parseISO(activity.date), "d MMMM yyyy")} • ${
@@ -361,17 +462,29 @@ export default function StatsPage() {
 
   return (
     <>
-      <div className="st ng-container" style={{ padding: "32px var(--layout-gutter) 56px" }}>
+      <div
+        className="st ng-container"
+        style={{ padding: "32px var(--layout-gutter) 56px" }}
+      >
         {/* Header + range selector */}
         <div className="st-mast">
           <div>
             <p className="st-kicker">Insights · Trends</p>
             <div className="m-h1">Progress</div>
-            <div className="m-sub">Nutrition, training, and consistency — one window at a time.</div>
+            <div className="m-sub">
+              Nutrition, training, and consistency — one window at a time.
+            </div>
           </div>
           <div className="st-seg" role="radiogroup" aria-label="Stats window">
             {RANGES.map((r) => (
-              <button key={r} type="button" role="radio" aria-checked={days === r} className={days === r ? "on" : ""} onClick={() => setDays(r)}>
+              <button
+                key={r}
+                type="button"
+                role="radio"
+                aria-checked={days === r}
+                className={days === r ? "on" : ""}
+                onClick={() => setDays(r)}
+              >
                 {r}d
               </button>
             ))}
@@ -381,16 +494,23 @@ export default function StatsPage() {
         {stats && (
           <div className="st-meta">
             <span className="m-num">
-              {fmtDate(stats.range.from)} – {format(parseISO(`${stats.range.to}T00:00:00`), "d MMM yyyy")}
+              {fmtDate(stats.range.from)} –{" "}
+              {format(parseISO(`${stats.range.to}T00:00:00`), "d MMM yyyy")}
             </span>
             <span>{stats.range.days}-day window</span>
             <span>
-              {nutrition.daysLogged} {nutrition.daysLogged === 1 ? "day" : "days"} logged
+              {nutrition.daysLogged}{" "}
+              {nutrition.daysLogged === 1 ? "day" : "days"} logged
             </span>
             <span>
-              {training.sessionsInRange} {training.sessionsInRange === 1 ? "session" : "sessions"}
+              {training.sessionsInRange}{" "}
+              {training.sessionsInRange === 1 ? "session" : "sessions"}
             </span>
-            {days > 7 && <span className="st-meta-r">{nutrition.daysLoggedLast7} logged in last 7</span>}
+            {days > 7 && (
+              <span className="st-meta-r">
+                {nutrition.daysLoggedLast7} logged in last 7
+              </span>
+            )}
           </div>
         )}
 
@@ -398,7 +518,10 @@ export default function StatsPage() {
 
         {!loading && !stats && error && (
           <div className="st-error" role="alert">
-            <p>Couldn&apos;t load your stats — {error}. Check your connection and try again.</p>
+            <p>
+              Couldn&apos;t load your stats — {error}. Check your connection and
+              try again.
+            </p>
             <button type="button" onClick={() => setTick((t) => t + 1)}>
               Try again
             </button>
@@ -406,14 +529,25 @@ export default function StatsPage() {
         )}
 
         {stats && error && !loading && (
-          <p className="m-crumb" role="alert" style={{ color: "var(--red)", fontWeight: 400, margin: "-8px 0 12px" }}>
+          <p
+            className="m-crumb"
+            role="alert"
+            style={{
+              color: "var(--red)",
+              fontWeight: 400,
+              margin: "-8px 0 12px",
+            }}
+          >
             Couldn&apos;t refresh — showing the last loaded data.
           </p>
         )}
 
         {/* ---------------------- The window, answered ---------------------- */}
         {stats && (
-          <section className="st-lead m-in" aria-label="This window at a glance">
+          <section
+            className="st-lead m-in"
+            aria-label="This window at a glance"
+          >
             <div className="st-cell">
               <span className="st-lbl2">Weight</span>
               <div className="st-figure">
@@ -429,7 +563,18 @@ export default function StatsPage() {
               <p className="st-note">
                 {latestWeight != null ? (
                   <>
-                    {weightChange != null && weightChange !== 0 ? <b>{signed(weightChange)} kg</b> : <b>flat</b>} since {weightRows.length > 0 ? fmtDate(weightRows[0].date) : "—"} · {signed(Math.round((latestWeight - weight.targetWeight) * 10) / 10)}{" "}
+                    {weightChange != null && weightChange !== 0 ? (
+                      <b>{signed(weightChange)} kg</b>
+                    ) : (
+                      <b>flat</b>
+                    )}{" "}
+                    since{" "}
+                    {weightRows.length > 0 ? fmtDate(weightRows[0].date) : "—"}{" "}
+                    ·{" "}
+                    {signed(
+                      Math.round((latestWeight - weight.targetWeight) * 10) /
+                        10,
+                    )}{" "}
                     kg vs target
                   </>
                 ) : (
@@ -437,7 +582,12 @@ export default function StatsPage() {
                 )}
               </p>
               {weightSpark ? (
-                <svg className="st-spark" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">
+                <svg
+                  className="st-spark"
+                  viewBox="0 0 100 26"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
                   <path d={weightSpark.area} fill="var(--sunken)" />
                   <polyline
                     points={weightSpark.line}
@@ -467,12 +617,18 @@ export default function StatsPage() {
                 )}
               </div>
               <div className="st-meter" aria-hidden="true">
-                <i style={{ width: `${goalPct(avg?.calories || 0, goals.calories)}%` }} />
+                <i
+                  style={{
+                    width: `${goalPct(avg?.calories || 0, goals.calories)}%`,
+                  }}
+                />
               </div>
               <p className="st-note">
                 {nutrition.daysLogged > 0 ? (
                   <>
-                    {goalPct(avg.calories, goals.calories)}% of {goals.calories.toLocaleString()} goal · {avg.protein}P {avg.carbs}C {avg.fats}F
+                    {goalPct(avg.calories, goals.calories)}% of{" "}
+                    {goals.calories.toLocaleString()} goal · {avg.protein}P{" "}
+                    {avg.carbs}C {avg.fats}F
                   </>
                 ) : (
                   "Log a meal to start this reading."
@@ -487,14 +643,21 @@ export default function StatsPage() {
                 <small>day streak</small>
               </div>
               <p className="st-note">
-                <b>{consistency.loggedDays}</b> of {consistency.totalDays} days logged · {training.sessionsInRange}{" "}
+                <b>{consistency.loggedDays}</b> of {consistency.totalDays} days
+                logged · {training.sessionsInRange}{" "}
                 {training.sessionsInRange === 1 ? "session" : "sessions"}
               </p>
-              <div className="st-dots" role="img" aria-label="Activity over the last 30 days">
+              <div
+                className="st-dots"
+                role="img"
+                aria-label="Activity over the last 30 days"
+              >
                 {recent30.map((d) => (
                   <i
                     key={d.key}
-                    className={d.both ? "b" : d.meals ? "m" : d.session ? "s" : ""}
+                    className={
+                      d.both ? "b" : d.meals ? "m" : d.session ? "s" : ""
+                    }
                     title={`${format(parseISO(`${d.key}T00:00:00`), "d MMM")} — ${d.both ? "meals + session" : d.meals ? "meals" : d.session ? "session" : "no activity"}`}
                   />
                 ))}
@@ -534,10 +697,22 @@ export default function StatsPage() {
                           }
                         }}
                       />
-                      <button type="button" className="st-icon-btn" aria-label="Save target weight" onClick={handleSaveTarget} disabled={savingTarget}>
+                      <button
+                        type="button"
+                        className="st-icon-btn"
+                        aria-label="Save target weight"
+                        onClick={handleSaveTarget}
+                        disabled={savingTarget}
+                      >
                         <Icon d={ICONS.check} className="w-3.5 h-3.5" />
                       </button>
-                      <button type="button" className="st-icon-btn" aria-label="Cancel target editing" onClick={() => setEditingTarget(false)} disabled={savingTarget}>
+                      <button
+                        type="button"
+                        className="st-icon-btn"
+                        aria-label="Cancel target editing"
+                        onClick={() => setEditingTarget(false)}
+                        disabled={savingTarget}
+                      >
                         <Icon d={ICONS.x} className="w-3.5 h-3.5" />
                       </button>
                     </span>
@@ -561,14 +736,28 @@ export default function StatsPage() {
               <div className="st-wt">
                 <div className="st-wt-main">
                   {weightError && weightRows.length > 0 && (
-                    <p className="m-crumb" role="alert" style={{ color: "var(--red)", fontWeight: 400, margin: "0 0 12px" }}>
-                      Couldn&apos;t refresh your weight — showing the last loaded entries.
+                    <p
+                      className="m-crumb"
+                      role="alert"
+                      style={{
+                        color: "var(--red)",
+                        fontWeight: 400,
+                        margin: "0 0 12px",
+                      }}
+                    >
+                      Couldn&apos;t refresh your weight — showing the last
+                      loaded entries.
                     </p>
                   )}
                   {weightError && weightRows.length === 0 ? (
                     <div className="st-error" role="alert">
-                      <p>Couldn&apos;t load your weight data — {weightError}.</p>
-                      <button type="button" onClick={() => setTick((t) => t + 1)}>
+                      <p>
+                        Couldn&apos;t load your weight data — {weightError}.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setTick((t) => t + 1)}
+                      >
                         Try again
                       </button>
                     </div>
@@ -581,14 +770,35 @@ export default function StatsPage() {
                   ) : (
                     <div style={{ height: 236 }}>
                       <ResponsiveContainer width="100%" height={236}>
-                        <AreaChart data={weightRows} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                        <AreaChart
+                          data={weightRows}
+                          margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                        >
                           <defs>
-                            <linearGradient id="st-wt-fill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="var(--ac)" stopOpacity={0.16} />
-                              <stop offset="100%" stopColor="var(--ac)" stopOpacity={0} />
+                            <linearGradient
+                              id="st-wt-fill"
+                              x1="0"
+                              y1="0"
+                              x2="0"
+                              y2="1"
+                            >
+                              <stop
+                                offset="0%"
+                                stopColor="var(--ac)"
+                                stopOpacity={0.16}
+                              />
+                              <stop
+                                offset="100%"
+                                stopColor="var(--ac)"
+                                stopOpacity={0}
+                              />
                             </linearGradient>
                           </defs>
-                          <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="var(--line)"
+                            vertical={false}
+                          />
                           <XAxis
                             dataKey="date"
                             tick={{ fontSize: 10, fill: "var(--t3)" }}
@@ -601,23 +811,44 @@ export default function StatsPage() {
                             /* Keep the target line on-chart even when it sits
                                outside the logged range (a 79 kg goal over a
                                72–75 kg stretch would otherwise vanish). */
-                            domain={[(min) => Math.min(min - 1, weight.targetWeight - 1), (max) => Math.max(max + 1, weight.targetWeight + 1)]}
+                            domain={[
+                              (min) =>
+                                Math.min(min - 1, weight.targetWeight - 1),
+                              (max) =>
+                                Math.max(max + 1, weight.targetWeight + 1),
+                            ]}
                             tick={{ fontSize: 10, fill: "var(--t3)" }}
                             axisLine={false}
                             tickLine={false}
                             width={34}
                           />
                           <Tooltip
-                            contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--line)", borderRadius: "6px", fontSize: 12, boxShadow: "var(--ng-shadow-2)" }}
+                            contentStyle={{
+                              backgroundColor: "var(--card)",
+                              border: "1px solid var(--line)",
+                              borderRadius: "6px",
+                              fontSize: 12,
+                              boxShadow: "var(--ng-shadow-2)",
+                            }}
                             itemStyle={{ color: "var(--t1)", fontWeight: 500 }}
                             labelStyle={{ color: "var(--t3)" }}
-                            labelFormatter={(label) => format(parseISO(`${label}T00:00:00`), "MMMM d, yyyy")}
+                            labelFormatter={(label) =>
+                              format(
+                                parseISO(`${label}T00:00:00`),
+                                "MMMM d, yyyy",
+                              )
+                            }
                           />
                           <ReferenceLine
                             y={weight.targetWeight}
                             stroke="var(--t3)"
                             strokeDasharray="4 4"
-                            label={{ value: `target ${weight.targetWeight} kg`, position: "insideTopRight", fill: "var(--t3)", fontSize: 10 }}
+                            label={{
+                              value: `target ${weight.targetWeight} kg`,
+                              position: "insideTopRight",
+                              fill: "var(--t3)",
+                              fontSize: 10,
+                            }}
                           />
                           <Area
                             type="monotone"
@@ -628,7 +859,12 @@ export default function StatsPage() {
                             /* A ledger reading should be complete on arrival —
                                the sweeping draw-in only muddies the window. */
                             isAnimationActive={false}
-                            dot={{ fill: "var(--card)", stroke: "var(--ac)", strokeWidth: 2, r: 3 }}
+                            dot={{
+                              fill: "var(--card)",
+                              stroke: "var(--ac)",
+                              strokeWidth: 2,
+                              r: 3,
+                            }}
                             activeDot={{ r: 4 }}
                           />
                         </AreaChart>
@@ -636,7 +872,8 @@ export default function StatsPage() {
                     </div>
                   )}
                   <p className="st-caps" style={{ marginTop: 12 }}>
-                    Dashed rule marks target · {weightRows.length} weigh-ins plotted
+                    Dashed rule marks target · {weightRows.length} weigh-ins
+                    plotted
                   </p>
                 </div>
 
@@ -653,19 +890,28 @@ export default function StatsPage() {
                         step="0.1"
                         min="0"
                         max="400"
-                        placeholder={latestWeight != null ? String(latestWeight) : "72.5"}
+                        placeholder={
+                          latestWeight != null ? String(latestWeight) : "72.5"
+                        }
                         aria-label="Today's weight in kilograms"
                         className="st-input"
                         value={newWeight}
                         onChange={(e) => setNewWeight(e.target.value)}
                       />
                       <span className="st-weight-unit">kg</span>
-                      <button type="submit" className="st-btn primary" disabled={savingWeight}>
+                      <button
+                        type="submit"
+                        className="st-btn primary"
+                        disabled={savingWeight}
+                      >
                         {savingWeight ? "Saving…" : "Log"}
                       </button>
                     </div>
                     {weightNote && (
-                      <p className={`st-weight-note${weightNote.tone === "err" ? " err" : ""}`} role={weightNote.tone === "err" ? "alert" : "status"}>
+                      <p
+                        className={`st-weight-note${weightNote.tone === "err" ? " err" : ""}`}
+                        role={weightNote.tone === "err" ? "alert" : "status"}
+                      >
                         {weightNote.text}
                       </p>
                     )}
@@ -674,7 +920,9 @@ export default function StatsPage() {
                   <div>
                     <div className="st-side-h">
                       <span className="st-lbl2">Recent</span>
-                      <span className="st-caps">{weight.entries.length} total</span>
+                      <span className="st-caps">
+                        {weight.entries.length} total
+                      </span>
                     </div>
                     {weight.entries.length === 0 ? (
                       <p className="st-weight-note" style={{ marginTop: 6 }}>
@@ -687,7 +935,9 @@ export default function StatsPage() {
                           .slice(0, 6)
                           .map((entry) => (
                             <div className="st-entry" key={entry._id}>
-                              <span className="m-num">{format(new Date(entry.date), "d MMM yyyy")}</span>
+                              <span className="m-num">
+                                {format(new Date(entry.date), "d MMM yyyy")}
+                              </span>
                               <span className="st-entry-r">
                                 <b className="m-num">
                                   {entry.weight}
@@ -697,9 +947,14 @@ export default function StatsPage() {
                                   type="button"
                                   className="st-icon-btn"
                                   aria-label={`Delete weight entry from ${format(new Date(entry.date), "d MMM yyyy")}`}
-                                  onClick={() => handleDeleteWeight(entry._id, entry.weight)}
+                                  onClick={() =>
+                                    handleDeleteWeight(entry._id, entry.weight)
+                                  }
                                 >
-                                  <Icon d={ICONS.trash} className="w-3.5 h-3.5" />
+                                  <Icon
+                                    d={ICONS.trash}
+                                    className="w-3.5 h-3.5"
+                                  />
                                 </button>
                               </span>
                             </div>
@@ -715,12 +970,15 @@ export default function StatsPage() {
               {/* ---------------------- Weekly macros vs goals ---------------------- */}
               <div className="m-card m-in">
                 <div className="m-card-h">
-                  <h3 style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <h3
+                    style={{ display: "flex", alignItems: "center", gap: 10 }}
+                  >
                     <span className="st-idx">02</span>
                     Nutrition
                   </h3>
                   <span className="m-crumb m-num">
-                    avg of {nutrition.daysLogged} logged {nutrition.daysLogged === 1 ? "day" : "days"}
+                    avg of {nutrition.daysLogged} logged{" "}
+                    {nutrition.daysLogged === 1 ? "day" : "days"}
                   </span>
                 </div>
                 <div style={{ padding: 18 }}>
@@ -735,27 +993,54 @@ export default function StatsPage() {
                     <>
                       <div className="st-macros">
                         {[
-                          { key: "calories", label: "Calories", unit: "kcal", value: avg.calories, goal: goals.calories },
-                          { key: "protein", label: "Protein", unit: "g", value: avg.protein, goal: goals.protein },
-                          { key: "carbs", label: "Carbs", unit: "g", value: avg.carbs, goal: goals.carbs },
-                          { key: "fats", label: "Fats", unit: "g", value: avg.fats, goal: goals.fats },
+                          {
+                            key: "calories",
+                            label: "Calories",
+                            unit: "kcal",
+                            value: avg.calories,
+                            goal: goals.calories,
+                          },
+                          {
+                            key: "protein",
+                            label: "Protein",
+                            unit: "g",
+                            value: avg.protein,
+                            goal: goals.protein,
+                          },
+                          {
+                            key: "carbs",
+                            label: "Carbs",
+                            unit: "g",
+                            value: avg.carbs,
+                            goal: goals.carbs,
+                          },
+                          {
+                            key: "fats",
+                            label: "Fats",
+                            unit: "g",
+                            value: avg.fats,
+                            goal: goals.fats,
+                          },
                         ].map((m) => (
                           <div className="st-macro" key={m.key}>
                             <span className="st-lbl2">{m.label}</span>
                             <b className="m-num">
                               {m.value.toLocaleString()}
-                              <small>
-                                {m.unit}/day
-                              </small>
+                              <small>{m.unit}/day</small>
                             </b>
                             <div className="st-mbar" aria-hidden="true">
                               <i
-                                className={m.value > m.goal * 1.05 ? "over" : ""}
-                                style={{ width: `${goalPct(m.value, m.goal)}%` }}
+                                className={
+                                  m.value > m.goal * 1.05 ? "over" : ""
+                                }
+                                style={{
+                                  width: `${goalPct(m.value, m.goal)}%`,
+                                }}
                               />
                             </div>
                             <div className="st-mfoot">
-                              {goalPct(m.value, m.goal)}% of {m.goal.toLocaleString()}
+                              {goalPct(m.value, m.goal)}% of{" "}
+                              {m.goal.toLocaleString()}
                             </div>
                           </div>
                         ))}
@@ -769,13 +1054,22 @@ export default function StatsPage() {
                           <div className="st-weeks">
                             {weeks.map((w) => (
                               <div key={w.weekStart} className="st-week">
-                                <span className="st-wk-date m-num">wk of {fmtDate(w.weekStart)}</span>
+                                <span className="st-wk-date m-num">
+                                  wk of {fmtDate(w.weekStart)}
+                                </span>
                                 <span className="st-wk-bar">
-                                  <i style={{ width: `${Math.min(100, (w.avgCalories / goals.calories) * 100)}%` }} />
+                                  <i
+                                    style={{
+                                      width: `${Math.min(100, (w.avgCalories / goals.calories) * 100)}%`,
+                                    }}
+                                  />
                                 </span>
                                 <span className="st-wk-val m-num">
                                   {w.avgCalories.toLocaleString()} kcal
-                                  <span className="m-crumb"> · {w.avgProtein}g P · {w.daysLogged}d</span>
+                                  <span className="m-crumb">
+                                    {" "}
+                                    · {w.avgProtein}g P · {w.daysLogged}d
+                                  </span>
                                 </span>
                               </div>
                             ))}
@@ -787,15 +1081,19 @@ export default function StatsPage() {
                 </div>
               </div>
 
-                            {/* ---------------------- Training frequency & volume ---------------------- */}
+              {/* ---------------------- Training frequency & volume ---------------------- */}
               <div className="m-card m-in">
                 <div className="m-card-h">
-                  <h3 style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <h3
+                    style={{ display: "flex", alignItems: "center", gap: 10 }}
+                  >
                     <span className="st-idx">03</span>
                     Training
                   </h3>
                   <span className="m-crumb m-num">
-                    {training.sessionsInRange} {training.sessionsInRange === 1 ? "session" : "sessions"} in window
+                    {training.sessionsInRange}{" "}
+                    {training.sessionsInRange === 1 ? "session" : "sessions"} in
+                    window
                   </span>
                 </div>
                 <div style={{ padding: 18 }}>
@@ -805,7 +1103,9 @@ export default function StatsPage() {
                       <span>sessions / 7d</span>
                     </div>
                     <div className="st-fig">
-                      <b className="m-num">{training.volumeLast7.toLocaleString()}</b>
+                      <b className="m-num">
+                        {training.volumeLast7.toLocaleString()}
+                      </b>
                       <span>kg volume / 7d</span>
                     </div>
                     <div className="st-fig">
@@ -822,13 +1122,23 @@ export default function StatsPage() {
                       <div className="st-weeks">
                         {trainingWeeks.map((w) => (
                           <div key={w.weekStart} className="st-week">
-                            <span className="st-wk-date m-num">wk of {fmtDate(w.weekStart)}</span>
+                            <span className="st-wk-date m-num">
+                              wk of {fmtDate(w.weekStart)}
+                            </span>
                             <span className="st-wk-bar">
-                              <i style={{ width: `${(w.volume / maxTrainingVolume) * 100}%` }} />
+                              <i
+                                style={{
+                                  width: `${(w.volume / maxTrainingVolume) * 100}%`,
+                                }}
+                              />
                             </span>
                             <span className="st-wk-val m-num">
                               {w.volume.toLocaleString()} kg
-                              <span className="m-crumb"> · {w.sessions} {w.sessions === 1 ? "session" : "sessions"}</span>
+                              <span className="m-crumb">
+                                {" "}
+                                · {w.sessions}{" "}
+                                {w.sessions === 1 ? "session" : "sessions"}
+                              </span>
                             </span>
                           </div>
                         ))}
@@ -853,7 +1163,11 @@ export default function StatsPage() {
                   <span className="st-idx">04</span>
                   Consistency
                 </h3>
-                <div className="gy-year-tabs" role="tablist" aria-label="Heatmap year">
+                <div
+                  className="gy-year-tabs"
+                  role="tablist"
+                  aria-label="Heatmap year"
+                >
                   {heatmapYears.map((year) => (
                     <button
                       key={year}
@@ -876,7 +1190,11 @@ export default function StatsPage() {
                   </div>
                   <div className="st-fig">
                     <b className="m-num">{consistency.loggedDays}</b>
-                    <span>{consistency.loggedDays === 1 ? "logged day" : "logged days"}</span>
+                    <span>
+                      {consistency.loggedDays === 1
+                        ? "logged day"
+                        : "logged days"}
+                    </span>
                   </div>
                   <div className="st-fig">
                     <b className="m-num">{consistency.loggedPct}%</b>

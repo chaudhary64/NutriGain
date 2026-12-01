@@ -8,7 +8,11 @@ import { useEffect, useRef } from "react";
  *
  * Pointer movement only writes two CSS variables, so nothing re-renders.
  */
-export default function PaintPanel({ children, tone = "ember", className = "" }) {
+export default function PaintPanel({
+  children,
+  tone = "ember",
+  className = "",
+}) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -22,8 +26,14 @@ export default function PaintPanel({ children, tone = "ember", className = "" })
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const rect = el.getBoundingClientRect();
-        el.style.setProperty("--mx", ((event.clientX - rect.left) / rect.width - 0.5) * 2);
-        el.style.setProperty("--my", ((event.clientY - rect.top) / rect.height - 0.5) * 2);
+        el.style.setProperty(
+          "--mx",
+          ((event.clientX - rect.left) / rect.width - 0.5) * 2,
+        );
+        el.style.setProperty(
+          "--my",
+          ((event.clientY - rect.top) / rect.height - 0.5) * 2,
+        );
       });
     };
     const leave = () => {

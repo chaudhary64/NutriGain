@@ -36,7 +36,8 @@
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   --sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --serif: var(--font-newsreader), ui-serif, Georgia, "Times New Roman", serif;
 
   background: var(--paper);
@@ -665,10 +666,26 @@
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle at 32.5px 71.5px, rgba(196, 103, 63, 0.6) 1.25px, transparent 1.7px),
-    radial-gradient(circle at 84.5px 19.5px, rgba(95, 124, 196, 0.7) 1.25px, transparent 1.7px),
-    radial-gradient(circle at 123.5px 162.5px, rgba(196, 103, 63, 0.45) 1.25px, transparent 1.7px),
-    radial-gradient(circle at 6.5px 6.5px, rgba(110, 104, 94, 0.22) 1.1px, transparent 1.5px);
+    radial-gradient(
+      circle at 32.5px 71.5px,
+      rgba(196, 103, 63, 0.6) 1.25px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 84.5px 19.5px,
+      rgba(95, 124, 196, 0.7) 1.25px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 123.5px 162.5px,
+      rgba(196, 103, 63, 0.45) 1.25px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 6.5px 6.5px,
+      rgba(110, 104, 94, 0.22) 1.1px,
+      transparent 1.5px
+    );
   background-size:
     143px 143px,
     169px 169px,
@@ -679,9 +696,16 @@
 .lp2-drift {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(26, 22, 18, 0.12) 1.15px, transparent 1.45px);
+  background-image: radial-gradient(
+    rgba(26, 22, 18, 0.12) 1.15px,
+    transparent 1.45px
+  );
   background-size: 13px 13px;
-  -webkit-mask-image: radial-gradient(30% 30% at 20% 70%, #000, transparent 70%);
+  -webkit-mask-image: radial-gradient(
+    30% 30% at 20% 70%,
+    #000,
+    transparent 70%
+  );
   mask-image: radial-gradient(30% 30% at 20% 70%, #000, transparent 70%);
   animation: lp2-drift 16s ease-in-out infinite;
 }
@@ -1250,8 +1274,20 @@
 .lp2-marquee {
   position: relative;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
 }
 
 .lp2-track {
@@ -1427,21 +1463,41 @@
 
 .lp2-paint-ember {
   background:
-    radial-gradient(45% 60% at 0% 70%, rgba(196, 103, 63, 0.5), transparent 70%),
-    radial-gradient(50% 55% at 90% 0%, rgba(180, 136, 74, 0.28), transparent 70%),
+    radial-gradient(
+      45% 60% at 0% 70%,
+      rgba(196, 103, 63, 0.5),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 55% at 90% 0%,
+      rgba(180, 136, 74, 0.28),
+      transparent 70%
+    ),
     linear-gradient(150deg, #2b1a12 0%, #1e120c 55%, #140c08 100%);
 }
 
 .lp2-paint-moss {
   background:
-    radial-gradient(45% 60% at 6% 74%, rgba(159, 179, 90, 0.34), transparent 70%),
-    radial-gradient(55% 55% at 92% 4%, rgba(123, 140, 78, 0.3), transparent 70%),
+    radial-gradient(
+      45% 60% at 6% 74%,
+      rgba(159, 179, 90, 0.34),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 55% at 92% 4%,
+      rgba(123, 140, 78, 0.3),
+      transparent 70%
+    ),
     linear-gradient(150deg, #1e2416 0%, #161b10 55%, #0e120a 100%);
 }
 
 .lp2-paint-indigo {
   background:
-    radial-gradient(45% 60% at 0% 72%, rgba(95, 124, 196, 0.4), transparent 70%),
+    radial-gradient(
+      45% 60% at 0% 72%,
+      rgba(95, 124, 196, 0.4),
+      transparent 70%
+    ),
     radial-gradient(55% 55% at 94% 2%, rgba(84, 96, 140, 0.3), transparent 70%),
     linear-gradient(150deg, #1a2133 0%, #121826 55%, #0a0e18 100%);
 }
@@ -1473,7 +1529,10 @@
   border-radius: 50%;
   will-change: transform;
   transform: translate(-50%, -50%)
-    translate(calc(var(--x) + var(--mx, 0) * var(--fx)), calc(var(--y) + var(--my, 0) * var(--fy)))
+    translate(
+      calc(var(--x) + var(--mx, 0) * var(--fx)),
+      calc(var(--y) + var(--my, 0) * var(--fy))
+    )
     rotate(var(--r));
 }
 
@@ -1485,7 +1544,11 @@
   --r: -28deg;
   --fx: 12cqw;
   --fy: 16cqh;
-  background: radial-gradient(closest-side, rgba(196, 103, 63, 0.34), transparent 100%);
+  background: radial-gradient(
+    closest-side,
+    rgba(196, 103, 63, 0.34),
+    transparent 100%
+  );
 }
 
 .lp2-band-1 {
@@ -1496,7 +1559,11 @@
   --r: -24deg;
   --fx: 9cqw;
   --fy: 13cqh;
-  background: radial-gradient(closest-side, rgba(224, 154, 106, 0.24), transparent 100%);
+  background: radial-gradient(
+    closest-side,
+    rgba(224, 154, 106, 0.24),
+    transparent 100%
+  );
 }
 
 .lp2-band-2 {
@@ -1507,7 +1574,11 @@
   --r: -30deg;
   --fx: 7cqw;
   --fy: 10cqh;
-  background: radial-gradient(closest-side, rgba(180, 136, 74, 0.26), transparent 100%);
+  background: radial-gradient(
+    closest-side,
+    rgba(180, 136, 74, 0.26),
+    transparent 100%
+  );
 }
 
 .lp2-band-3 {
@@ -1518,7 +1589,11 @@
   --r: -28deg;
   --fx: 16cqw;
   --fy: 6cqh;
-  background: radial-gradient(closest-side, rgba(10, 6, 4, 0.8), transparent 100%);
+  background: radial-gradient(
+    closest-side,
+    rgba(10, 6, 4, 0.8),
+    transparent 100%
+  );
 }
 
 .lp2-band-4 {
@@ -1529,7 +1604,11 @@
   --r: -22deg;
   --fx: -9cqw;
   --fy: 9cqh;
-  background: radial-gradient(closest-side, rgba(10, 6, 4, 0.7), transparent 100%);
+  background: radial-gradient(
+    closest-side,
+    rgba(10, 6, 4, 0.7),
+    transparent 100%
+  );
 }
 
 .lp2-band-5 {
@@ -1540,7 +1619,11 @@
   --r: -32deg;
   --fx: 14cqw;
   --fy: -6cqh;
-  background: radial-gradient(closest-side, rgba(16, 10, 6, 0.7), transparent 100%);
+  background: radial-gradient(
+    closest-side,
+    rgba(16, 10, 6, 0.7),
+    transparent 100%
+  );
 }
 
 .lp2-band-6 {
@@ -1551,7 +1634,11 @@
   --r: -28deg;
   --fx: 14cqw;
   --fy: 15cqh;
-  background: radial-gradient(closest-side, rgba(255, 214, 180, 0.16), transparent 100%);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 214, 180, 0.16),
+    transparent 100%
+  );
 }
 
 .lp2-band-7 {
@@ -1562,7 +1649,11 @@
   --r: -24deg;
   --fx: 10cqw;
   --fy: 12cqh;
-  background: radial-gradient(closest-side, rgba(255, 214, 180, 0.12), transparent 100%);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 214, 180, 0.12),
+    transparent 100%
+  );
 }
 
 .lp2-paint-body {
@@ -2165,19 +2256,31 @@
 
 .lp2-surface-bg.ember {
   background:
-    radial-gradient(60% 70% at 18% 92%, rgba(226, 185, 143, 0.32), transparent 70%),
+    radial-gradient(
+      60% 70% at 18% 92%,
+      rgba(226, 185, 143, 0.32),
+      transparent 70%
+    ),
     linear-gradient(160deg, #8a6a52 0%, #6b4a37 45%, #4a3226 100%);
 }
 
 .lp2-surface-bg.moss {
   background:
-    radial-gradient(60% 70% at 18% 92%, rgba(196, 214, 120, 0.28), transparent 70%),
+    radial-gradient(
+      60% 70% at 18% 92%,
+      rgba(196, 214, 120, 0.28),
+      transparent 70%
+    ),
     linear-gradient(160deg, #6f7a4d 0%, #525c37 45%, #363d24 100%);
 }
 
 .lp2-surface-bg.indigo {
   background:
-    radial-gradient(60% 70% at 18% 92%, rgba(150, 170, 220, 0.28), transparent 70%),
+    radial-gradient(
+      60% 70% at 18% 92%,
+      rgba(150, 170, 220, 0.28),
+      transparent 70%
+    ),
     linear-gradient(160deg, #5a6580 0%, #414a60 45%, #2a3040 100%);
 }
 
@@ -2640,7 +2743,9 @@
   animation-duration: 0.28s;
   animation-timing-function: step-end;
   animation-fill-mode: both;
-  animation-delay: calc(var(--dot-delay, 0ms) + var(--i, 0) * var(--dot-step, 45ms));
+  animation-delay: calc(
+    var(--dot-delay, 0ms) + var(--i, 0) * var(--dot-step, 45ms)
+  );
 }
 
 .lp2-dot[data-dot-run] .lp2-glyph {
@@ -2686,7 +2791,11 @@
     opacity: 1;
     background-repeat: repeat;
     background-size: 33.34% 33.34%;
-    background-image: radial-gradient(circle closest-side, #7c7b73 0 58%, transparent 66%);
+    background-image: radial-gradient(
+      circle closest-side,
+      #7c7b73 0 58%,
+      transparent 66%
+    );
   }
   25% {
     opacity: 1;

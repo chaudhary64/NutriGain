@@ -50,7 +50,11 @@ export default function AdminConsoleSkeleton() {
           </div>
           {[0, 1, 2, 3, 4].map((i) => (
             <div className="m-sk-trow" key={i}>
-              <Sk w={i % 3 === 0 ? "72%" : i % 3 === 1 ? "56%" : "64%"} h={11} r={3} />
+              <Sk
+                w={i % 3 === 0 ? "72%" : i % 3 === 1 ? "56%" : "64%"}
+                h={11}
+                r={3}
+              />
               <Sk w="46%" h={10} r={3} />
               <Sk w={34} h={10} r={3} />
               <Sk w={46} h={10} r={3} />
@@ -98,7 +102,11 @@ export function AdminUserSkeleton() {
 
       {/* Average macros, then split and goals. */}
       {[0, 1].map((i) => (
-        <div className="m-sk-card m-sk-flush" style={{ marginBottom: 20 }} key={i}>
+        <div
+          className="m-sk-card m-sk-flush"
+          style={{ marginBottom: 20 }}
+          key={i}
+        >
           <div className="m-sk-card-h2">
             <Sk w={i === 0 ? 150 : 158} h={12} r={3} />
           </div>

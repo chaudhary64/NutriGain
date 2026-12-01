@@ -1,5 +1,5 @@
-import mongoose from 'mongoose';
-import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from '../lib/constants.js';
+import mongoose from "mongoose";
+import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "../lib/constants.js";
 
 const SCHEDULE_DAYS = WEEKDAYS;
 const SCHEDULE_MUSCLE_GROUPS = MUSCLE_GROUP_OPTIONS;
@@ -7,7 +7,7 @@ const SCHEDULE_MUSCLE_GROUPS = MUSCLE_GROUP_OPTIONS;
 const UserScheduleSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
+    ref: "User",
     required: true,
     unique: true,
   },
@@ -16,8 +16,9 @@ const UserScheduleSchema = new mongoose.Schema({
     of: [String],
     required: true,
     validate: {
-      validator: (days) => days instanceof Map && SCHEDULE_DAYS.every((d) => days.has(d)),
-      message: 'days must cover all seven weekdays',
+      validator: (days) =>
+        days instanceof Map && SCHEDULE_DAYS.every((d) => days.has(d)),
+      message: "days must cover all seven weekdays",
     },
   },
   // Per-day exercise picks. A day present in this map renders exactly the
@@ -26,15 +27,24 @@ const UserScheduleSchema = new mongoose.Schema({
   // clears its entry, so the list can never drift from the split.
   exercises: {
     type: Map,
-    of: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Exercise' }],
+    of: [{ type: mongoose.Schema.Types.ObjectId, ref: "Exercise" }],
     default: () => new Map(),
   },
-  sourceTemplateId: { type: mongoose.Schema.Types.ObjectId, ref: 'WorkoutTemplate', default: null },
-  sourceTemplateName: { type: String, default: null, trim: true, maxlength: 40 },
+  sourceTemplateId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "WorkoutTemplate",
+    default: null,
+  },
+  sourceTemplateName: {
+    type: String,
+    default: null,
+    trim: true,
+    maxlength: 40,
+  },
   updatedAt: { type: Date, default: Date.now },
 });
 
-UserScheduleSchema.pre('save', function (next) {
+UserScheduleSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
   next();
 });
@@ -48,13 +58,16 @@ export function toPlainDayExercises(exercises) {
   const entries =
     exercises instanceof Map
       ? [...exercises.entries()]
-      : exercises && typeof exercises === 'object'
+      : exercises && typeof exercises === "object"
         ? Object.entries(exercises)
         : [];
-  return Object.fromEntries(entries.map(([day, ids]) => [day, (ids || []).map(String)]));
+  return Object.fromEntries(
+    entries.map(([day, ids]) => [day, (ids || []).map(String)]),
+  );
 }
 
 export const USER_SCHEDULE_DAYS = SCHEDULE_DAYS;
 export const USER_SCHEDULE_MUSCLE_GROUPS = SCHEDULE_MUSCLE_GROUPS;
 
-export default mongoose.models.UserSchedule || mongoose.model('UserSchedule', UserScheduleSchema);
+export default mongoose.models.UserSchedule ||
+  mongoose.model("UserSchedule", UserScheduleSchema);

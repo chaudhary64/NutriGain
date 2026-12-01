@@ -22,7 +22,9 @@ const DESCRIPTION =
 const TITLE = "NutriGain | Meals, macros and lifts in one log";
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  ),
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/" },
@@ -30,7 +32,9 @@ export const metadata = {
     title: TITLE,
     description: DESCRIPTION,
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "NutriGain dashboard" }],
+    images: [
+      { url: "/og.png", width: 1200, height: 630, alt: "NutriGain dashboard" },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -46,16 +50,58 @@ const TARGET_KCAL = 2600;
 const LOGGED_KCAL = 520 + 670 + 210;
 
 const MACROS = [
-  { name: "Protein", left: 50, logged: 110, target: 160, pct: 69, color: "var(--protein)" },
-  { name: "Carbs", left: 100, logged: 160, target: 260, pct: 62, color: "var(--carbs)" },
-  { name: "Fat", left: 44, logged: 36, target: 80, pct: 45, color: "var(--fat)" },
+  {
+    name: "Protein",
+    left: 50,
+    logged: 110,
+    target: 160,
+    pct: 69,
+    color: "var(--protein)",
+  },
+  {
+    name: "Carbs",
+    left: 100,
+    logged: 160,
+    target: 260,
+    pct: 62,
+    color: "var(--carbs)",
+  },
+  {
+    name: "Fat",
+    left: 44,
+    logged: 36,
+    target: 80,
+    pct: 45,
+    color: "var(--fat)",
+  },
 ];
 
 const SLOTS = [
-  { time: "07:20", name: "Oats, whey, banana", note: "Breakfast · 3 entries", kcal: "520" },
-  { time: "13:05", name: "Paneer, rice, dal", note: "Lunch · 4 entries", kcal: "670" },
-  { time: "16:40", name: "Curd, almonds", note: "Snacks · 2 entries", kcal: "210" },
-  { time: "19:30", name: "Dinner", note: "No entries yet", kcal: null, open: true },
+  {
+    time: "07:20",
+    name: "Oats, whey, banana",
+    note: "Breakfast · 3 entries",
+    kcal: "520",
+  },
+  {
+    time: "13:05",
+    name: "Paneer, rice, dal",
+    note: "Lunch · 4 entries",
+    kcal: "670",
+  },
+  {
+    time: "16:40",
+    name: "Curd, almonds",
+    note: "Snacks · 2 entries",
+    kcal: "210",
+  },
+  {
+    time: "19:30",
+    name: "Dinner",
+    note: "No entries yet",
+    kcal: null,
+    open: true,
+  },
 ];
 
 const SETS = [
@@ -79,10 +125,30 @@ const UNITS = [
 /* Twenty-four weeks of training as the heatmap reads it. Authored, so the
    server and the client draw the same picture. */
 const HEAT_WEEKS = [
-  "0402100", "0204400", "0004201", "1202000", "0404100", "0214000",
-  "0021400", "1404020", "0204100", "0412000", "0202410", "0040200",
-  "1404020", "0212400", "0402401", "0021420", "2404010", "0204200",
-  "1040420", "0402400", "0204100", "0412400", "0204010", "0402400",
+  "0402100",
+  "0204400",
+  "0004201",
+  "1202000",
+  "0404100",
+  "0214000",
+  "0021400",
+  "1404020",
+  "0204100",
+  "0412000",
+  "0202410",
+  "0040200",
+  "1404020",
+  "0212400",
+  "0402401",
+  "0021420",
+  "2404010",
+  "0204200",
+  "1040420",
+  "0402400",
+  "0204100",
+  "0412400",
+  "0204010",
+  "0402400",
 ];
 const HEAT_CELLS = HEAT_WEEKS.join("").split("");
 const HEAT_DAYS = HEAT_CELLS.filter((level) => level !== "0").length;
@@ -144,7 +210,12 @@ const SURFACES = [
     caption: "meals / macros",
     tone: "ember",
     float: [
-      { top: "14%", left: "8%", label: "Breakfast", value: "Oats, whey, banana · 520 kcal" },
+      {
+        top: "14%",
+        left: "8%",
+        label: "Breakfast",
+        value: "Oats, whey, banana · 520 kcal",
+      },
       { top: "44%", right: "6%", label: "Protein", value: "110 g of 160 g" },
       { top: "68%", left: "16%", label: "Dinner", value: "No entries yet" },
     ],
@@ -156,7 +227,12 @@ const SURFACES = [
     tone: "moss",
     float: [
       { top: "16%", left: "10%", label: "Bench press", value: "82.5 kg × 3" },
-      { top: "46%", left: "30%", label: "Top set", value: "New PR · best in 6 months" },
+      {
+        top: "46%",
+        left: "30%",
+        label: "Top set",
+        value: "New PR · best in 6 months",
+      },
       { top: "70%", left: "8%", label: "Session", value: "18 sets · 7,850 kg" },
     ],
   },
@@ -166,8 +242,18 @@ const SURFACES = [
     caption: "records / trends",
     tone: "indigo",
     float: [
-      { top: "14%", left: "12%", label: "Weight", value: "78.4 kg · −1.2 kg this month" },
-      { top: "46%", left: "34%", label: "Streak", value: "12 days with a meal logged" },
+      {
+        top: "14%",
+        left: "12%",
+        label: "Weight",
+        value: "78.4 kg · −1.2 kg this month",
+      },
+      {
+        top: "46%",
+        left: "34%",
+        label: "Streak",
+        value: "12 days with a meal logged",
+      },
       { top: "70%", left: "10%", label: "Window", value: "7 / 30 / 90 days" },
     ],
   },
@@ -194,8 +280,14 @@ const FOOTER_COLS = [
   {
     heading: "Project",
     links: [
-      { label: "Source code", href: "https://github.com/chaudhary64/NutriGain" },
-      { label: "Issues", href: "https://github.com/chaudhary64/NutriGain/issues" },
+      {
+        label: "Source code",
+        href: "https://github.com/chaudhary64/NutriGain",
+      },
+      {
+        label: "Issues",
+        href: "https://github.com/chaudhary64/NutriGain/issues",
+      },
     ],
   },
 ];
@@ -227,13 +319,18 @@ function SlotList() {
   return (
     <div className="lp2-slots">
       {SLOTS.map((slot) => (
-        <div key={slot.time} className={"lp2-slot" + (slot.open ? " open" : "")}>
+        <div
+          key={slot.time}
+          className={"lp2-slot" + (slot.open ? " open" : "")}
+        >
           <span className="lp2-slot-time">{slot.time}</span>
           <span className="lp2-slot-name">
             {slot.name}
             <i>{slot.note}</i>
           </span>
-          <span className="lp2-slot-kcal lp2-num">{slot.kcal ? `${slot.kcal} kcal` : "—"}</span>
+          <span className="lp2-slot-kcal lp2-num">
+            {slot.kcal ? `${slot.kcal} kcal` : "—"}
+          </span>
         </div>
       ))}
     </div>
@@ -241,7 +338,8 @@ function SlotList() {
 }
 
 function WeightSpark({ tone = "ink" }) {
-  const stroke = tone === "ink" ? "rgba(26,22,18,.55)" : "rgba(255,255,255,.75)";
+  const stroke =
+    tone === "ink" ? "rgba(26,22,18,.55)" : "rgba(255,255,255,.75)";
   const fill = tone === "ink" ? "rgba(26,22,18,.06)" : "rgba(255,255,255,.08)";
   return (
     <svg viewBox="0 0 180 48" className="lp2-spark" aria-hidden="true">
@@ -269,13 +367,27 @@ function PRSpark() {
     const y = 44 - ((entry.kg - min) / (max - min)) * 34;
     return [x, y];
   });
-  const d = points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const d = points
+    .map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`)
+    .join(" ");
   return (
     <svg viewBox="0 0 180 48" className="lp2-spark" aria-hidden="true">
       <path d={`${d} L176 48 L4 48 Z`} fill="rgba(255,255,255,.07)" />
-      <path d={d} fill="none" stroke="rgba(255,255,255,.8)" strokeWidth="1.4" strokeLinejoin="round" />
+      <path
+        d={d}
+        fill="none"
+        stroke="rgba(255,255,255,.8)"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
       {points.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={i === points.length - 1 ? 2.4 : 1.4} fill="rgba(255,255,255,.85)" />
+        <circle
+          key={i}
+          cx={x}
+          cy={y}
+          r={i === points.length - 1 ? 2.4 : 1.4}
+          fill="rgba(255,255,255,.85)"
+        />
       ))}
     </svg>
   );
@@ -377,7 +489,9 @@ function Workspace() {
                   </span>
                   <div className="lp2-ws-kcal">
                     <b>1,200</b>
-                    <span>kcal left of {TARGET_KCAL.toLocaleString("en-US")}</span>
+                    <span>
+                      kcal left of {TARGET_KCAL.toLocaleString("en-US")}
+                    </span>
                   </div>
                 </div>
                 <span className="lp2-ws-date">
@@ -390,7 +504,13 @@ function Workspace() {
               <div className="lp2-ws-cols">
                 <SlotList />
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.75rem",
+                  }}
+                >
                   <div className="lp2-panel">
                     <div className="lp2-panel-head">
                       <span>Push day</span>
@@ -400,11 +520,21 @@ function Workspace() {
                     </div>
                     {SETS.slice(0, 3).map((set) => (
                       <div key={set.lift} className="lp2-setline">
-                        <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <span
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
                           {set.lift}
                         </span>
                         <b>{set.set}</b>
-                        {set.pr ? <span className="lp2-chip lp2-chip-pr">PR</span> : null}
+                        {set.pr ? (
+                          <span className="lp2-chip lp2-chip-pr">PR</span>
+                        ) : null}
                       </div>
                     ))}
                   </div>
@@ -412,7 +542,10 @@ function Workspace() {
                   <div className="lp2-panel">
                     <div className="lp2-panel-head">
                       <span>Weight</span>
-                      <span className="lp2-num" style={{ fontSize: 11, color: "var(--ink-subtle)" }}>
+                      <span
+                        className="lp2-num"
+                        style={{ fontSize: 11, color: "var(--ink-subtle)" }}
+                      >
                         78.4 kg
                       </span>
                     </div>
@@ -438,7 +571,14 @@ function MealMock() {
       {SLOTS.map((slot) => (
         <div key={slot.time} className="lp2-mk-row">
           <b>{slot.time}</b>
-          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <span
+            style={{
+              minWidth: 0,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
             {slot.name}
           </span>
           <strong>{slot.kcal ? `${slot.kcal}` : "—"}</strong>
@@ -465,7 +605,14 @@ function SetMock() {
       </div>
       {SETS.map((set) => (
         <div key={set.lift} className="lp2-mk-row">
-          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <span
+            style={{
+              minWidth: 0,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
             {set.lift}
           </span>
           <b style={{ marginLeft: "auto" }}>{set.set}</b>
@@ -496,11 +643,27 @@ function ProgressMock() {
           <span className="lp2-badge">90 days</span>
         </span>
       </div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", paddingBlock: "0.6rem" }}>
-        <span style={{ fontSize: 22, lineHeight: 1, color: "#fff", fontVariantNumeric: "tabular-nums" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          gap: "0.5rem",
+          paddingBlock: "0.6rem",
+        }}
+      >
+        <span
+          style={{
+            fontSize: 22,
+            lineHeight: 1,
+            color: "#fff",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
           78.4
         </span>
-        <span style={{ fontSize: 10.5, color: "rgba(255,255,255,.55)" }}>kg · −1.2 this month</span>
+        <span style={{ fontSize: 10.5, color: "rgba(255,255,255,.55)" }}>
+          kg · −1.2 this month
+        </span>
       </div>
       <PRSpark />
       <div style={{ display: "flex", gap: "0.35rem", marginTop: "0.75rem" }}>
@@ -553,12 +716,21 @@ function DayMock() {
               width: 12,
               height: 12,
               borderRadius: 999,
-              border: "1px solid " + (row.done ? "rgba(185,204,90,.6)" : "rgba(255,255,255,.25)"),
+              border:
+                "1px solid " +
+                (row.done ? "rgba(185,204,90,.6)" : "rgba(255,255,255,.25)"),
               background: row.done ? "rgba(185,204,90,.35)" : "transparent",
               flex: "none",
             }}
           />
-          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <span
+            style={{
+              minWidth: 0,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
             {row.label}
           </span>
           <strong>{row.value}</strong>
@@ -581,9 +753,9 @@ const FEATURES = [
     title: "Meals, priced in macros.",
     body: (
       <>
-        Pick from a searchable database, add an entry to breakfast, lunch, snacks or dinner, and
-        watch the four <strong>meters count down</strong>. The day&apos;s numbers move as you type,
-        not after a save.
+        Pick from a searchable database, add an entry to breakfast, lunch,
+        snacks or dinner, and watch the four <strong>meters count down</strong>.
+        The day&apos;s numbers move as you type, not after a save.
       </>
     ),
     tone: "ember",
@@ -593,8 +765,9 @@ const FEATURES = [
     title: "Every set as weight × reps.",
     body: (
       <>
-        Record <strong>82.5 kg × 3</strong>, not &ldquo;three sets, hard&rdquo;. A heavier top set
-        updates your PR on its own, and the session merges into the day as you train.
+        Record <strong>82.5 kg × 3</strong>, not &ldquo;three sets, hard&rdquo;.
+        A heavier top set updates your PR on its own, and the session merges
+        into the day as you train.
       </>
     ),
     tone: "moss",
@@ -604,8 +777,9 @@ const FEATURES = [
     title: "Consistency, made visible.",
     body: (
       <>
-        A year of training in one grid, shaded by the <strong>volume you actually lifted</strong> —
-        not a check-in you remembered to press. Weight, top sets and streaks sit beside it.
+        A year of training in one grid, shaded by the{" "}
+        <strong>volume you actually lifted</strong> — not a check-in you
+        remembered to press. Weight, top sets and streaks sit beside it.
       </>
     ),
     tone: "indigo",
@@ -615,8 +789,9 @@ const FEATURES = [
     title: "The day, tied together.",
     body: (
       <>
-        Meals and training share one <strong>daily log</strong>, so a Wednesday reads as one day:
-        what you ate, what you lifted, and what is still open before bed.
+        Meals and training share one <strong>daily log</strong>, so a Wednesday
+        reads as one day: what you ate, what you lifted, and what is still open
+        before bed.
       </>
     ),
     tone: "ember",
@@ -647,17 +822,30 @@ export default function LandingPage() {
                 text="Know what's left. Not what you spent."
                 className="lp2-h1"
               />
-              <div className="lp2-hero-lede lp2-intro" style={{ "--intro-delay": "420ms" }}>
+              <div
+                className="lp2-hero-lede lp2-intro"
+                style={{ "--intro-delay": "420ms" }}
+              >
                 <p className="lp2-lede">
-                  NutriGain is a daily tracker for one athlete. Meals, macros and sets in one log —
-                  with the calories and protein, carbs and fat still ahead of you on every screen.
+                  NutriGain is a daily tracker for one athlete. Meals, macros
+                  and sets in one log — with the calories and protein, carbs and
+                  fat still ahead of you on every screen.
                 </p>
               </div>
-              <div className="lp2-hero-actions lp2-intro" style={{ "--intro-delay": "520ms" }}>
-                <Link href="/register" className="lp2-btn lp2-btn-ink lp2-btn-lg">
+              <div
+                className="lp2-hero-actions lp2-intro"
+                style={{ "--intro-delay": "520ms" }}
+              >
+                <Link
+                  href="/register"
+                  className="lp2-btn lp2-btn-ink lp2-btn-lg"
+                >
                   Get started free
                 </Link>
-                <Link href="/login" className="lp2-btn lp2-btn-ghost lp2-btn-lg">
+                <Link
+                  href="/login"
+                  className="lp2-btn lp2-btn-ghost lp2-btn-lg"
+                >
                   Sign in
                 </Link>
               </div>
@@ -672,9 +860,15 @@ export default function LandingPage() {
         </section>
 
         {/* --------------------------------------------------------- units */}
-        <section data-lp2-theme="light" className="lp2-units" aria-label="What the log keeps">
+        <section
+          data-lp2-theme="light"
+          className="lp2-units"
+          aria-label="What the log keeps"
+        >
           <div className="lp2-wrap lp2-units-inner">
-            <p className="lp2-units-cap">Every number the app keeps, in one log</p>
+            <p className="lp2-units-cap">
+              Every number the app keeps, in one log
+            </p>
             <div className="lp2-marquee">
               <div className="lp2-track">
                 {[...UNITS, ...UNITS].map((unit, i) => (
@@ -713,7 +907,10 @@ export default function LandingPage() {
                   <PaintPanel tone={feature.tone}>{feature.visual}</PaintPanel>
                 );
                 return (
-                  <li key={feature.title} className={"lp2-row" + (flip ? " flip" : "")}>
+                  <li
+                    key={feature.title}
+                    className={"lp2-row" + (flip ? " flip" : "")}
+                  >
                     {flip ? (
                       <>
                         <Reveal delay={120}>{visual}</Reveal>
@@ -735,9 +932,16 @@ export default function LandingPage() {
         {/* ------------------------------------------------------ cta band */}
         <section data-lp2-theme="light" className="lp2-band-cta">
           <div className="lp2-wrap lp2-band-cta-inner">
-            <DotHeadline as="h2" text="See a full day in NutriGain." className="lp2-h2" />
+            <DotHeadline
+              as="h2"
+              text="See a full day in NutriGain."
+              className="lp2-h2"
+            />
             <Reveal delay={120}>
-              <Link href="/register" className="lp2-btn lp2-btn-ghost lp2-btn-lg">
+              <Link
+                href="/register"
+                className="lp2-btn lp2-btn-ghost lp2-btn-lg"
+              >
                 Create a free account
               </Link>
             </Reveal>
@@ -747,12 +951,19 @@ export default function LandingPage() {
         {/* ---------------------------------------------------------- how */}
         <section id="how" data-lp2-theme="light" className="lp2-how">
           <div className="lp2-wrap lp2-how-inner">
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <DotHeadline as="h2" text="Three steps, and the second one repeats." className="lp2-h2" />
+            <div
+              style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
+            >
+              <DotHeadline
+                as="h2"
+                text="Three steps, and the second one repeats."
+                className="lp2-h2"
+              />
               <Reveal delay={80}>
                 <p className="lp2-sub">
-                  Set the targets once, then log what you actually ate and lifted. The reading is
-                  the easy part — it is drawn from the log.
+                  Set the targets once, then log what you actually ate and
+                  lifted. The reading is the easy part — it is drawn from the
+                  log.
                 </p>
               </Reveal>
             </div>
@@ -775,13 +986,17 @@ export default function LandingPage() {
         <section id="pricing" data-lp2-theme="light" className="lp2-price">
           <div className="lp2-wrap lp2-price-inner">
             <div className="lp2-price-left">
-              <DotHeadline as="h2" text="One plan. $0." className="lp2-h2 lp2-h2-sm" />
+              <DotHeadline
+                as="h2"
+                text="One plan. $0."
+                className="lp2-h2 lp2-h2-sm"
+              />
               <p className="lp2-price-figure">
                 0<i>usd / forever</i>
               </p>
               <p className="lp2-sub">
-                No trial, no tier, no card field anywhere in the app. The source is public, so the
-                self-host path is real too.
+                No trial, no tier, no card field anywhere in the app. The source
+                is public, so the self-host path is real too.
               </p>
             </div>
 
@@ -803,12 +1018,18 @@ export default function LandingPage() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/register" className="lp2-btn lp2-btn-ink lp2-btn-lg">
+                <Link
+                  href="/register"
+                  className="lp2-btn lp2-btn-ink lp2-btn-lg"
+                >
                   Get started free
                 </Link>
                 <p className="lp2-price-note">
                   Prefer your own database? Clone the repository and point{" "}
-                  <code style={{ fontFamily: "var(--mono)", fontSize: 12 }}>MONGODB_URI</code> at it.
+                  <code style={{ fontFamily: "var(--mono)", fontSize: 12 }}>
+                    MONGODB_URI
+                  </code>{" "}
+                  at it.
                 </p>
               </div>
             </Reveal>
@@ -819,11 +1040,16 @@ export default function LandingPage() {
         <section data-lp2-theme="light" className="lp2-sky">
           <div className="lp2-wrap lp2-sky-inner">
             <div className="lp2-sky-head">
-              <DotHeadline as="h2" text="A year, in cells." className="lp2-h2 lp2-h2-sm" />
+              <DotHeadline
+                as="h2"
+                text="A year, in cells."
+                className="lp2-h2 lp2-h2-sm"
+              />
               <div className="lp2-sky-copy">
                 <p>
-                  Each square is a day you trained, shaded by the volume you lifted. It is built
-                  from the same sessions the gym page writes, so the picture cannot flatter you.
+                  Each square is a day you trained, shaded by the volume you
+                  lifted. It is built from the same sessions the gym page
+                  writes, so the picture cannot flatter you.
                 </p>
                 <Link href="/register" className="lp2-sky-link">
                   Start your own grid
@@ -835,7 +1061,9 @@ export default function LandingPage() {
             <Reveal delay={80}>
               <div className="lp2-heat-panel">
                 <div className="lp2-heat-head">
-                  <span className="lp2-heat-title">Training, last 24 weeks</span>
+                  <span className="lp2-heat-title">
+                    Training, last 24 weeks
+                  </span>
                   <span className="lp2-heat-stats">
                     <span className="lp2-heat-stat">
                       <b>{HEAT_DAYS}</b>
@@ -858,7 +1086,12 @@ export default function LandingPage() {
                   <span>Fewer</span>
                   <span className="lp2-scale">
                     {["0", "1", "2", "4"].map((level) => (
-                      <span key={level} data-level={level} className="lp2-cell" style={{ width: 10, height: 10 }} />
+                      <span
+                        key={level}
+                        data-level={level}
+                        className="lp2-cell"
+                        style={{ width: 10, height: 10 }}
+                      />
                     ))}
                   </span>
                   <span>More volume</span>
@@ -871,12 +1104,18 @@ export default function LandingPage() {
         {/* ----------------------------------------------------- surfaces */}
         <section data-lp2-theme="light" className="lp2-surfaces">
           <div className="lp2-wrap lp2-surfaces-inner">
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <DotHeadline as="h2" text="Three surfaces, one athlete." className="lp2-h2" />
+            <div
+              style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
+            >
+              <DotHeadline
+                as="h2"
+                text="Three surfaces, one athlete."
+                className="lp2-h2"
+              />
               <Reveal delay={80}>
                 <p className="lp2-sub">
-                  Each page does one job and hands the result to the next: meals and sets feed the
-                  day, the day feeds the record.
+                  Each page does one job and hands the result to the next: meals
+                  and sets feed the day, the day feeds the record.
                 </p>
               </Reveal>
             </div>
@@ -890,7 +1129,13 @@ export default function LandingPage() {
                       <svg
                         viewBox="0 0 100 62"
                         preserveAspectRatio="none"
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", color: "rgba(255,255,255,.25)" }}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          color: "rgba(255,255,255,.25)",
+                        }}
                         aria-hidden="true"
                       >
                         <path
@@ -912,7 +1157,11 @@ export default function LandingPage() {
                         <div
                           key={item.value}
                           className="lp2-float"
-                          style={{ top: item.top, left: item.left, right: item.right }}
+                          style={{
+                            top: item.top,
+                            left: item.left,
+                            right: item.right,
+                          }}
                         >
                           <em>{item.label}</em>
                           <b>{item.value}</b>
@@ -943,7 +1192,8 @@ export default function LandingPage() {
           <div className="lp2-wrap lp2-statement-inner">
             <Reveal>
               <p>
-                You do not need a better guess. You need one honest log, kept long enough to read.
+                You do not need a better guess. You need one honest log, kept
+                long enough to read.
               </p>
               <small>NutriGain — built for athletes</small>
             </Reveal>
@@ -953,19 +1203,41 @@ export default function LandingPage() {
         {/* ------------------------------------------------------ final cta */}
         <section data-lp2-theme="dark" className="lp2-final">
           <div className="lp2-wrap lp2-final-inner">
-            <DotHeadline as="h2" text="Start with breakfast." className="lp2-h2" />
+            <DotHeadline
+              as="h2"
+              text="Start with breakfast."
+              className="lp2-h2"
+            />
             <Reveal delay={80}>
               <p>
-                Set a target in the morning, log the first meal before the day gets away from you,
-                and read the trend in a month. That is the whole product.
+                Set a target in the morning, log the first meal before the day
+                gets away from you, and read the trend in a month. That is the
+                whole product.
               </p>
             </Reveal>
             <Reveal delay={140}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0.6rem" }}>
-                <Link href="/register" className="lp2-btn lp2-btn-invert lp2-btn-lg">
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "center",
+                  gap: "0.6rem",
+                }}
+              >
+                <Link
+                  href="/register"
+                  className="lp2-btn lp2-btn-invert lp2-btn-lg"
+                >
                   Get started free
                 </Link>
-                <Link href="/login" className="lp2-btn lp2-btn-lg" style={{ color: "var(--night-ink)", boxShadow: "inset 0 0 0 1px var(--night-line)" }}>
+                <Link
+                  href="/login"
+                  className="lp2-btn lp2-btn-lg"
+                  style={{
+                    color: "var(--night-ink)",
+                    boxShadow: "inset 0 0 0 1px var(--night-line)",
+                  }}
+                >
                   Sign in
                 </Link>
               </div>
@@ -977,10 +1249,14 @@ export default function LandingPage() {
         <section id="faq" data-lp2-theme="dark" className="lp2-faq">
           <div className="lp2-wrap lp2-faq-grid">
             <div className="lp2-faq-intro">
-              <DotHeadline as="h2" text="Questions before you start." className="lp2-h2 lp2-h2-sm" />
+              <DotHeadline
+                as="h2"
+                text="Questions before you start."
+                className="lp2-h2 lp2-h2-sm"
+              />
               <p className="lp2-sub">
-                The five things people ask before making an account. If one is missing, the issue
-                tracker is open.
+                The five things people ask before making an account. If one is
+                missing, the issue tracker is open.
               </p>
               <a
                 href="https://github.com/chaudhary64/NutriGain/issues"
@@ -997,7 +1273,9 @@ export default function LandingPage() {
               {FAQ.map((item, i) => (
                 <details key={item.q} className="lp2-faq-item">
                   <summary>
-                    <span className="lp2-faq-n">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="lp2-faq-n">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                     <span className="lp2-faq-q">{item.q}</span>
                     <span className="lp2-faq-toggle" aria-hidden="true">
                       +
@@ -1023,10 +1301,12 @@ export default function LandingPage() {
                 NUTRIGAIN<span style={{ color: "var(--ember)" }}>.</span>
               </span>
               <p>
-                A daily tracker for one athlete. Meals, macros and sets in one log, on one page, for
-                as long as you want to use it.
+                A daily tracker for one athlete. Meals, macros and sets in one
+                log, on one page, for as long as you want to use it.
               </p>
-              <span className="lp2-foot-status">Open source · self-hostable</span>
+              <span className="lp2-foot-status">
+                Open source · self-hostable
+              </span>
             </div>
 
             <nav className="lp2-foot-cols" aria-label="Footer">

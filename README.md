@@ -4,7 +4,7 @@
 
 # 🎯 NutriGain
 
-### *Track Your Macros. Dominate Your Goals.*
+### _Track Your Macros. Dominate Your Goals._
 
 **A full-stack fitness tracking hub for athletes who take their nutrition and lifting seriously — monitor calories, log gym sessions, and visualize consistency through a premium, data-driven interface.**
 
@@ -25,7 +25,7 @@
 
 ## 📖 What Is NutriGain?
 
-Most fitness apps either track food *or* training — NutriGain does both, and does them beautifully. Designed for athletes who obsess over the details, **NutriGain** is a precision-first fitness tracking platform built to eliminate guesswork from your diet and training.
+Most fitness apps either track food _or_ training — NutriGain does both, and does them beautifully. Designed for athletes who obsess over the details, **NutriGain** is a precision-first fitness tracking platform built to eliminate guesswork from your diet and training.
 
 Instead of scattered spreadsheets and basic calorie counters, NutriGain gives you a unified, data-rich dashboard where you can:
 
@@ -39,26 +39,27 @@ Instead of scattered spreadsheets and basic calorie counters, NutriGain gives yo
 
 ## ✨ Features
 
-| Feature | Description |
-|---|---|
-| 🎯 **Macro Tracking** | Real-time calorie, protein, carb, and fat monitoring with visual progress meters |
-| 🍽️ **Meal Database** | Searchable database of meals with macro breakdowns per serving |
-| 🏋️ **Numeric Set Logging** | Log every working set as kg × reps per exercise; sessions are stored per day and merge as you train |
-| 🏆 **Auto PR Detection** | Personal records update automatically when you log a heavier set — no manual entry |
-| 📈 **PR Progression Charts** | Per-exercise top-set weight chart over the last 6 months |
-| 📆 **Weekly Workout Schedules** | Define which muscle groups to train on which days of the week |
-| 🔥 **Activity Heatmap** | GitHub-style heatmap of the calendar year, fed by real training sessions and showing daily volume (kg lifted) |
-| 📊 **Weight Progression Charts** | Interactive Recharts graphs to track body weight trends over time |
-| 📅 **Daily Log** | Unified per-day log linking meals (breakfast, lunch, dinner) with gym status |
-| 🔒 **Secure Auth** | Passwords hashed with `bcryptjs`, JWT sessions in `httpOnly` cookies, route guards via a Next.js proxy, login rate limiting, and server-side input validation |
-| 📱 **Fully Responsive** | Fluid layout with a polished mobile experience |
-| 🛡️ **Admin Panel** | Manage the global meal and exercise database from a dedicated admin interface |
+| Feature                          | Description                                                                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🎯 **Macro Tracking**            | Real-time calorie, protein, carb, and fat monitoring with visual progress meters                                                                              |
+| 🍽️ **Meal Database**             | Searchable database of meals with macro breakdowns per serving                                                                                                |
+| 🏋️ **Numeric Set Logging**       | Log every working set as kg × reps per exercise; sessions are stored per day and merge as you train                                                           |
+| 🏆 **Auto PR Detection**         | Personal records update automatically when you log a heavier set — no manual entry                                                                            |
+| 📈 **PR Progression Charts**     | Per-exercise top-set weight chart over the last 6 months                                                                                                      |
+| 📆 **Weekly Workout Schedules**  | Define which muscle groups to train on which days of the week                                                                                                 |
+| 🔥 **Activity Heatmap**          | GitHub-style heatmap of the calendar year, fed by real training sessions and showing daily volume (kg lifted)                                                 |
+| 📊 **Weight Progression Charts** | Interactive Recharts graphs to track body weight trends over time                                                                                             |
+| 📅 **Daily Log**                 | Unified per-day log linking meals (breakfast, lunch, dinner) with gym status                                                                                  |
+| 🔒 **Secure Auth**               | Passwords hashed with `bcryptjs`, JWT sessions in `httpOnly` cookies, route guards via a Next.js proxy, login rate limiting, and server-side input validation |
+| 📱 **Fully Responsive**          | Fluid layout with a polished mobile experience                                                                                                                |
+| 🛡️ **Admin Panel**               | Manage the global meal and exercise database from a dedicated admin interface                                                                                 |
 
 ---
 
 ## 🛠️ Tech Stack
 
 ### Frontend
+
 - **[Next.js 16](https://nextjs.org/)** — App Router, file-based routing, route guards via the proxy convention
 - **[React 19](https://react.dev/)** — UI library with hooks and context
 - **[Tailwind CSS 4](https://tailwindcss.com/)** — Utility-first styling over the shared Geist/Meridian tokens
@@ -70,12 +71,14 @@ Instead of scattered spreadsheets and basic calorie counters, NutriGain gives yo
 - **[date-fns](https://date-fns.org/)** — Lightweight date utility library
 
 ### Backend & Database
+
 - **[Next.js API Routes](https://nextjs.org/docs/app/building-your-application/routing/route-handlers)** — Serverless REST API endpoints
 - **[MongoDB](https://www.mongodb.com/) + [Mongoose 8](https://mongoosejs.com/)** — NoSQL database with schema validation
 - **[bcryptjs](https://www.npmjs.com/package/bcryptjs)** — Password hashing
 - **[jose](https://www.npmjs.com/package/jose)** — JWT session cookies (signed in API routes, verified at the edge in the proxy)
 
 ### Dev Tools
+
 - **ESLint** — Code linting with Next.js config
 - **PostCSS** — CSS processing pipeline
 - **pnpm** — Fast, disk-efficient package management
@@ -88,48 +91,97 @@ Instead of scattered spreadsheets and basic calorie counters, NutriGain gives yo
 NutriGain/
 ├── app/
 │   ├── api/
-│   │   ├── auth/               # POST login/register, GET me, PUT me, POST logout
-│   │   ├── daily-log/          # GET/POST/PATCH daily log, PUT/DELETE meal entries
-│   │   ├── exercises/          # GET exercise library, PUT/DELETE per-user PR data
-│   │   ├── meals/              # GET meal database (admin CRUD)
-│   │   ├── users/              # GET all users & details (admin)
-│   │   ├── weight/             # GET/POST/PUT/DELETE body weight entries
-│   │   ├── workout-schedule/   # GET weekly schedule, PUT single day (admin)
-│   │   └── workout-sessions/   # GET day/range/PR-series/summary, PUT merge-upsert, DELETE
-│   ├── admin/                  # Admin panel — manage meals, exercises, users
+│   │   ├── auth/                     # login, register, logout, me, change-password
+│   │   ├── admin/micro-coverage/     # Micro-nutrient coverage report (admin)
+│   │   ├── daily-log/                # GET/POST/PATCH the day, PUT/DELETE meal entries
+│   │   ├── exercise-media/[slug]/    # Proxies licensed illustrations (see ATTRIBUTION.md)
+│   │   ├── exercises/                # Exercise library + per-user PR data
+│   │   ├── meals/                    # Global meal database (admin CRUD)
+│   │   ├── onboarding/               # 'apply' | 'skip' — profile, goals, first weigh-in
+│   │   ├── stats/                    # Aggregate readings for the Progress page
+│   │   ├── users/                    # User directory & detail (admin)
+│   │   ├── weight/                   # Body-weight entries
+│   │   ├── workout-schedule/         # Weekly split, single-day PUT
+│   │   ├── workout-sessions/         # Day/range/PR-series/summary, merge-upsert
+│   │   └── workout-templates/        # Split templates
+│   ├── admin/                        # Console: meals, exercises, users
+│   │   ├── admin.css                 # page-local rules for the console
+│   │   └── user/[id]/                # Member record (+ member.css)
 │   ├── dashboard/
-│   │   ├── gym/                # Gym tracking: numeric set logging, PRs, heatmap
-│   │   ├── meal/               # Meal logging: search, add, daily macros
-│   │   ├── profile/            # Profile: identity, body profile, training split
-│   │   └── settings/           # Settings: goals, appearance, account, password
-│   ├── login/                  # Login page
-│   ├── register/               # Sign-up page
-│   ├── globals.css             # Global design tokens & base styles
-│   ├── layout.js               # Root layout with fonts & providers
-│   └── page.js                 # Landing page — hero, features, pricing, FAQ, CTA
+│   │   ├── page.js / today.css       # Today: "left today", slots, session status
+│   │   ├── meal/                     # Meal log: search, entries, micro columns
+│   │   ├── gym/                      # Gym: sets as kg × reps, PRs, heatmap
+│   │   ├── stats/                    # Progress: weight, macros, consistency
+│   │   └── account/                  # Account: identity, split, goals, appearance, security
+│   ├── login/ register/ onboarding/  # Auth + first-run flow
+│   ├── globals.css                   # Shell tokens, chrome, loader, skeletons, layout
+│   ├── meridian.css                  # Meridian primitives shared by every signed-in surface
+│   ├── landing.css                   # Landing page surface (.lp2)
+│   ├── auth.css                      # Auth + onboarding surface (.au)
+│   ├── layout.js                     # Root layout: fonts, providers, globals.css, meridian.css
+│   ├── page.js                       # Landing page — hero, features, pricing, FAQ, CTA
+│   └── error.js / global-error.js / not-found.js
 ├── components/
-│   ├── AppShell.js             # Shared nav shell (dashboard/admin variants, slot support)
-│   ├── AppFooter.js            # Landing footer — product, account and project columns
-│   ├── HomeMotion.js           # Landing motion — scroll reveals via IntersectionObserver
-│   ├── LenisProvider.js        # Global smooth-scroll provider
-│   └── Loader.js               # Full-screen loading state
+│   ├── AppShell.js                   # Sidebar + mobile chrome; one nav model, aria-current
+│   ├── AuthShell.js                  # Auth page shell; imports auth.css
+│   ├── MarketingLinks.js             # Landing bar links + section marker
+│   ├── FoodSheet.js / food-sheet.css # Food entry sheet (create, edit, quick) + its sheet
+│   ├── SplitManager.js / split-manager.css  # Training-split editor + its sheet
+│   ├── Skeleton.js + *Skeleton.js    # Page-shaped loading placeholders
+│   ├── landing/                      # LandingHeader, PaintPanel, Reveal, DotHeadline, icons
+│   └── Logo.js, NavIcon.js, Loader.js, LenisProvider.js, HomeMotion.js, AppFooter.js
 ├── context/
-│   ├── AuthContext.js          # Global auth state via React context
-│   └── UserSettingsContext.js  # Smooth-scroll & UI preferences
+│   ├── AuthContext.js                # Global auth state
+│   └── ThemeContext.js               # Light/dark preference
 ├── lib/
-│   ├── auth.js                 # JWT sign/verify, cookie options, withAuth wrapper
-│   ├── goals.js                # Per-user macro goal seeding from env defaults
-│   ├── heatmap.js              # Session → heatmap merge (client-safe)
-│   ├── mongodb.js              # Mongoose connection singleton
-│   ├── rate-limit.js           # Login rate limiting
-│   ├── validation.js           # Server-side input validation helpers
-│   └── workout-session.js      # Session validation, merge modes, auto-PR logic
-├── models/                     # Mongoose schemas (User, Meal, DailyLog, WorkoutSession, ...)
-├── proxy.js                    # Route guard for protected pages & APIs
-├── public/                     # Icons & web manifest
-├── .env.local.example          # Environment variable template
+│   ├── auth.js, jwt-secret.js        # JWT sign/verify, cookie options, withAuth
+│   ├── mongodb.js, db-name.js        # Mongoose connection singleton
+│   ├── tdee.js                       # Mifflin-St Jeor BMR/TDEE + macro split
+│   ├── goals.js, micros.js           # Goal seeding, micro-nutrient targets
+│   ├── daily-log.js, heatmap.js      # Day rollups, session → heatmap merge
+│   ├── workout-session.js, muscle-groups.js
+│   ├── exercise-media.js             # Illustration proxy + credit
+│   ├── rate-limit.js, validation.js  # Login limiting, input validation
+│   ├── authForm.js, constants.js
+├── models/                           # User, Meal, DailyLog, Exercise, UserExerciseData,
+│                                     #   UserSchedule, WorkoutSchedule, WorkoutSession,
+│                                     #   WorkoutTemplate, Micros
+├── public/                           # Icons & web manifest
+├── proxy.js                          # Route guard — Next 16 "proxy" (middleware replacement)
+├── .env.local.example                # Environment variable template
+├── ATTRIBUTION.md                    # Third-party illustration credits
 └── package.json
 ```
+
+---
+
+## 🎨 Styling
+
+Styles are split by **ownership**, not by page mood: one global layer, one shared
+component layer, and one small sheet per route. Every sheet paints from tokens, so a
+colour or spacing change happens once.
+
+| Tier                  | Files                                                                                                                                  | Holds                                                                                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tokens & shell**    | `app/globals.css`                                                                                                                      | `--shell-*` tokens (light + dark), sidebar/mobile/marketing chrome, loader, skeletons, layout container                                                        |
+| **Shared primitives** | `app/meridian.css`                                                                                                                     | `--t1…--t3`, `--faint`, surfaces, the `m-*` component set (cards, chips, fields, buttons, tables). Scoped to `.mrd .gym .st .adm .auth .onb .splitmgr .er .nf` |
+| **Surface themes**    | `app/landing.css` (`.lp2`), `app/auth.css` (`.au`)                                                                                     | The two surfaces that legitimately own a palette. Both define their own tokens inside their scope class                                                        |
+| **Route sheets**      | `today.css`, `stats/stats.css`, `gym/gym.css`, `meal/meal.css`, `account/account.css`, `admin/admin.css`, `admin/user/[id]/member.css` | One file per route, co-located with its `page.js`, imported by it. Layout and page-specific composition only                                                   |
+
+`components/food-sheet.css` and `components/split-manager.css` sit beside their
+components for the same reason — a sheet lives with the thing it styles.
+
+**Rules the split depends on:**
+
+1. **Route sheets carry no new colours.** They read `var(--…)`; a hex belongs in a token
+   block. A surface may own a palette, but only inside its scope class.
+2. **Anything a second page needs moves up to `meridian.css`** in the same change, so the
+   route sheets stay page-specific instead of growing near-duplicates.
+3. **Route sheets are imported after the layout's CSS**, so their rules win specificity
+   ties the way the design expects — the order comes from the module graph, not from a
+   `<style>` tag's position in the document.
+4. Inline `<style>` is used **only** by `error.js`, `not-found.js` and `global-error.js`;
+   `global-error.js` replaces the root layout, so it cannot rely on a stylesheet.
 
 ---
 
@@ -137,7 +189,7 @@ NutriGain/
 
 ```
 1. Landing Page (/)
-   └── Product marketing page with the dashboard in the hero (see DESIGN.md)
+   └── Product marketing page with the dashboard in the hero
        ├── Hero: "Know what's left. Not what you spent." + live markup of the Today screen
        ├── Features: meal slots, remaining macros, sets as weight × reps
        ├── Also included: weight trend, streaks, split planner, training heatmap
@@ -267,6 +319,6 @@ Contributions are welcome! Please open an issue first to discuss what you would 
 
 Made with ❤️ and lots of ☕
 
-*© 2026 NutriGain. Built for athletes.*
+_© 2026 NutriGain. Built for athletes._
 
 </div>

@@ -22,22 +22,105 @@ import "./member.css";
 /* Meridian stroke icons */
 const I = {
   calendar: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 2v4" />
+      <path d="M16 2v4" />
+      <rect width="18" height="18" x="3" y="4" rx="2" />
+      <path d="M3 10h18" />
+    </svg>
   ),
   flame: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+    </svg>
   ),
   bolt: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+    </svg>
   ),
   dumbbell: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+    </svg>
   ),
   arrow: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m12 19-7-7 7-7" />
+      <path d="M19 12H5" />
+    </svg>
   ),
   note: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+    </svg>
   ),
 };
 
@@ -45,10 +128,14 @@ const I = {
 const useChartChrome = () => {
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    const update = () => setDark(document.documentElement.dataset.theme === "dark");
+    const update = () =>
+      setDark(document.documentElement.dataset.theme === "dark");
     update();
     const mo = new MutationObserver(update);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     return () => mo.disconnect();
   }, []);
   return {
@@ -84,7 +171,7 @@ export default function UserDetailPage() {
     try {
       const res = await fetch(`/api/users/${userId}`);
       const data = await res.json();
-      
+
       if (res.ok) {
         setUserData(data.user);
         setDailyLogs(data.dailyLogs);
@@ -136,14 +223,17 @@ export default function UserDetailPage() {
 
   return (
     <>
-
       <div className="adm ng-container py-8">
         {/* User info card */}
         <div className="adm-card adm-form" style={{ marginBottom: 28 }}>
           <div className="flex items-center gap-5">
-            <div className="adm-ava">{userData.name.charAt(0).toUpperCase()}</div>
+            <div className="adm-ava">
+              {userData.name.charAt(0).toUpperCase()}
+            </div>
             <div className="min-w-0">
-              <h1 className="adm-h1" style={{ fontSize: 22 }}>{userData.name}</h1>
+              <h1 className="adm-h1" style={{ fontSize: 22 }}>
+                {userData.name}
+              </h1>
               <p className="adm-sub">{userData.email}</p>
               <p className="adm-log-sub" style={{ marginTop: 6 }}>
                 Member since {new Date(userData.createdAt).toLocaleDateString()}
@@ -179,10 +269,22 @@ export default function UserDetailPage() {
         <div className="adm-card adm-sec" style={{ marginBottom: 28 }}>
           <h3>Average daily macros</h3>
           <div className="adm-m4">
-            <div className="adm-metric"><span>Calories</span><b className="cal">{stats.averageCalories}</b></div>
-            <div className="adm-metric"><span>Protein</span><b className="pro">{stats.averageProtein}g</b></div>
-            <div className="adm-metric"><span>Carbs</span><b className="car">{stats.averageCarbs}g</b></div>
-            <div className="adm-metric"><span>Fats</span><b className="fat">{stats.averageFats}g</b></div>
+            <div className="adm-metric">
+              <span>Calories</span>
+              <b className="cal">{stats.averageCalories}</b>
+            </div>
+            <div className="adm-metric">
+              <span>Protein</span>
+              <b className="pro">{stats.averageProtein}g</b>
+            </div>
+            <div className="adm-metric">
+              <span>Carbs</span>
+              <b className="car">{stats.averageCarbs}g</b>
+            </div>
+            <div className="adm-metric">
+              <span>Fats</span>
+              <b className="fat">{stats.averageFats}g</b>
+            </div>
           </div>
         </div>
 
@@ -192,16 +294,39 @@ export default function UserDetailPage() {
           <div className="adm-m4">
             <div className="adm-metric">
               <span>Active split</span>
-              <b>{activeSplit?.sourceTemplateName || (activeSplit ? "Custom" : "None selected")}</b>
+              <b>
+                {activeSplit?.sourceTemplateName ||
+                  (activeSplit ? "Custom" : "None selected")}
+              </b>
             </div>
-            <div className="adm-metric"><span>Calorie goal</span><b className="cal">{userData.macroGoals?.calories ?? "—"}</b></div>
-            <div className="adm-metric"><span>Protein goal</span><b className="pro">{userData.macroGoals?.protein != null ? `${userData.macroGoals.protein}g` : "—"}</b></div>
-            <div className="adm-metric"><span>Target weight</span><b>{userData.targetWeight != null ? `${userData.targetWeight} kg` : "—"}</b></div>
+            <div className="adm-metric">
+              <span>Calorie goal</span>
+              <b className="cal">{userData.macroGoals?.calories ?? "—"}</b>
+            </div>
+            <div className="adm-metric">
+              <span>Protein goal</span>
+              <b className="pro">
+                {userData.macroGoals?.protein != null
+                  ? `${userData.macroGoals.protein}g`
+                  : "—"}
+              </b>
+            </div>
+            <div className="adm-metric">
+              <span>Target weight</span>
+              <b>
+                {userData.targetWeight != null
+                  ? `${userData.targetWeight} kg`
+                  : "—"}
+              </b>
+            </div>
           </div>
           {activeSplit && (
             <p className="adm-sub" style={{ marginTop: 10 }}>
               {Object.entries(activeSplit.days)
-                .map(([day, groups]) => `${day}: ${groups.length === 1 && groups[0] === "Rest Day" ? "Rest" : groups.join(" / ")}`)
+                .map(
+                  ([day, groups]) =>
+                    `${day}: ${groups.length === 1 && groups[0] === "Rest Day" ? "Rest" : groups.join(" / ")}`,
+                )
                 .join(" · ")}
             </p>
           )}
@@ -209,15 +334,33 @@ export default function UserDetailPage() {
 
         {/* Charts */}
         {dailyLogs.length > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" style={{ marginBottom: 28 }}>
+          <div
+            className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+            style={{ marginBottom: 28 }}
+          >
             {/* Calories chart */}
             <div className="adm-card adm-sec">
               <h3>Calorie trend (30 days)</h3>
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={getChartData()}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={chrome.grid} vertical={false} />
-                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: chrome.tick }} stroke={chrome.axis} tickLine={false} />
-                  <YAxis tick={{ fontSize: 10, fill: chrome.tick }} stroke={chrome.axis} tickLine={false} axisLine={false} width={40} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke={chrome.grid}
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="date"
+                    tick={{ fontSize: 10, fill: chrome.tick }}
+                    stroke={chrome.axis}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 10, fill: chrome.tick }}
+                    stroke={chrome.axis}
+                    tickLine={false}
+                    axisLine={false}
+                    width={40}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: chrome.tooltipBg,
@@ -228,7 +371,14 @@ export default function UserDetailPage() {
                       fontWeight: 400,
                     }}
                   />
-                  <Line type="monotone" dataKey="calories" stroke={chrome.cal} strokeWidth={2} dot={{ fill: chrome.cal, strokeWidth: 0, r: 3 }} activeDot={{ r: 4 }} />
+                  <Line
+                    type="monotone"
+                    dataKey="calories"
+                    stroke={chrome.cal}
+                    strokeWidth={2}
+                    dot={{ fill: chrome.cal, strokeWidth: 0, r: 3 }}
+                    activeDot={{ r: 4 }}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -238,9 +388,24 @@ export default function UserDetailPage() {
               <h3>Macros distribution (30 days)</h3>
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={getChartData()}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={chrome.grid} vertical={false} />
-                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: chrome.tick }} stroke={chrome.axis} tickLine={false} />
-                  <YAxis tick={{ fontSize: 10, fill: chrome.tick }} stroke={chrome.axis} tickLine={false} axisLine={false} width={40} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke={chrome.grid}
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="date"
+                    tick={{ fontSize: 10, fill: chrome.tick }}
+                    stroke={chrome.axis}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 10, fill: chrome.tick }}
+                    stroke={chrome.axis}
+                    tickLine={false}
+                    axisLine={false}
+                    width={40}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: chrome.tooltipBg,
@@ -252,8 +417,16 @@ export default function UserDetailPage() {
                     }}
                   />
                   <Legend wrapperStyle={{ paddingTop: 14, fontSize: 12 }} />
-                  <Bar dataKey="protein" fill={chrome.pro} radius={[2, 2, 0, 0]} />
-                  <Bar dataKey="carbs" fill={chrome.car} radius={[2, 2, 0, 0]} />
+                  <Bar
+                    dataKey="protein"
+                    fill={chrome.pro}
+                    radius={[2, 2, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="carbs"
+                    fill={chrome.car}
+                    radius={[2, 2, 0, 0]}
+                  />
                   <Bar dataKey="fats" fill={chrome.fat} radius={[2, 2, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -266,9 +439,7 @@ export default function UserDetailPage() {
           <h3>Daily logs history</h3>
 
           {dailyLogs.length === 0 ? (
-            <div className="adm-empty">
-              {I.note} No logs yet for this user.
-            </div>
+            <div className="adm-empty">{I.note} No logs yet for this user.</div>
           ) : (
             <div className="adm-logs">
               {dailyLogs.map((log) => (
@@ -298,27 +469,56 @@ export default function UserDetailPage() {
                           day: "numeric",
                         })}
                       </p>
-                      <p className="adm-log-sub">{log.meals.length} meals logged</p>
+                      <p className="adm-log-sub">
+                        {log.meals.length} meals logged
+                      </p>
                     </div>
                     <div className="adm-log-grid">
-                      <div><span>Cals</span><b className="cal">{log.totalMacros?.calories || 0}</b></div>
-                      <div><span>Pro</span><b className="pro">{log.totalMacros?.protein || 0}g</b></div>
-                      <div><span>Carbs</span><b className="car">{log.totalMacros?.carbs || 0}g</b></div>
-                      <div><span>Fats</span><b className="fat">{log.totalMacros?.fats || 0}g</b></div>
+                      <div>
+                        <span>Cals</span>
+                        <b className="cal">{log.totalMacros?.calories || 0}</b>
+                      </div>
+                      <div>
+                        <span>Pro</span>
+                        <b className="pro">{log.totalMacros?.protein || 0}g</b>
+                      </div>
+                      <div>
+                        <span>Carbs</span>
+                        <b className="car">{log.totalMacros?.carbs || 0}g</b>
+                      </div>
+                      <div>
+                        <span>Fats</span>
+                        <b className="fat">{log.totalMacros?.fats || 0}g</b>
+                      </div>
                     </div>
                   </div>
 
                   {/* Expanded meal details */}
                   {selectedLog?._id === log._id && (
-                    <div className="mt-5 pt-5" style={{ borderTop: "1px solid var(--line)" }}>
-                      <h4 style={{ fontFamily: "var(--font-mono)", fontSize: 11, fontWeight: 500, letterSpacing: ".06em", textTransform: "uppercase", color: "var(--t3)", margin: "0 0 12px" }}>
+                    <div
+                      className="mt-5 pt-5"
+                      style={{ borderTop: "1px solid var(--line)" }}
+                    >
+                      <h4
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          fontSize: 11,
+                          fontWeight: 500,
+                          letterSpacing: ".06em",
+                          textTransform: "uppercase",
+                          color: "var(--t3)",
+                          margin: "0 0 12px",
+                        }}
+                      >
                         Meals breakdown
                       </h4>
                       <div>
                         {log.meals.map((mealEntry, idx) => (
                           <div key={idx} className="adm-meal">
                             <div>
-                              <b>{mealEntry.mealName || mealEntry.meal?.name}</b>
+                              <b>
+                                {mealEntry.mealName || mealEntry.meal?.name}
+                              </b>
                               <p>
                                 {mealEntry.mealType.charAt(0).toUpperCase() +
                                   mealEntry.mealType.slice(1)}{" "}
@@ -326,10 +526,18 @@ export default function UserDetailPage() {
                               </p>
                             </div>
                             <div className="adm-meal-v">
-                              <span className="cal">{mealEntry.macros?.calories || 0} cal</span>
-                              <span className="pro">{mealEntry.macros?.protein || 0}g P</span>
-                              <span className="car">{mealEntry.macros?.carbs || 0}g C</span>
-                              <span className="fat">{mealEntry.macros?.fats || 0}g F</span>
+                              <span className="cal">
+                                {mealEntry.macros?.calories || 0} cal
+                              </span>
+                              <span className="pro">
+                                {mealEntry.macros?.protein || 0}g P
+                              </span>
+                              <span className="car">
+                                {mealEntry.macros?.carbs || 0}g C
+                              </span>
+                              <span className="fat">
+                                {mealEntry.macros?.fats || 0}g F
+                              </span>
                             </div>
                           </div>
                         ))}

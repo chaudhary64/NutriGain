@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
-import WorkoutTemplate, { TEMPLATE_DAY_KEYS, TEMPLATE_MUSCLE_GROUP_OPTIONS, toPlainDays } from "@/models/WorkoutTemplate";
+import WorkoutTemplate, {
+  TEMPLATE_DAY_KEYS,
+  TEMPLATE_MUSCLE_GROUP_OPTIONS,
+  toPlainDays,
+} from "@/models/WorkoutTemplate";
 import UserSchedule from "@/models/UserSchedule";
 import { withAuth } from "@/lib/auth";
 import { isValidObjectId } from "@/lib/validation";
@@ -24,26 +28,24 @@ function validateDaysUpdate(raw) {
 }
 
 // GET one template
-export const GET = withAuth(
-  async (request, user, { params }) => {
-    const { id } = await params;
-    if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid template id" }, { status: 400 });
-    }
-
-    await dbConnect();
-    const template = await WorkoutTemplate.findById(id).lean();
-    if (!template) {
-      return NextResponse.json({ error: "Template not found" }, { status: 404 });
-    }
-
-    // .lean() returns days as a plain object; non-lean as a Map — handle both.
-    return NextResponse.json({
-      ...template,
-      days: toPlainDays(template.days),
-    });
+export const GET = withAuth(async (request, user, { params }) => {
+  const { id } = await params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json({ error: "Invalid template id" }, { status: 400 });
   }
-);
+
+  await dbConnect();
+  const template = await WorkoutTemplate.findById(id).lean();
+  if (!template) {
+    return NextResponse.json({ error: "Template not found" }, { status: 404 });
+  }
+
+  // .lean() returns days as a plain object; non-lean as a Map — handle both.
+  return NextResponse.json({
+    ...template,
+    days: toPlainDays(template.days),
+  });
+});
 
 // PUT — update a template (admin only). Users who forked it keep their copy;
 // their sourceTemplateName persists as provenance only.
@@ -51,7 +53,10 @@ export const PUT = withAuth(
   async (request, user, { params }) => {
     const { id } = await params;
     if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid template id" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid template id" },
+        { status: 400 },
+      );
     }
 
     const body = await request.json().catch(() => ({}));
@@ -59,14 +64,21 @@ export const PUT = withAuth(
     if (body.name !== undefined) {
       const name = typeof body.name === "string" ? body.name.trim() : "";
       if (name.length < 2 || name.length > 40) {
-        return NextResponse.json({ error: "name must be 2-40 characters" }, { status: 400 });
+        return NextResponse.json(
+          { error: "name must be 2-40 characters" },
+          { status: 400 },
+        );
       }
       update.name = name;
     }
     if (body.description !== undefined) {
-      const description = typeof body.description === "string" ? body.description.trim() : "";
+      const description =
+        typeof body.description === "string" ? body.description.trim() : "";
       if (description.length > 140) {
-        return NextResponse.json({ error: "description must be at most 140 characters" }, { status: 400 });
+        return NextResponse.json(
+          { error: "description must be at most 140 characters" },
+          { status: 400 },
+        );
       }
       update.description = description;
     }
@@ -75,7 +87,7 @@ export const PUT = withAuth(
       if (!days) {
         return NextResponse.json(
           { error: "each day needs 1-4 muscle groups from the allowed list" },
-          { status: 400 }
+          { status: 400 },
         );
       }
       update.days = days;
@@ -90,24 +102,41 @@ export const PUT = withAuth(
     await dbConnect();
 
     if (update.name) {
-      const duplicate = await WorkoutTemplate.findOne({ name: update.name, _id: { $ne: id } });
+      const duplicate = await WorkoutTemplate.findOne({
+        name: update.name,
+        _id: { $ne: id },
+      });
       if (duplicate) {
-        return NextResponse.json({ error: `A template named "${update.name}" already exists` }, { status: 409 });
+        return NextResponse.json(
+          { error: `A template named "${update.name}" already exists` },
+          { status: 409 },
+        );
       }
     }
 
-    const template = await WorkoutTemplate.findByIdAndUpdate(id, update, { new: true });
+    const template = await WorkoutTemplate.findByIdAndUpdate(id, update, {
+      new: true,
+    });
     if (!template) {
-      return NextResponse.json({ error: "Template not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Template not found" },
+        { status: 404 },
+      );
     }
 
     if (update.isDefault === true) {
-      await WorkoutTemplate.updateMany({ _id: { $ne: id } }, { $set: { isDefault: false } });
+      await WorkoutTemplate.updateMany(
+        { _id: { $ne: id } },
+        { $set: { isDefault: false } },
+      );
     }
 
-    return NextResponse.json({ ...template.toObject(), days: toPlainDays(template.days) });
+    return NextResponse.json({
+      ...template.toObject(),
+      days: toPlainDays(template.days),
+    });
   },
-  { admin: true }
+  { admin: true },
 );
 
 // DELETE — remove a template (admin only). Forked user schedules keep their
@@ -116,22 +145,28 @@ export const DELETE = withAuth(
   async (request, user, { params }) => {
     const { id } = await params;
     if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid template id" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid template id" },
+        { status: 400 },
+      );
     }
 
     await dbConnect();
 
     const template = await WorkoutTemplate.findByIdAndDelete(id);
     if (!template) {
-      return NextResponse.json({ error: "Template not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Template not found" },
+        { status: 404 },
+      );
     }
 
     await UserSchedule.updateMany(
       { sourceTemplateId: id },
-      { $set: { sourceTemplateId: null, sourceTemplateName: null } }
+      { $set: { sourceTemplateId: null, sourceTemplateName: null } },
     );
 
     return NextResponse.json({ ok: true });
   },
-  { admin: true }
+  { admin: true },
 );

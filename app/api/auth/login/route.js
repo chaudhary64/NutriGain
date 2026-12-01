@@ -1,10 +1,10 @@
-import bcrypt from 'bcryptjs';
-import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import User from '@/models/User';
-import { signToken, tokenCookieOptions } from '@/lib/auth';
-import { checkRateLimit } from '@/lib/rate-limit';
-import { validateLogin } from '@/lib/validation';
+import bcrypt from "bcryptjs";
+import { NextResponse } from "next/server";
+import dbConnect from "@/lib/mongodb";
+import User from "@/models/User";
+import { signToken, tokenCookieOptions } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { validateLogin } from "@/lib/validation";
 
 export async function POST(request) {
   try {
@@ -12,18 +12,21 @@ export async function POST(request) {
 
     const [validationErrors, { email, password }] = validateLogin(body);
     if (validationErrors.length > 0) {
-      return NextResponse.json({ error: validationErrors[0], errors: validationErrors }, { status: 400 });
+      return NextResponse.json(
+        { error: validationErrors[0], errors: validationErrors },
+        { status: 400 },
+      );
     }
 
     // Rate limit by IP + email before touching bcrypt or the DB.
     const rateLimit = checkRateLimit(request, email);
     if (!rateLimit.allowed) {
       return NextResponse.json(
-        { error: 'Too many login attempts. Please try again later.' },
+        { error: "Too many login attempts. Please try again later." },
         {
           status: 429,
-          headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
-        }
+          headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+        },
       );
     }
 
@@ -31,10 +34,15 @@ export async function POST(request) {
 
     const user = await User.findOne({ email });
 
-    const isPasswordValid = user ? await bcrypt.compare(password, user.password) : false;
+    const isPasswordValid = user
+      ? await bcrypt.compare(password, user.password)
+      : false;
 
     if (!user || !isPasswordValid) {
-      return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
+      return NextResponse.json(
+        { error: "Invalid credentials" },
+        { status: 401 },
+      );
     }
 
     const token = await signToken(user);
@@ -51,23 +59,26 @@ export async function POST(request) {
           createdAt: user.createdAt || null,
         },
       },
-      { status: 200 }
+      { status: 200 },
     );
 
-    response.cookies.set('token', token, tokenCookieOptions());
+    response.cookies.set("token", token, tokenCookieOptions());
     // Carry the account's theme into the next document request so the first
     // paint after signing in is already in it, on this browser too.
-    if (user.theme === 'light' || user.theme === 'dark') {
-      response.cookies.set('ng_theme', user.theme, {
-        path: '/',
+    if (user.theme === "light" || user.theme === "dark") {
+      response.cookies.set("ng_theme", user.theme, {
+        path: "/",
         maxAge: 365 * 24 * 60 * 60,
-        sameSite: 'lax',
+        sameSite: "lax",
       });
     }
 
     return response;
   } catch (error) {
-    console.error('Login error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    console.error("Login error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

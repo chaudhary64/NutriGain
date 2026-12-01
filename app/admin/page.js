@@ -5,12 +5,18 @@ import { useAuth } from "@/context/AuthContext";
 import AdminConsoleSkeleton from "@/components/AdminSkeleton";
 import { useRouter } from "next/navigation";
 
-import { MICRO_KEYS, MICRO_NUTRIENTS, MICRO_SOURCES, MICRO_BASES } from "@/lib/micros";
+import {
+  MICRO_KEYS,
+  MICRO_NUTRIENTS,
+  MICRO_SOURCES,
+  MICRO_BASES,
+} from "@/lib/micros";
 import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "@/lib/constants";
 import "./admin.css";
 
 /** One blank field per tracked nutrient — an admin fills only what a source reported. */
-const emptyMicroValues = () => Object.fromEntries(MICRO_KEYS.map((key) => [key, ""]));
+const emptyMicroValues = () =>
+  Object.fromEntries(MICRO_KEYS.map((key) => [key, ""]));
 
 const MICRO_SOURCE_LABEL = {
   usda: "USDA FoodData Central",
@@ -45,25 +51,129 @@ const fmtLoggedDay = (value) => {
 /* Meridian stroke icons */
 const I = {
   utensils: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+      <path d="M7 2v20" />
+      <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+    </svg>
   ),
   dumbbell: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+    </svg>
   ),
   users: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
   ),
   pencil: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      <path d="m15 5 4 4" />
+    </svg>
   ),
   trash: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 6h18" />
+      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+      <line x1="10" x2="10" y1="11" y2="17" />
+      <line x1="14" x2="14" y1="11" y2="17" />
+    </svg>
   ),
   x: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 18L18 6M6 6l12 12" />
+    </svg>
   ),
   calendar: (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 2v4" />
+      <path d="M16 2v4" />
+      <rect width="18" height="18" x="3" y="4" rx="2" />
+      <path d="M3 10h18" />
+    </svg>
   ),
 };
 
@@ -207,7 +317,10 @@ export default function AdminPage() {
 
     /* Only fields that were actually filled go up. An empty field means the
        source didn't report that nutrient, which is not the same as zero. */
-    const microValues = MICRO_KEYS.map((key) => ({ key, raw: formData.micros[key] }))
+    const microValues = MICRO_KEYS.map((key) => ({
+      key,
+      raw: formData.micros[key],
+    }))
       // Whitespace is still an empty field: Number(' ') is 0, and saving it as a
       // measured zero would claim the source reported none of that nutrient.
       .filter(({ raw }) => String(raw ?? "").trim() !== "")
@@ -264,7 +377,8 @@ export default function AdminPage() {
     const storedMicros = meal.micros || {};
     const microValues = emptyMicroValues();
     for (const value of storedMicros.values || []) {
-      if (value?.key in microValues) microValues[value.key] = String(value.amount);
+      if (value?.key in microValues)
+        microValues[value.key] = String(value.amount);
     }
     setFormData({
       name: meal.name,
@@ -283,7 +397,10 @@ export default function AdminPage() {
 
     // Scroll to the form once it renders
     setTimeout(() => {
-      mealFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      mealFormRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
     }, 100);
   };
 
@@ -359,7 +476,10 @@ export default function AdminPage() {
 
     // Scroll to the form once it renders
     setTimeout(() => {
-      exerciseFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      exerciseFormRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
     }, 100);
   };
 
@@ -409,7 +529,12 @@ export default function AdminPage() {
       name: tpl.name,
       description: tpl.description || "",
       isDefault: !!tpl.isDefault,
-      days: Object.fromEntries(TEMPLATE_DAYS.map((d) => [d, tpl.days?.[d]?.length ? tpl.days[d] : ["Rest Day"]])),
+      days: Object.fromEntries(
+        TEMPLATE_DAYS.map((d) => [
+          d,
+          tpl.days?.[d]?.length ? tpl.days[d] : ["Rest Day"],
+        ]),
+      ),
     });
     setShowTemplateForm(true);
   };
@@ -426,12 +551,14 @@ export default function AdminPage() {
         days: editingTemplate.days,
       };
       const res = await fetch(
-        editingTemplate._id ? `/api/workout-templates/${editingTemplate._id}` : "/api/workout-templates",
+        editingTemplate._id
+          ? `/api/workout-templates/${editingTemplate._id}`
+          : "/api/workout-templates",
         {
           method: editingTemplate._id ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
-        }
+        },
       );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -450,9 +577,16 @@ export default function AdminPage() {
   };
 
   const handleDeleteTemplate = async (tpl) => {
-    if (!window.confirm(`Delete the "${tpl.name}" template? Users who forked it keep their copy.`)) return;
+    if (
+      !window.confirm(
+        `Delete the "${tpl.name}" template? Users who forked it keep their copy.`,
+      )
+    )
+      return;
     try {
-      const res = await fetch(`/api/workout-templates/${tpl._id}`, { method: "DELETE" });
+      const res = await fetch(`/api/workout-templates/${tpl._id}`, {
+        method: "DELETE",
+      });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         alert(data.error || "Failed to delete template");
@@ -498,13 +632,15 @@ export default function AdminPage() {
 
   return (
     <>
-
       <div className="adm ng-container py-8">
         {/* Page header */}
         <div className="adm-head">
           <p className="adm-crumb">Admin</p>
           <h1 className="adm-h1">Console</h1>
-          <p className="adm-sub">Manage the meal database, exercise library, split templates, and users.</p>
+          <p className="adm-sub">
+            Manage the meal database, exercise library, split templates, and
+            users.
+          </p>
         </div>
 
         {/* Tabs */}
@@ -524,7 +660,9 @@ export default function AdminPage() {
               <span className="adm-tab-ico">{tab.icon}</span>
               <span>
                 <span className="adm-tab-name">{tab.name}</span>
-                <span className="adm-tab-sub" style={{ display: "block" }}>{tab.sub}</span>
+                <span className="adm-tab-sub" style={{ display: "block" }}>
+                  {tab.sub}
+                </span>
               </span>
             </button>
           ))}
@@ -545,7 +683,10 @@ export default function AdminPage() {
                 ranked by how many logged entries they affect. */}
             {coverage && (
               <>
-                <div className="adm-sec" style={{ marginTop: 0, marginBottom: 12 }}>
+                <div
+                  className="adm-sec"
+                  style={{ marginTop: 0, marginBottom: 12 }}
+                >
                   <div>
                     <h2>Micro coverage</h2>
                     <p>
@@ -556,7 +697,8 @@ export default function AdminPage() {
                   </div>
                   {coverage.totals.missing > 0 && (
                     <span className="adm-chip" style={{ whiteSpace: "nowrap" }}>
-                      {coverage.totals.entriesAffected.toLocaleString()} entries affected
+                      {coverage.totals.entriesAffected.toLocaleString()} entries
+                      affected
                     </span>
                   )}
                 </div>
@@ -577,22 +719,33 @@ export default function AdminPage() {
                         {coverage.queue.map(({ meal, entries, lastLogged }) => (
                           <tr key={meal._id}>
                             <td>
-                              <span className="tname">{toTitleCase(meal.name)}</span>
+                              <span className="tname">
+                                {toTitleCase(meal.name)}
+                              </span>
                             </td>
-                            <td className="hidden sm:table-cell">{meal.servingSize}</td>
+                            <td className="hidden sm:table-cell">
+                              {meal.servingSize}
+                            </td>
                             <td>
                               <span className="tnum">{entries}</span>
                               <span className="tunit">
                                 {entries === 1 ? "entry" : "entries"}
                               </span>
                             </td>
-                            <td className="hidden md:table-cell">{fmtLoggedDay(lastLogged)}</td>
+                            <td className="hidden md:table-cell">
+                              {fmtLoggedDay(lastLogged)}
+                            </td>
                             <td style={{ textAlign: "right" }}>
                               <button
                                 type="button"
                                 onClick={() => handleEdit(meal)}
                                 className="adm-ghost"
-                                style={{ height: 30, padding: "0 12px", fontSize: 12, whiteSpace: "nowrap" }}
+                                style={{
+                                  height: 30,
+                                  padding: "0 12px",
+                                  fontSize: 12,
+                                  whiteSpace: "nowrap",
+                                }}
                                 title={`Add micronutrients for ${meal.name}`}
                               >
                                 Add micros
@@ -611,7 +764,11 @@ export default function AdminPage() {
               <div ref={mealFormRef} className="adm-card adm-form">
                 <div className="flex items-center justify-between mb-5">
                   <h3>{editingMeal ? "Edit meal" : "Add new meal"}</h3>
-                  <button onClick={resetForm} className="adm-icon" aria-label="Close form">
+                  <button
+                    onClick={resetForm}
+                    className="adm-icon"
+                    aria-label="Close form"
+                  >
                     {I.x}
                   </button>
                 </div>
@@ -624,7 +781,9 @@ export default function AdminPage() {
                         type="text"
                         placeholder="e.g. Grilled Chicken"
                         value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, name: e.target.value })
+                        }
                         className="adm-in"
                         required
                       />
@@ -634,7 +793,9 @@ export default function AdminPage() {
                       <label className="adm-lbl">Category</label>
                       <select
                         value={formData.category}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, category: e.target.value })
+                        }
                         className="adm-in"
                       >
                         <option value="breakfast">Breakfast</option>
@@ -652,7 +813,12 @@ export default function AdminPage() {
                         type="text"
                         placeholder="e.g. 100g"
                         value={formData.servingSize}
-                        onChange={(e) => setFormData({ ...formData, servingSize: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            servingSize: e.target.value,
+                          })
+                        }
                         className="adm-in"
                       />
                     </div>
@@ -662,7 +828,9 @@ export default function AdminPage() {
                         type="number"
                         step="0.1"
                         value={formData.calories}
-                        onChange={(e) => setFormData({ ...formData, calories: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, calories: e.target.value })
+                        }
                         className="adm-in"
                         required
                       />
@@ -673,7 +841,9 @@ export default function AdminPage() {
                         type="number"
                         step="0.1"
                         value={formData.protein}
-                        onChange={(e) => setFormData({ ...formData, protein: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, protein: e.target.value })
+                        }
                         className="adm-in"
                         required
                       />
@@ -687,7 +857,9 @@ export default function AdminPage() {
                           placeholder="C"
                           value={formData.carbs}
                           title="Carbs"
-                          onChange={(e) => setFormData({ ...formData, carbs: e.target.value })}
+                          onChange={(e) =>
+                            setFormData({ ...formData, carbs: e.target.value })
+                          }
                           className="adm-in"
                           style={{ textAlign: "center" }}
                           required
@@ -698,7 +870,9 @@ export default function AdminPage() {
                           placeholder="F"
                           value={formData.fats}
                           title="Fats"
-                          onChange={(e) => setFormData({ ...formData, fats: e.target.value })}
+                          onChange={(e) =>
+                            setFormData({ ...formData, fats: e.target.value })
+                          }
                           className="adm-in"
                           style={{ textAlign: "center" }}
                           required
@@ -707,19 +881,46 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  <div style={{ borderTop: "1px solid var(--line)", paddingTop: 18 }}>
-                    <div className="flex items-start justify-between mb-4" style={{ gap: 12, flexWrap: "wrap" }}>
+                  <div
+                    style={{
+                      borderTop: "1px solid var(--line)",
+                      paddingTop: 18,
+                    }}
+                  >
+                    <div
+                      className="flex items-start justify-between mb-4"
+                      style={{ gap: 12, flexWrap: "wrap" }}
+                    >
                       <div>
-                        <label className="adm-lbl" style={{ marginBottom: 2 }}>Micronutrients (optional)</label>
-                        <p style={{ fontSize: 12, fontWeight: 400, color: "var(--t2)", margin: 0, maxWidth: "60ch" }}>
-                          Leave a field empty if the source didn&apos;t measure it — empty is not zero.
+                        <label className="adm-lbl" style={{ marginBottom: 2 }}>
+                          Micronutrients (optional)
+                        </label>
+                        <p
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 400,
+                            color: "var(--t2)",
+                            margin: 0,
+                            maxWidth: "60ch",
+                          }}
+                        >
+                          Leave a field empty if the source didn&apos;t measure
+                          it — empty is not zero.
                         </p>
                       </div>
-                      <label className={`adm-check ${formData.microVerified ? "on" : ""}`} style={{ width: "fit-content" }}>
+                      <label
+                        className={`adm-check ${formData.microVerified ? "on" : ""}`}
+                        style={{ width: "fit-content" }}
+                      >
                         <input
                           type="checkbox"
                           checked={formData.microVerified}
-                          onChange={(e) => setFormData({ ...formData, microVerified: e.target.checked })}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              microVerified: e.target.checked,
+                            })
+                          }
                         />
                         Verified
                       </label>
@@ -731,7 +932,8 @@ export default function AdminPage() {
                         return (
                           <div key={key}>
                             <label className="adm-lbl" htmlFor={`micro-${key}`}>
-                              {nutrient.label} ({nutrient.unit === "ug" ? "µg" : nutrient.unit})
+                              {nutrient.label} (
+                              {nutrient.unit === "ug" ? "µg" : nutrient.unit})
                             </label>
                             <input
                               id={`micro-${key}`}
@@ -742,7 +944,10 @@ export default function AdminPage() {
                               onChange={(e) =>
                                 setFormData({
                                   ...formData,
-                                  micros: { ...formData.micros, [key]: e.target.value },
+                                  micros: {
+                                    ...formData.micros,
+                                    [key]: e.target.value,
+                                  },
                                 })
                               }
                               className="adm-in"
@@ -753,14 +958,24 @@ export default function AdminPage() {
                       })}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4" style={{ marginTop: 16 }}>
+                    <div
+                      className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                      style={{ marginTop: 16 }}
+                    >
                       <div>
-                        <label className="adm-lbl" htmlFor="micro-source">Source</label>
+                        <label className="adm-lbl" htmlFor="micro-source">
+                          Source
+                        </label>
                         <select
                           id="micro-source"
                           className="adm-in"
                           value={formData.microSource}
-                          onChange={(e) => setFormData({ ...formData, microSource: e.target.value })}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              microSource: e.target.value,
+                            })
+                          }
                         >
                           {MICRO_SOURCES.map((source) => (
                             <option key={source} value={source}>
@@ -770,12 +985,19 @@ export default function AdminPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="adm-lbl" htmlFor="micro-basis">Amounts are per</label>
+                        <label className="adm-lbl" htmlFor="micro-basis">
+                          Amounts are per
+                        </label>
                         <select
                           id="micro-basis"
                           className="adm-in"
                           value={formData.microBasis}
-                          onChange={(e) => setFormData({ ...formData, microBasis: e.target.value })}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              microBasis: e.target.value,
+                            })
+                          }
                         >
                           {MICRO_BASES.map((basis) => (
                             <option key={basis} value={basis}>
@@ -794,15 +1016,23 @@ export default function AdminPage() {
                             color: "var(--t2)",
                           }}
                         >
-                          Per-100 g amounts are converted with the serving size above, so that
-                          field has to state grams (e.g. &ldquo;250 g&rdquo;).
+                          Per-100 g amounts are converted with the serving size
+                          above, so that field has to state grams (e.g.
+                          &ldquo;250 g&rdquo;).
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="pt-4 flex justify-end gap-3" style={{ borderTop: "1px solid var(--line)" }}>
-                    <button type="button" onClick={resetForm} className="adm-ghost">
+                  <div
+                    className="pt-4 flex justify-end gap-3"
+                    style={{ borderTop: "1px solid var(--line)" }}
+                  >
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="adm-ghost"
+                    >
                       Cancel
                     </button>
                     <button type="submit" className="adm-btn">
@@ -832,37 +1062,76 @@ export default function AdminPage() {
                     <tr key={meal._id}>
                       <td>
                         <div className="flex flex-col">
-                          <span className="tname">{toTitleCase(meal.name)}</span>
+                          <span className="tname">
+                            {toTitleCase(meal.name)}
+                          </span>
                           {/* Mobile only details */}
                           <div className="sm:hidden mt-2 flex flex-col gap-1.5">
                             <span style={{ fontSize: 12 }}>
-                              {meal.servingSize} • <span className="tnum">{meal.macros.calories}</span><span className="tunit">kcal</span>
+                              {meal.servingSize} •{" "}
+                              <span className="tnum">
+                                {meal.macros.calories}
+                              </span>
+                              <span className="tunit">kcal</span>
                             </span>
                             <div className="flex gap-1.5 flex-wrap">
-                              <span className="adm-chip pro">P: {meal.macros.protein}g</span>
-                              <span className="adm-chip car">C: {meal.macros.carbs}g</span>
-                              <span className="adm-chip fat">F: {meal.macros.fats}g</span>
+                              <span className="adm-chip pro">
+                                P: {meal.macros.protein}g
+                              </span>
+                              <span className="adm-chip car">
+                                C: {meal.macros.carbs}g
+                              </span>
+                              <span className="adm-chip fat">
+                                F: {meal.macros.fats}g
+                              </span>
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="hidden sm:table-cell">{meal.servingSize}</td>
+                      <td className="hidden sm:table-cell">
+                        {meal.servingSize}
+                      </td>
                       <td className="hidden sm:table-cell">
                         <span className="tnum">{meal.macros.calories}</span>
                         <span className="tunit">kcal</span>
                       </td>
-                      <td className="hidden md:table-cell"><span className="adm-chip pro">{meal.macros.protein}g</span></td>
-                      <td className="hidden md:table-cell"><span className="adm-chip car">{meal.macros.carbs}g</span></td>
-                      <td className="hidden md:table-cell"><span className="adm-chip fat">{meal.macros.fats}g</span></td>
+                      <td className="hidden md:table-cell">
+                        <span className="adm-chip pro">
+                          {meal.macros.protein}g
+                        </span>
+                      </td>
+                      <td className="hidden md:table-cell">
+                        <span className="adm-chip car">
+                          {meal.macros.carbs}g
+                        </span>
+                      </td>
+                      <td className="hidden md:table-cell">
+                        <span className="adm-chip fat">
+                          {meal.macros.fats}g
+                        </span>
+                      </td>
                       <td className="hidden lg:table-cell">
-                        <span className={`adm-cat ${meal.category}`}><i />{meal.category}</span>
+                        <span className={`adm-cat ${meal.category}`}>
+                          <i />
+                          {meal.category}
+                        </span>
                       </td>
                       <td style={{ textAlign: "right" }}>
                         <div className="flex items-center justify-end gap-2">
-                          <button onClick={() => handleEdit(meal)} className="adm-icon" title="Edit meal" aria-label={`Edit ${meal.name}`}>
+                          <button
+                            onClick={() => handleEdit(meal)}
+                            className="adm-icon"
+                            title="Edit meal"
+                            aria-label={`Edit ${meal.name}`}
+                          >
                             {I.pencil}
                           </button>
-                          <button onClick={() => handleDelete(meal._id)} className="adm-icon danger" title="Delete meal" aria-label={`Delete ${meal.name}`}>
+                          <button
+                            onClick={() => handleDelete(meal._id)}
+                            className="adm-icon danger"
+                            title="Delete meal"
+                            aria-label={`Delete ${meal.name}`}
+                          >
                             {I.trash}
                           </button>
                         </div>
@@ -870,7 +1139,11 @@ export default function AdminPage() {
                     </tr>
                   ))}
                   {meals.length === 0 && (
-                    <tr><td colSpan="8" className="adm-empty">No meals in the database yet.</td></tr>
+                    <tr>
+                      <td colSpan="8" className="adm-empty">
+                        No meals in the database yet.
+                      </td>
+                    </tr>
                   )}
                 </tbody>
               </table>
@@ -885,7 +1158,10 @@ export default function AdminPage() {
             <div className="adm-sec" style={{ marginTop: 0, marginBottom: 18 }}>
               <div>
                 <h2>Split templates</h2>
-                <p>Curated training splits users can adopt, then customize freely — their fork is their own.</p>
+                <p>
+                  Curated training splits users can adopt, then customize freely
+                  — their fork is their own.
+                </p>
               </div>
               {!showTemplateForm && (
                 <button onClick={openNewTemplate} className="adm-btn">
@@ -897,37 +1173,104 @@ export default function AdminPage() {
             {!showTemplateForm && (
               <div style={{ display: "grid", gap: 14 }}>
                 {templates.map((tpl) => (
-                  <div key={tpl._id} className="adm-card" style={{ padding: 18 }}>
-                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                  <div
+                    key={tpl._id}
+                    className="adm-card"
+                    style={{ padding: 18 }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        justifyContent: "space-between",
+                        gap: 12,
+                        flexWrap: "wrap",
+                      }}
+                    >
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                          <h3 style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-.02em", color: "var(--t1)", margin: 0 }}>{tpl.name}</h3>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 8,
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <h3
+                            style={{
+                              fontSize: 15,
+                              fontWeight: 600,
+                              letterSpacing: "-.02em",
+                              color: "var(--t1)",
+                              margin: 0,
+                            }}
+                          >
+                            {tpl.name}
+                          </h3>
                           {tpl.isDefault && (
-                            <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, fontWeight: 500, letterSpacing: ".06em", textTransform: "uppercase", color: "var(--t2)", background: "var(--sunken)", border: "1px solid var(--line)", padding: "3px 8px", borderRadius: 6 }}>
+                            <span
+                              style={{
+                                fontFamily: "var(--font-mono)",
+                                fontSize: 10,
+                                fontWeight: 500,
+                                letterSpacing: ".06em",
+                                textTransform: "uppercase",
+                                color: "var(--t2)",
+                                background: "var(--sunken)",
+                                border: "1px solid var(--line)",
+                                padding: "3px 8px",
+                                borderRadius: 6,
+                              }}
+                            >
                               Default
                             </span>
                           )}
                         </div>
                         {tpl.description && (
-                          <p style={{ fontSize: 12, fontWeight: 400, color: "var(--t2)", margin: "3px 0 0" }}>{tpl.description}</p>
+                          <p
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 400,
+                              color: "var(--t2)",
+                              margin: "3px 0 0",
+                            }}
+                          >
+                            {tpl.description}
+                          </p>
                         )}
                       </div>
                       <div style={{ display: "flex", gap: 8 }}>
-                        <button onClick={() => openEditTemplate(tpl)} className="adm-icon" aria-label={`Edit ${tpl.name}`}>
+                        <button
+                          onClick={() => openEditTemplate(tpl)}
+                          className="adm-icon"
+                          aria-label={`Edit ${tpl.name}`}
+                        >
                           {I.pencil}
                         </button>
-                        <button onClick={() => handleDeleteTemplate(tpl)} className="adm-icon danger" aria-label={`Delete ${tpl.name}`}>
+                        <button
+                          onClick={() => handleDeleteTemplate(tpl)}
+                          className="adm-icon danger"
+                          aria-label={`Delete ${tpl.name}`}
+                        >
                           {I.trash}
                         </button>
                       </div>
                     </div>
                     <div className="adm-days" style={{ marginTop: 14 }}>
                       {TEMPLATE_DAYS.map((day) => (
-                        <div key={day} className="adm-day" style={{ padding: 10 }}>
-                          <div className="adm-day-h"><span>{day.substring(0, 3)}</span></div>
+                        <div
+                          key={day}
+                          className="adm-day"
+                          style={{ padding: 10 }}
+                        >
+                          <div className="adm-day-h">
+                            <span>{day.substring(0, 3)}</span>
+                          </div>
                           {(tpl.days?.[day] || []).length > 0 ? (
                             tpl.days[day].map((group, idx) => (
-                              <span key={idx} className="adm-day-chip">{group}</span>
+                              <span key={idx} className="adm-day-chip">
+                                {group}
+                              </span>
                             ))
                           ) : (
                             <div className="adm-day-rest">Rest</div>
@@ -938,16 +1281,25 @@ export default function AdminPage() {
                   </div>
                 ))}
                 {templates.length === 0 && (
-                  <div className="adm-empty">No templates yet — create one so users have a starting split.</div>
+                  <div className="adm-empty">
+                    No templates yet — create one so users have a starting
+                    split.
+                  </div>
                 )}
               </div>
             )}
 
             {/* Template Form */}
             {showTemplateForm && editingTemplate && (
-              <form onSubmit={handleTemplateSubmit} className="adm-card adm-form" style={{ marginBottom: 24 }}>
+              <form
+                onSubmit={handleTemplateSubmit}
+                className="adm-card adm-form"
+                style={{ marginBottom: 24 }}
+              >
                 <div className="flex items-center justify-between mb-5">
-                  <h3>{editingTemplate._id ? "Edit template" : "New template"}</h3>
+                  <h3>
+                    {editingTemplate._id ? "Edit template" : "New template"}
+                  </h3>
                   <button
                     type="button"
                     onClick={() => {
@@ -963,12 +1315,19 @@ export default function AdminPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <label className="adm-lbl" htmlFor="tpl-name">Template name</label>
+                    <label className="adm-lbl" htmlFor="tpl-name">
+                      Template name
+                    </label>
                     <input
                       id="tpl-name"
                       className="adm-in"
                       value={editingTemplate.name}
-                      onChange={(e) => setEditingTemplate({ ...editingTemplate, name: e.target.value })}
+                      onChange={(e) =>
+                        setEditingTemplate({
+                          ...editingTemplate,
+                          name: e.target.value,
+                        })
+                      }
                       placeholder="e.g. Push Pull Legs"
                       maxLength={40}
                       minLength={2}
@@ -976,39 +1335,76 @@ export default function AdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="adm-lbl" htmlFor="tpl-desc">Description (optional)</label>
+                    <label className="adm-lbl" htmlFor="tpl-desc">
+                      Description (optional)
+                    </label>
                     <input
                       id="tpl-desc"
                       className="adm-in"
                       value={editingTemplate.description}
-                      onChange={(e) => setEditingTemplate({ ...editingTemplate, description: e.target.value })}
+                      onChange={(e) =>
+                        setEditingTemplate({
+                          ...editingTemplate,
+                          description: e.target.value,
+                        })
+                      }
                       placeholder="One line on who it's for"
                       maxLength={140}
                     />
                   </div>
                 </div>
 
-                <label className={`adm-check ${editingTemplate.isDefault ? "on" : ""}`} style={{ marginTop: 16, width: "fit-content" }}>
+                <label
+                  className={`adm-check ${editingTemplate.isDefault ? "on" : ""}`}
+                  style={{ marginTop: 16, width: "fit-content" }}
+                >
                   <input
                     type="checkbox"
                     checked={editingTemplate.isDefault}
-                    onChange={(e) => setEditingTemplate({ ...editingTemplate, isDefault: e.target.checked })}
+                    onChange={(e) =>
+                      setEditingTemplate({
+                        ...editingTemplate,
+                        isDefault: e.target.checked,
+                      })
+                    }
                   />
                   Set as default — new users start with this split
                 </label>
 
                 <div className="mt-5">
-                  <label className="adm-lbl">Weekly split — pick 1-4 muscle groups per day</label>
+                  <label className="adm-lbl">
+                    Weekly split — pick 1-4 muscle groups per day
+                  </label>
                   <div className="adm-days">
                     {TEMPLATE_DAYS.map((day) => (
                       <div key={day} className="adm-day">
-                        <div className="adm-day-h"><span>{day.substring(0, 3)}</span></div>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                        <div className="adm-day-h">
+                          <span>{day.substring(0, 3)}</span>
+                        </div>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 5,
+                          }}
+                        >
                           {TEMPLATE_GROUPS.map((group) => {
-                            const on = (editingTemplate.days[day] || []).includes(group);
+                            const on = (
+                              editingTemplate.days[day] || []
+                            ).includes(group);
                             return (
-                              <label key={group} className={`adm-check ${on ? "on" : ""}`} style={{ padding: "7px 10px", fontSize: 12 }}>
-                                <input type="checkbox" checked={on} onChange={() => toggleTemplateDayGroup(day, group)} />
+                              <label
+                                key={group}
+                                className={`adm-check ${on ? "on" : ""}`}
+                                style={{ padding: "7px 10px", fontSize: 12 }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={on}
+                                  onChange={() =>
+                                    toggleTemplateDayGroup(day, group)
+                                  }
+                                />
                                 {group}
                               </label>
                             );
@@ -1030,21 +1426,35 @@ export default function AdminPage() {
                   >
                     Cancel
                   </button>
-                  <button type="submit" className="adm-btn" disabled={savingTemplate}>
-                    {savingTemplate ? "Saving…" : editingTemplate._id ? "Update template" : "Create template"}
+                  <button
+                    type="submit"
+                    className="adm-btn"
+                    disabled={savingTemplate}
+                  >
+                    {savingTemplate
+                      ? "Saving…"
+                      : editingTemplate._id
+                        ? "Update template"
+                        : "Create template"}
                   </button>
                 </div>
               </form>
             )}
 
             {/* Exercise Management */}
-            <div className="adm-sec" style={{ borderTop: "1px solid var(--line)", paddingTop: 30 }}>
+            <div
+              className="adm-sec"
+              style={{ borderTop: "1px solid var(--line)", paddingTop: 30 }}
+            >
               <div>
                 <h2>Exercise library</h2>
                 <p>Manage the exercise database.</p>
               </div>
               {!showExerciseForm && (
-                <button onClick={() => setShowExerciseForm(true)} className="adm-btn">
+                <button
+                  onClick={() => setShowExerciseForm(true)}
+                  className="adm-btn"
+                >
                   Add new exercise
                 </button>
               )}
@@ -1052,16 +1462,30 @@ export default function AdminPage() {
 
             {/* Exercise Form */}
             {showExerciseForm && (
-              <div ref={exerciseFormRef} className="adm-card adm-form" style={{ marginBottom: 24 }}>
+              <div
+                ref={exerciseFormRef}
+                className="adm-card adm-form"
+                style={{ marginBottom: 24 }}
+              >
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
-                  <h3>{editingExercise ? "Edit exercise" : "Add new exercise"}</h3>
+                  <h3>
+                    {editingExercise ? "Edit exercise" : "Add new exercise"}
+                  </h3>
 
                   {/* Desktop buttons */}
                   <div className="hidden md:flex gap-3">
-                    <button type="button" onClick={resetExerciseForm} className="adm-ghost">
+                    <button
+                      type="button"
+                      onClick={resetExerciseForm}
+                      className="adm-ghost"
+                    >
                       Cancel
                     </button>
-                    <button type="submit" form="exercise-form" className="adm-btn">
+                    <button
+                      type="submit"
+                      form="exercise-form"
+                      className="adm-btn"
+                    >
                       {editingExercise ? "Update" : "Save"}
                     </button>
                   </div>
@@ -1151,8 +1575,18 @@ export default function AdminPage() {
                   </div>
 
                   {/* Mobile buttons */}
-                  <div className="md:col-span-2 flex flex-col-reverse gap-3 md:hidden" style={{ borderTop: "1px solid var(--line)", paddingTop: 16 }}>
-                    <button type="button" onClick={resetExerciseForm} className="adm-ghost w-full">
+                  <div
+                    className="md:col-span-2 flex flex-col-reverse gap-3 md:hidden"
+                    style={{
+                      borderTop: "1px solid var(--line)",
+                      paddingTop: 16,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={resetExerciseForm}
+                      className="adm-ghost w-full"
+                    >
                       Cancel
                     </button>
                     <button type="submit" className="adm-btn w-full">
@@ -1168,12 +1602,16 @@ export default function AdminPage() {
               {uniqueMuscleGroups
                 .filter((group) => group !== "Rest Day")
                 .map((muscleGroup) => {
-                  const groupExercises = exercises.filter((ex) => ex.muscleGroup === muscleGroup);
+                  const groupExercises = exercises.filter(
+                    (ex) => ex.muscleGroup === muscleGroup,
+                  );
                   return (
                     <div key={muscleGroup} className="adm-eg">
                       <div className="adm-eg-h">
                         <h4>{muscleGroup}</h4>
-                        <span className="count">{groupExercises.length} exercises</span>
+                        <span className="count">
+                          {groupExercises.length} exercises
+                        </span>
                       </div>
 
                       {/* Desktop table */}
@@ -1191,17 +1629,33 @@ export default function AdminPage() {
                               <tr key={exercise.id}>
                                 <td>{exercise.name}</td>
                                 <td>
-                                  <span className={`adm-type ${exercise.type === "COMPOUND" ? "compound" : ""}`}>
+                                  <span
+                                    className={`adm-type ${exercise.type === "COMPOUND" ? "compound" : ""}`}
+                                  >
                                     {exercise.type === "COMPOUND" && <i />}
                                     {exercise.type}
                                   </span>
                                 </td>
                                 <td style={{ textAlign: "right" }}>
                                   <div className="flex items-center justify-end gap-2">
-                                    <button onClick={() => handleEditExercise(exercise)} className="adm-icon" title="Edit" aria-label={`Edit ${exercise.name}`}>
+                                    <button
+                                      onClick={() =>
+                                        handleEditExercise(exercise)
+                                      }
+                                      className="adm-icon"
+                                      title="Edit"
+                                      aria-label={`Edit ${exercise.name}`}
+                                    >
                                       {I.pencil}
                                     </button>
-                                    <button onClick={() => handleDeleteExercise(exercise.id)} className="adm-icon danger" title="Delete" aria-label={`Delete ${exercise.name}`}>
+                                    <button
+                                      onClick={() =>
+                                        handleDeleteExercise(exercise.id)
+                                      }
+                                      className="adm-icon danger"
+                                      title="Delete"
+                                      aria-label={`Delete ${exercise.name}`}
+                                    >
                                       {I.trash}
                                     </button>
                                   </div>
@@ -1209,7 +1663,11 @@ export default function AdminPage() {
                               </tr>
                             ))}
                             {groupExercises.length === 0 && (
-                              <tr><td colSpan="3" className="adm-empty">No exercises added yet for {muscleGroup}.</td></tr>
+                              <tr>
+                                <td colSpan="3" className="adm-empty">
+                                  No exercises added yet for {muscleGroup}.
+                                </td>
+                              </tr>
                             )}
                           </tbody>
                         </table>
@@ -1218,22 +1676,54 @@ export default function AdminPage() {
                       {/* Mobile cards */}
                       <div className="md:hidden">
                         {groupExercises.map((exercise) => (
-                          <div key={exercise.id} className="p-4 flex justify-between gap-3" style={{ borderBottom: "1px solid var(--line)" }}>
+                          <div
+                            key={exercise.id}
+                            className="p-4 flex justify-between gap-3"
+                            style={{ borderBottom: "1px solid var(--line)" }}
+                          >
                             <div>
-                              <h5 style={{ fontSize: 13, fontWeight: 600, color: "var(--t1)", margin: 0 }}>{exercise.name}</h5>
-                              <span className={`adm-type ${exercise.type === "COMPOUND" ? "compound" : ""}`} style={{ marginTop: 8, display: "inline-flex" }}>
+                              <h5
+                                style={{
+                                  fontSize: 13,
+                                  fontWeight: 600,
+                                  color: "var(--t1)",
+                                  margin: 0,
+                                }}
+                              >
+                                {exercise.name}
+                              </h5>
+                              <span
+                                className={`adm-type ${exercise.type === "COMPOUND" ? "compound" : ""}`}
+                                style={{ marginTop: 8, display: "inline-flex" }}
+                              >
                                 {exercise.type === "COMPOUND" && <i />}
                                 {exercise.type}
                               </span>
                             </div>
                             <div className="flex flex-col gap-2">
-                              <button onClick={() => handleEditExercise(exercise)} className="adm-icon" aria-label={`Edit ${exercise.name}`}>{I.pencil}</button>
-                              <button onClick={() => handleDeleteExercise(exercise.id)} className="adm-icon danger" aria-label={`Delete ${exercise.name}`}>{I.trash}</button>
+                              <button
+                                onClick={() => handleEditExercise(exercise)}
+                                className="adm-icon"
+                                aria-label={`Edit ${exercise.name}`}
+                              >
+                                {I.pencil}
+                              </button>
+                              <button
+                                onClick={() =>
+                                  handleDeleteExercise(exercise.id)
+                                }
+                                className="adm-icon danger"
+                                aria-label={`Delete ${exercise.name}`}
+                              >
+                                {I.trash}
+                              </button>
                             </div>
                           </div>
                         ))}
                         {groupExercises.length === 0 && (
-                          <div className="adm-empty">No exercises added yet.</div>
+                          <div className="adm-empty">
+                            No exercises added yet.
+                          </div>
                         )}
                       </div>
                     </div>
@@ -1268,9 +1758,7 @@ export default function AdminPage() {
                   <div
                     key={userData._id}
                     className="adm-user"
-                    onClick={() =>
-                      router.push(`/admin/user/${userData._id}`)
-                    }
+                    onClick={() => router.push(`/admin/user/${userData._id}`)}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
@@ -1282,12 +1770,31 @@ export default function AdminPage() {
                   >
                     {/* User header */}
                     <div className="flex items-center gap-4 mb-5">
-                      <div className="adm-ava">{userData.name.charAt(0).toUpperCase()}</div>
+                      <div className="adm-ava">
+                        {userData.name.charAt(0).toUpperCase()}
+                      </div>
                       <div className="min-w-0">
-                        <h3 style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-.02em", color: "var(--t1)", margin: 0 }} className="truncate">
+                        <h3
+                          style={{
+                            fontSize: 15,
+                            fontWeight: 600,
+                            letterSpacing: "-.02em",
+                            color: "var(--t1)",
+                            margin: 0,
+                          }}
+                          className="truncate"
+                        >
                           {toTitleCase(userData.name)}
                         </h3>
-                        <p style={{ fontSize: 12, fontWeight: 400, color: "var(--t3)", margin: 0 }} className="truncate">
+                        <p
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 400,
+                            color: "var(--t3)",
+                            margin: 0,
+                          }}
+                          className="truncate"
+                        >
                           {userData.email}
                         </p>
                       </div>
@@ -1301,7 +1808,9 @@ export default function AdminPage() {
                       </div>
                       <div className="adm-mini">
                         <span>Last activity</span>
-                        <b style={{ fontSize: 12, fontWeight: 500 }}>{stats.latestLogDate || "Inactive"}</b>
+                        <b style={{ fontSize: 12, fontWeight: 500 }}>
+                          {stats.latestLogDate || "Inactive"}
+                        </b>
                       </div>
                     </div>
 
@@ -1309,18 +1818,46 @@ export default function AdminPage() {
                     {stats.daysLogged > 0 ? (
                       <div className="mb-4">
                         <div className="flex items-end justify-between">
-                          <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, fontWeight: 500, letterSpacing: ".06em", textTransform: "uppercase", color: "var(--t3)" }}>
+                          <span
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: 10,
+                              fontWeight: 500,
+                              letterSpacing: ".06em",
+                              textTransform: "uppercase",
+                              color: "var(--t3)",
+                            }}
+                          >
                             Avg intake
                           </span>
                           <span className="tnum" style={{ fontSize: 13 }}>
-                            {macros.calories}<span className="tunit">kcal</span>
+                            {macros.calories}
+                            <span className="tunit">kcal</span>
                           </span>
                         </div>
 
                         <div className="adm-mbar">
-                          <i style={{ width: `${(p / totalWeight) * 100}%`, background: "var(--pro)" }} title="Protein" />
-                          <i style={{ width: `${(c / totalWeight) * 100}%`, background: "var(--car)" }} title="Carbs" />
-                          <i style={{ width: `${(f / totalWeight) * 100}%`, background: "var(--green)" }} title="Fats" />
+                          <i
+                            style={{
+                              width: `${(p / totalWeight) * 100}%`,
+                              background: "var(--pro)",
+                            }}
+                            title="Protein"
+                          />
+                          <i
+                            style={{
+                              width: `${(c / totalWeight) * 100}%`,
+                              background: "var(--car)",
+                            }}
+                            title="Carbs"
+                          />
+                          <i
+                            style={{
+                              width: `${(f / totalWeight) * 100}%`,
+                              background: "var(--green)",
+                            }}
+                            title="Fats"
+                          />
                         </div>
 
                         <div className="adm-mrow">
@@ -1330,18 +1867,38 @@ export default function AdminPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="adm-mini" style={{ marginBottom: 16, padding: "18px 11px" }}>
+                      <div
+                        className="adm-mini"
+                        style={{ marginBottom: 16, padding: "18px 11px" }}
+                      >
                         <span>No log data available</span>
                       </div>
                     )}
 
                     {/* Member since */}
-                    <div className="flex items-center justify-between pt-4" style={{ borderTop: "1px solid var(--line)" }}>
-                      <div className="flex items-center gap-1.5" style={{ fontSize: 12, fontWeight: 400, color: "var(--t3)" }}>
+                    <div
+                      className="flex items-center justify-between pt-4"
+                      style={{ borderTop: "1px solid var(--line)" }}
+                    >
+                      <div
+                        className="flex items-center gap-1.5"
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 400,
+                          color: "var(--t3)",
+                        }}
+                      >
                         {I.calendar}
                         {new Date(userData.createdAt).toLocaleDateString()}
                       </div>
-                      <span style={{ fontSize: 13, fontWeight: 500, letterSpacing: "-.01em", color: "var(--t1)" }}>
+                      <span
+                        style={{
+                          fontSize: 13,
+                          fontWeight: 500,
+                          letterSpacing: "-.01em",
+                          color: "var(--t1)",
+                        }}
+                      >
                         View profile →
                       </span>
                     </div>
@@ -1358,7 +1915,6 @@ export default function AdminPage() {
           </div>
         )}
       </div>
-
     </>
   );
 }

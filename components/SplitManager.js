@@ -75,7 +75,11 @@ export default function SplitManager({ pushToast }) {
       const list = await res.json();
       if (Array.isArray(list)) {
         setLibrary(
-          list.map((ex) => ({ id: String(ex._id), name: ex.name, group: ex.muscleGroup }))
+          list.map((ex) => ({
+            id: String(ex._id),
+            name: ex.name,
+            group: ex.muscleGroup,
+          })),
         );
       }
     } catch {
@@ -121,9 +125,16 @@ export default function SplitManager({ pushToast }) {
       const nextDays = data.days || {};
       setShowGallery(false);
       setPicks(normalizePicks(data.exercises)); // a new split starts with no picks
-      commit(nextDays, data.sourceTemplateName || null, `Switched to the ${data.sourceTemplateName} split.`);
+      commit(
+        nextDays,
+        data.sourceTemplateName || null,
+        `Switched to the ${data.sourceTemplateName} split.`,
+      );
     } catch {
-      pushToast?.("Couldn't apply that template. Check your connection and retry.", "error");
+      pushToast?.(
+        "Couldn't apply that template. Check your connection and retry.",
+        "error",
+      );
     } finally {
       setSaving(false);
     }
@@ -146,7 +157,10 @@ export default function SplitManager({ pushToast }) {
       setPicks(normalizePicks(data.exercises));
       commit(data.days || {}, null, "Training split saved.");
     } catch {
-      pushToast?.("Couldn't save your split. Check your connection and retry.", "error");
+      pushToast?.(
+        "Couldn't save your split. Check your connection and retry.",
+        "error",
+      );
     } finally {
       setSaving(false);
     }
@@ -204,7 +218,9 @@ export default function SplitManager({ pushToast }) {
   /* Composite day names (Push, Pull, …) expand into the granular groups the
      library tags, exactly as the gym page does when it builds a session. */
   const expandDay = (day) => [
-    ...new Set(groupsFor(day).flatMap((g) => COMPOSITE_GROUP_EXPANSIONS[g] || [g])),
+    ...new Set(
+      groupsFor(day).flatMap((g) => COMPOSITE_GROUP_EXPANSIONS[g] || [g]),
+    ),
   ];
 
   const derivedIds = (day) => {
@@ -256,13 +272,15 @@ export default function SplitManager({ pushToast }) {
       .filter((ex) => !chosen.has(ex.id))
       .filter(
         (ex) =>
-          !q || ex.name.toLowerCase().includes(q) || ex.group.toLowerCase().includes(q)
+          !q ||
+          ex.name.toLowerCase().includes(q) ||
+          ex.group.toLowerCase().includes(q),
       )
       .sort(
         (a, b) =>
           ownRank(a) - ownRank(b) ||
           a.group.localeCompare(b.group) ||
-          a.name.localeCompare(b.name)
+          a.name.localeCompare(b.name),
       )
       .slice(0, 40);
   })();
@@ -275,7 +293,6 @@ export default function SplitManager({ pushToast }) {
 
   return (
     <div className="splitmgr">
-
       <div className="sm-h">
         <div>
           <h2 id="acc-training-h">Training split</h2>
@@ -284,16 +301,31 @@ export default function SplitManager({ pushToast }) {
         <div className="sm-acts">
           {editing ? (
             <>
-              <button type="button" onClick={() => setEditing(false)} disabled={saving} className="sm-btn">
+              <button
+                type="button"
+                onClick={() => setEditing(false)}
+                disabled={saving}
+                className="sm-btn"
+              >
                 Cancel
               </button>
-              <button type="button" onClick={handleSave} disabled={saving} className="sm-btn sm-btn-primary">
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="sm-btn sm-btn-primary"
+              >
                 {saving ? "Saving…" : "Save split"}
               </button>
             </>
           ) : (
             <>
-              <button type="button" onClick={openGallery} aria-expanded={showGallery} className="sm-btn">
+              <button
+                type="button"
+                onClick={openGallery}
+                aria-expanded={showGallery}
+                className="sm-btn"
+              >
                 {showGallery ? "Close" : "Templates"}
               </button>
               <button type="button" onClick={startEditing} className="sm-btn">
@@ -322,7 +354,9 @@ export default function SplitManager({ pushToast }) {
                       {tpl.description ||
                         SPLIT_DAYS.map((d) => {
                           const g = tpl.days?.[d] || [];
-                          return g.length > 0 ? `${d.slice(0, 3)} ${g.join("/")}` : null;
+                          return g.length > 0
+                            ? `${d.slice(0, 3)} ${g.join("/")}`
+                            : null;
                         })
                           .filter(Boolean)
                           .join(" · ")}
@@ -342,13 +376,21 @@ export default function SplitManager({ pushToast }) {
           </div>
         ) : (
           <>
-            <div className="sm-week" role={editing ? "group" : "list"} aria-label="Weekly training split">
+            <div
+              className="sm-week"
+              role={editing ? "group" : "list"}
+              aria-label="Weekly training split"
+            >
               {SPLIT_DAYS.map((day) => {
-                const groups = (editing ? draft[day] : viewDays[day]) || ["Rest Day"];
+                const groups = (editing ? draft[day] : viewDays[day]) || [
+                  "Rest Day",
+                ];
                 const isRest = groups.includes("Rest Day");
                 const isToday = day === todayName;
                 const className =
-                  "sm-day" + (isRest ? " rest" : "") + (isToday ? " today" : "");
+                  "sm-day" +
+                  (isRest ? " rest" : "") +
+                  (isToday ? " today" : "");
                 const label = `${day}: ${isRest ? "Rest" : groups.join(" and ")}`;
                 const body = (
                   <>
@@ -379,7 +421,12 @@ export default function SplitManager({ pushToast }) {
                   );
                 }
                 return (
-                  <div key={day} className={className} role="listitem" aria-label={label}>
+                  <div
+                    key={day}
+                    className={className}
+                    role="listitem"
+                    aria-label={label}
+                  >
                     {body}
                   </div>
                 );
@@ -486,10 +533,14 @@ export default function SplitManager({ pushToast }) {
                                 key={exercise.id}
                                 type="button"
                                 className="sm-pick-row"
-                                onClick={() => addExercise(activeDay, exercise.id)}
+                                onClick={() =>
+                                  addExercise(activeDay, exercise.id)
+                                }
                               >
                                 <span className="sm-ex-n">{exercise.name}</span>
-                                <span className="sm-ex-g">{exercise.group}</span>
+                                <span className="sm-ex-g">
+                                  {exercise.group}
+                                </span>
                                 <span className="sm-pick-add">Add</span>
                               </button>
                             ))

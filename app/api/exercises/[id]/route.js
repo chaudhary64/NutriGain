@@ -30,7 +30,8 @@ export const PUT = withAuth(async (request, user, { params }) => {
     for (const s of raw) {
       const weight = Number(s?.weight);
       const reps = Number(s?.reps);
-      if (!Number.isFinite(weight) || weight < 0 || weight > 1000) return undefined;
+      if (!Number.isFinite(weight) || weight < 0 || weight > 1000)
+        return undefined;
       if (!Number.isInteger(reps) || reps < 0 || reps > 500) return undefined;
       sets.push({ weight: Math.round(weight * 100) / 100, reps });
     }
@@ -47,7 +48,10 @@ export const PUT = withAuth(async (request, user, { params }) => {
         : Number.isFinite(Number(body?.prWeight)) && Number(body?.prWeight) >= 0
           ? Number(body?.prWeight)
           : undefined,
-    lastPRDate: typeof body?.lastPRDate === "string" ? body.lastPRDate.slice(0, 40) : undefined,
+    lastPRDate:
+      typeof body?.lastPRDate === "string"
+        ? body.lastPRDate.slice(0, 40)
+        : undefined,
     updatedAt: Date.now(),
   };
 
@@ -56,7 +60,7 @@ export const PUT = withAuth(async (request, user, { params }) => {
   const userExerciseData = await UserExerciseData.findOneAndUpdate(
     { userId: user.id, exerciseId: id },
     { $set: userDataFields },
-    { new: true, upsert: true }
+    { new: true, upsert: true },
   );
 
   // Return exercise with updated user data

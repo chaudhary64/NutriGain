@@ -9,7 +9,13 @@ import { useEffect, useRef } from "react";
  * state: the hidden start only applies once data-reveal-run is present, which
  * this component sets after mount.
  */
-export function Reveal({ children, className = "", delay = 0, index = 0, y = 20 }) {
+export function Reveal({
+  children,
+  className = "",
+  delay = 0,
+  index = 0,
+  y = 20,
+}) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -25,7 +31,7 @@ export function Reveal({ children, className = "", delay = 0, index = 0, y = 20 
           io.disconnect();
         }
       },
-      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" }
+      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();

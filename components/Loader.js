@@ -12,7 +12,11 @@
  */
 export default function Loader({ text = "Loading" }) {
   return (
-    <div className="m-loader min-h-screen flex flex-col items-center justify-center" role="status" aria-live="polite">
+    <div
+      className="m-loader min-h-screen flex flex-col items-center justify-center"
+      role="status"
+      aria-live="polite"
+    >
       <i aria-hidden="true" />
       <p>{text}</p>
       <span className="sr-only">Loading content</span>

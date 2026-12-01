@@ -1,20 +1,20 @@
-import mongoose from 'mongoose';
-import { EXERCISE_TYPES, MUSCLE_GROUPS } from '../lib/constants.js';
+import mongoose from "mongoose";
+import { EXERCISE_TYPES, MUSCLE_GROUPS } from "../lib/constants.js";
 
 const ExerciseSchema = new mongoose.Schema({
   muscleGroup: {
     type: String,
-    required: [true, 'Please provide a muscle group'],
+    required: [true, "Please provide a muscle group"],
     enum: MUSCLE_GROUPS,
   },
   name: {
     type: String,
-    required: [true, 'Please provide an exercise name'],
+    required: [true, "Please provide an exercise name"],
     trim: true,
   },
   type: {
     type: String,
-    required: [true, 'Please provide an exercise type'],
+    required: [true, "Please provide an exercise type"],
     enum: EXERCISE_TYPES,
   },
   createdAt: {
@@ -27,9 +27,10 @@ const ExerciseSchema = new mongoose.Schema({
   },
 });
 
-ExerciseSchema.pre('save', function(next) {
+ExerciseSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
   next();
 });
 
-export default mongoose.models.Exercise || mongoose.model('Exercise', ExerciseSchema);
+export default mongoose.models.Exercise ||
+  mongoose.model("Exercise", ExerciseSchema);

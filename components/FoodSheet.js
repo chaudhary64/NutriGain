@@ -28,13 +28,31 @@ const SLOT_LABEL = {
 const UNIT_LABEL = { mg: "mg", ug: "µg", iu: "IU" };
 
 const ChevronDown = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="m6 9 6 6 6-6" />
   </svg>
 );
 
 const CloseIcon = (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M18 6 6 18M6 6l12 12" />
   </svg>
 );
@@ -68,14 +86,20 @@ export default function FoodSheet({
   const [fats, setFats] = useState(fieldValue(meal?.macros?.fats));
   const [micros, setMicros] = useState(() => {
     const stored = new Map(
-      (Array.isArray(meal?.micros?.values) ? meal.micros.values : []).map((v) => [v.key, v.amount])
+      (Array.isArray(meal?.micros?.values) ? meal.micros.values : []).map(
+        (v) => [v.key, v.amount],
+      ),
     );
-    return Object.fromEntries(MICRO_KEYS.map((key) => [key, fieldValue(stored.get(key))]));
+    return Object.fromEntries(
+      MICRO_KEYS.map((key) => [key, fieldValue(stored.get(key))]),
+    );
   });
   const [showMicros, setShowMicros] = useState(
-    Boolean(Array.isArray(meal?.micros?.values) && meal.micros.values.length)
+    Boolean(Array.isArray(meal?.micros?.values) && meal.micros.values.length),
   );
-  const [slot, setSlot] = useState(MEAL_TYPES.includes(mealType) ? mealType : "lunch");
+  const [slot, setSlot] = useState(
+    MEAL_TYPES.includes(mealType) ? mealType : "lunch",
+  );
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -126,7 +150,11 @@ export default function FoodSheet({
     onDone(result);
   };
 
-  const heading = isQuick ? "Log a one-off" : isEdit ? "Edit food" : "Create a food";
+  const heading = isQuick
+    ? "Log a one-off"
+    : isEdit
+      ? "Edit food"
+      : "Create a food";
   const eyebrow = isQuick ? "Quick add" : isEdit ? "Your food" : "New food";
   const subtitle = isQuick
     ? `Counted once — ${dateLabel} only. It stays out of your search.`
@@ -141,7 +169,8 @@ export default function FoodSheet({
     fats: toNumber(fats),
   };
 
-  const fromMacros = macroPayload.protein * 4 + macroPayload.carbs * 4 + macroPayload.fats * 9;
+  const fromMacros =
+    macroPayload.protein * 4 + macroPayload.carbs * 4 + macroPayload.fats * 9;
   const labelKcal = macroPayload.calories;
   const showMacroCheck =
     labelKcal > 0 &&
@@ -201,21 +230,34 @@ export default function FoodSheet({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            quick: { name: payload.name, macros: macroPayload, mealType: slot, date },
+            quick: {
+              name: payload.name,
+              macros: macroPayload,
+              mealType: slot,
+              date,
+            },
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Couldn't log that entry.");
-        finish({ logged: true, name: payload.name, slot, dailyLog: data.dailyLog });
+        finish({
+          logged: true,
+          name: payload.name,
+          slot,
+          dailyLog: data.dailyLog,
+        });
         return;
       }
 
       setBusy(log ? "save-log" : "save");
-      const res = await fetch(isEdit ? `/api/meals/${meal._id}` : "/api/meals", {
-        method: isEdit ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetch(
+        isEdit ? `/api/meals/${meal._id}` : "/api/meals",
+        {
+          method: isEdit ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Couldn't save that food.");
 
@@ -232,7 +274,12 @@ export default function FoodSheet({
         });
         const logData = await logRes.json();
         if (!logRes.ok) {
-          finish({ meal: data.meal, name: data.meal.name, logged: false, dailyLog: null });
+          finish({
+            meal: data.meal,
+            name: data.meal.name,
+            logged: false,
+            dailyLog: null,
+          });
           return;
         }
         finish({
@@ -245,7 +292,12 @@ export default function FoodSheet({
         return;
       }
 
-      finish({ meal: data.meal, name: data.meal.name, logged: false, edited: isEdit });
+      finish({
+        meal: data.meal,
+        name: data.meal.name,
+        logged: false,
+        edited: isEdit,
+      });
     } catch (err) {
       setError(err.message || "Something went wrong. Try again.");
       setBusy(null);
@@ -296,7 +348,12 @@ export default function FoodSheet({
                 {subtitle}
               </p>
             </div>
-            <button type="button" className="ml-fs-x" onClick={dismiss} aria-label="Close">
+            <button
+              type="button"
+              className="ml-fs-x"
+              onClick={dismiss}
+              aria-label="Close"
+            >
               {CloseIcon}
             </button>
           </div>
@@ -369,8 +426,9 @@ export default function FoodSheet({
 
             {showMacroCheck && (
               <p className="ml-fs-note">
-                {macroPayload.protein}P + {macroPayload.carbs}C + {macroPayload.fats}F works out
-                to ≈ {Math.round(fromMacros)} kcal. Labels round, so both are kept as entered.
+                {macroPayload.protein}P + {macroPayload.carbs}C +{" "}
+                {macroPayload.fats}F works out to ≈ {Math.round(fromMacros)}{" "}
+                kcal. Labels round, so both are kept as entered.
               </p>
             )}
 
@@ -380,11 +438,17 @@ export default function FoodSheet({
                   <span className="ml-fs-lbl" id="ml-fs-slot-lbl">
                     {isQuick ? "Meal" : "Log to"}
                   </span>
-                  <span className={`ml-fs-when${dateLabel === "today" ? "" : " is-past"}`}>
+                  <span
+                    className={`ml-fs-when${dateLabel === "today" ? "" : " is-past"}`}
+                  >
                     {dateLabel}
                   </span>
                 </div>
-                <div className="ml-fs-slots" role="group" aria-labelledby="ml-fs-slot-lbl">
+                <div
+                  className="ml-fs-slots"
+                  role="group"
+                  aria-labelledby="ml-fs-slot-lbl"
+                >
                   {MEAL_TYPES.map((type) => (
                     <button
                       key={type}
@@ -411,7 +475,9 @@ export default function FoodSheet({
                 >
                   Micronutrients
                   <span style={{ color: "var(--t3)", fontWeight: 400 }}>
-                    {microValues.length ? `· ${microValues.length} added` : "· optional"}
+                    {microValues.length
+                      ? `· ${microValues.length} added`
+                      : "· optional"}
                   </span>
                   {ChevronDown}
                 </button>
@@ -421,7 +487,10 @@ export default function FoodSheet({
                       const meta = MICRO_NUTRIENTS[key];
                       return (
                         <div key={key}>
-                          <label className="ml-fs-lbl" htmlFor={`ml-fs-micro-${key}`}>
+                          <label
+                            className="ml-fs-lbl"
+                            htmlFor={`ml-fs-micro-${key}`}
+                          >
                             {meta.label}
                           </label>
                           <div className="ml-fs-suffix">
@@ -434,7 +503,10 @@ export default function FoodSheet({
                               min="0"
                               value={micros[key]}
                               onChange={(e) =>
-                                setMicros((prev) => ({ ...prev, [key]: e.target.value }))
+                                setMicros((prev) => ({
+                                  ...prev,
+                                  [key]: e.target.value,
+                                }))
                               }
                               placeholder="—"
                             />
@@ -444,7 +516,8 @@ export default function FoodSheet({
                       );
                     })}
                     <p className="ml-fs-note" style={{ gridColumn: "1 / -1" }}>
-                      Leave a field empty if the label doesn&apos;t list it — empty is not zero.
+                      Leave a field empty if the label doesn&apos;t list it —
+                      empty is not zero.
                     </p>
                   </div>
                 )}
@@ -460,16 +533,29 @@ export default function FoodSheet({
 
           <div className="ml-fs-foot">
             {isEdit && (
-              <button type="button" className="ml-fs-btn is-danger" onClick={remove} disabled={Boolean(busy)}>
+              <button
+                type="button"
+                className="ml-fs-btn is-danger"
+                onClick={remove}
+                disabled={Boolean(busy)}
+              >
                 {confirmDelete ? "Delete permanently" : "Delete"}
               </button>
             )}
             {isQuick ? (
-              <button type="submit" className="ml-fs-btn is-primary ml-fs-gap" disabled={Boolean(busy)}>
+              <button
+                type="submit"
+                className="ml-fs-btn is-primary ml-fs-gap"
+                disabled={Boolean(busy)}
+              >
                 {busy ? "Logging…" : "Log it"}
               </button>
             ) : isEdit ? (
-              <button type="submit" className="ml-fs-btn is-primary ml-fs-gap" disabled={Boolean(busy)}>
+              <button
+                type="submit"
+                className="ml-fs-btn is-primary ml-fs-gap"
+                disabled={Boolean(busy)}
+              >
                 {busy ? "Saving…" : "Save changes"}
               </button>
             ) : (
@@ -483,7 +569,11 @@ export default function FoodSheet({
                 >
                   {busy === "save" ? "Saving…" : "Save"}
                 </button>
-                <button type="submit" className="ml-fs-btn is-primary" disabled={Boolean(busy)}>
+                <button
+                  type="submit"
+                  className="ml-fs-btn is-primary"
+                  disabled={Boolean(busy)}
+                >
                   {busy === "save-log" ? "Saving…" : "Save & log"}
                 </button>
               </>

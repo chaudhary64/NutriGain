@@ -32,7 +32,12 @@ const NfIcon = () => (
     </defs>
     <rect width="64" height="64" rx="14" fill="#121216" />
     <path d="M20 46V18h5.4l13.6 19.4V18H44v28h-5.4L25 26.6V46z" fill="#fff" />
-    <path d="M18 47 46 17" stroke="url(#nf-grad)" strokeWidth="4" strokeLinecap="round" />
+    <path
+      d="M18 47 46 17"
+      stroke="url(#nf-grad)"
+      strokeWidth="4"
+      strokeLinecap="round"
+    />
   </svg>
 );
 
@@ -42,13 +47,17 @@ export default function NotFound() {
       <style>{NF_CSS}</style>
       <div className="nf">
         <div className="nf-box">
-          <span className="nf-mark"><NfIcon /></span>
+          <span className="nf-mark">
+            <NfIcon />
+          </span>
           <span className="nf-eyebrow">404 · Page not found</span>
-          <div className="nf-code" aria-hidden="true">404</div>
+          <div className="nf-code" aria-hidden="true">
+            404
+          </div>
           <h1 className="nf-display">This page went off the plan.</h1>
           <p className="nf-sub">
-            The link may be broken, or the page may have been moved. Your data is
-            safe — head back and keep tracking.
+            The link may be broken, or the page may have been moved. Your data
+            is safe — head back and keep tracking.
           </p>
           <div className="nf-actions">
             <Link href="/dashboard" className="nf-btn nf-btn-primary">

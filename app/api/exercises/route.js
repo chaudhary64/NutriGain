@@ -56,11 +56,14 @@ export const POST = withAuth(
     // Whitelist + validate — previously the raw JSON body was passed to create().
     const [validationErrors, whitelisted] = validateExercise(body);
     if (validationErrors.length > 0) {
-      return NextResponse.json({ error: validationErrors[0], errors: validationErrors }, { status: 400 });
+      return NextResponse.json(
+        { error: validationErrors[0], errors: validationErrors },
+        { status: 400 },
+      );
     }
 
     const exercise = await Exercise.create(whitelisted);
     return NextResponse.json(exercise, { status: 201 });
   },
-  { admin: true }
+  { admin: true },
 );

@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import AuthShell, { AuthAlert, AuthSubmit, EyeToggler } from "@/components/AuthShell";
+import AuthShell, {
+  AuthAlert,
+  AuthSubmit,
+  EyeToggler,
+} from "@/components/AuthShell";
 import { useAuth } from "@/context/AuthContext";
 import { readSafeNext, validateLogin } from "@/lib/authForm";
 
@@ -20,14 +24,16 @@ export default function LoginPage() {
   // for SSR: the value only feeds navigation, never markup, so a client/server
   // difference cannot cause a hydration mismatch.
   const [next] = useState(() =>
-    typeof window === "undefined" ? "" : readSafeNext(window.location.search)
+    typeof window === "undefined" ? "" : readSafeNext(window.location.search),
   );
 
   const errors = validateLogin({ email, password });
   // Quiet while typing, loud once a field has been left or submit was pressed.
-  const shown = (field) => (touched[field] || submitAttempted ? errors[field] : "");
+  const shown = (field) =>
+    touched[field] || submitAttempted ? errors[field] : "";
 
-  const markTouched = (field) => setTouched((prev) => ({ ...prev, [field]: true }));
+  const markTouched = (field) =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -48,7 +54,9 @@ export default function LoginPage() {
         setLoading(false);
       }
     } catch {
-      setBanner("Couldn’t reach the server. Check your connection and try again.");
+      setBanner(
+        "Couldn’t reach the server. Check your connection and try again.",
+      );
       setLoading(false);
     }
   };
@@ -125,7 +133,11 @@ export default function LoginPage() {
           )}
         </div>
 
-        <AuthSubmit loading={loading} label="Sign in" loadingLabel="Signing in…" />
+        <AuthSubmit
+          loading={loading}
+          label="Sign in"
+          loadingLabel="Signing in…"
+        />
       </form>
 
       <p className="au-alt">

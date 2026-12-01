@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import Meal from '@/models/Meal';
-import DailyLog from '@/models/DailyLog';
-import { withAuth } from '@/lib/auth';
+import { NextResponse } from "next/server";
+import dbConnect from "@/lib/mongodb";
+import Meal from "@/models/Meal";
+import DailyLog from "@/models/DailyLog";
+import { withAuth } from "@/lib/auth";
 
 /**
  * Foods still without a micronutrient profile, ordered by how often they are
@@ -17,30 +17,29 @@ export const GET = withAuth(
     await dbConnect();
 
     const meals = await Meal.find({})
-      .select('name servingSize category macros micros')
+      .select("name servingSize category macros micros")
       .lean();
 
     const missing = meals.filter(
-      (meal) => !Array.isArray(meal.micros?.values) || meal.micros.values.length === 0
+      (meal) =>
+        !Array.isArray(meal.micros?.values) || meal.micros.values.length === 0,
     );
 
     // One pass over every logged entry: how many entries reference each food,
     // and the latest day it appeared. Dates are yyyy-MM-dd strings, so $max
     // is a chronological max.
     const usage = await DailyLog.aggregate([
-      { $unwind: '$meals' },
+      { $unwind: "$meals" },
       {
         $group: {
-          _id: '$meals.meal',
+          _id: "$meals.meal",
           entries: { $sum: 1 },
-          lastLogged: { $max: '$date' },
+          lastLogged: { $max: "$date" },
         },
       },
     ]);
 
-    const byMeal = new Map(
-      usage.map((row) => [String(row._id), row])
-    );
+    const byMeal = new Map(usage.map((row) => [String(row._id), row]));
 
     const queue = missing
       .map((meal) => {
@@ -51,7 +50,10 @@ export const GET = withAuth(
           lastLogged: row?.lastLogged ?? null,
         };
       })
-      .sort((a, b) => b.entries - a.entries || a.meal.name.localeCompare(b.meal.name));
+      .sort(
+        (a, b) =>
+          b.entries - a.entries || a.meal.name.localeCompare(b.meal.name),
+      );
 
     return NextResponse.json(
       {
@@ -62,8 +64,8 @@ export const GET = withAuth(
           entriesAffected: queue.reduce((sum, row) => sum + row.entries, 0),
         },
       },
-      { status: 200 }
+      { status: 200 },
     );
   },
-  { admin: true }
+  { admin: true },
 );

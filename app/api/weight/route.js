@@ -1,21 +1,23 @@
-import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import User from '@/models/User';
-import { withAuth } from '@/lib/auth';
-import { validateTargetWeight, validateWeightEntry } from '@/lib/validation';
+import { NextResponse } from "next/server";
+import dbConnect from "@/lib/mongodb";
+import User from "@/models/User";
+import { withAuth } from "@/lib/auth";
+import { validateTargetWeight, validateWeightEntry } from "@/lib/validation";
 
 // GET all weight entries for the authenticated user
 export const GET = withAuth(async (request, user) => {
   await dbConnect();
 
-  const userData = await User.findById(user.id).select('weightEntries targetWeight');
+  const userData = await User.findById(user.id).select(
+    "weightEntries targetWeight",
+  );
   if (!userData) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
   // Sort weight entries by date
   const sortedEntries = (userData.weightEntries || []).sort(
-    (a, b) => new Date(a.date) - new Date(b.date)
+    (a, b) => new Date(a.date) - new Date(b.date),
   );
 
   return NextResponse.json({
@@ -30,26 +32,29 @@ export const POST = withAuth(async (request, user) => {
 
   const [validationErrors, { weight, date }] = validateWeightEntry(body);
   if (validationErrors.length > 0) {
-    return NextResponse.json({ error: validationErrors[0], errors: validationErrors }, { status: 400 });
+    return NextResponse.json(
+      { error: validationErrors[0], errors: validationErrors },
+      { status: 400 },
+    );
   }
 
   await dbConnect();
 
   const userData = await User.findById(user.id);
   if (!userData) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
   // Check if entry for this date already exists
   const existingEntry = userData.weightEntries.find(
     (entry) =>
-      new Date(entry.date).toDateString() === new Date(date).toDateString()
+      new Date(entry.date).toDateString() === new Date(date).toDateString(),
   );
 
   if (existingEntry) {
     return NextResponse.json(
-      { error: 'Weight entry for this date already exists' },
-      { status: 400 }
+      { error: "Weight entry for this date already exists" },
+      { status: 400 },
     );
   }
 
@@ -62,9 +67,9 @@ export const POST = withAuth(async (request, user) => {
   await userData.save();
 
   return NextResponse.json({
-    message: 'Weight entry added successfully',
+    message: "Weight entry added successfully",
     weightEntries: userData.weightEntries.sort(
-      (a, b) => new Date(a.date) - new Date(b.date)
+      (a, b) => new Date(a.date) - new Date(b.date),
     ),
   });
 });
@@ -75,7 +80,10 @@ export const PUT = withAuth(async (request, user) => {
 
   const [validationErrors, targetWeight] = validateTargetWeight(body);
   if (validationErrors.length > 0) {
-    return NextResponse.json({ error: validationErrors[0], errors: validationErrors }, { status: 400 });
+    return NextResponse.json(
+      { error: validationErrors[0], errors: validationErrors },
+      { status: 400 },
+    );
   }
 
   await dbConnect();
@@ -83,15 +91,15 @@ export const PUT = withAuth(async (request, user) => {
   const userData = await User.findByIdAndUpdate(
     user.id,
     { targetWeight },
-    { new: true }
+    { new: true },
   );
 
   if (!userData) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
   return NextResponse.json({
-    message: 'Target weight updated successfully',
+    message: "Target weight updated successfully",
     targetWeight: userData.targetWeight,
   });
 });

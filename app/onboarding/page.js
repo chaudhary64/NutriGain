@@ -41,7 +41,8 @@ export default function OnboardingPage() {
     else if (user && user.onboardedAt) router.replace("/dashboard");
   }, [user, router]);
 
-  const set = (key) => (value) => setForm((prev) => ({ ...prev, [key]: value }));
+  const set = (key) => (value) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
 
   // Live suggestion — the exact same pure function the API recomputes.
   const suggestion = useMemo(
@@ -54,7 +55,7 @@ export default function OnboardingPage() {
         activityLevel: form.activityLevel,
         goal: form.goal,
       }),
-    [form]
+    [form],
   );
 
   const ready = Boolean(suggestion) && form.activityLevel && form.goal;
@@ -78,8 +79,12 @@ export default function OnboardingPage() {
           sex: form.sex,
           age: parseInt(form.age, 10),
           heightCm: parseFloat(form.heightCm),
-          currentWeightKg: form.currentWeightKg ? parseFloat(form.currentWeightKg) : undefined,
-          targetWeight: form.targetWeightKg ? parseFloat(form.targetWeightKg) : undefined,
+          currentWeightKg: form.currentWeightKg
+            ? parseFloat(form.currentWeightKg)
+            : undefined,
+          targetWeight: form.targetWeightKg
+            ? parseFloat(form.targetWeightKg)
+            : undefined,
           activityLevel: form.activityLevel,
           goal: form.goal,
         }),
@@ -87,12 +92,17 @@ export default function OnboardingPage() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data.error || "Could not save your profile. Please try again.");
+        setError(
+          data.error || "Could not save your profile. Please try again.",
+        );
         setSaving(false);
         return;
       }
 
-      completeOnboarding({ onboardedAt: new Date().toISOString(), macroGoals: data.user?.macroGoals });
+      completeOnboarding({
+        onboardedAt: new Date().toISOString(),
+        macroGoals: data.user?.macroGoals,
+      });
       router.replace("/dashboard");
     } catch {
       setError("Network error. Please try again.");
@@ -155,13 +165,17 @@ export default function OnboardingPage() {
           </p>
           <h1 className="au-h1">Set your targets, {firstName}.</h1>
           <p className="au-sub">
-            Two minutes now, so every meter and chart starts meaningful. You can change all of this
-            later in your account.
+            Two minutes now, so every meter and chart starts meaningful. You can
+            change all of this later in your account.
           </p>
 
           {error && <AuthAlert>{error}</AuthAlert>}
 
-          <form className="au-form au-form-wide" onSubmit={handleSubmit} noValidate>
+          <form
+            className="au-form au-form-wide"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             <section className="au-section">
               <h2 className="au-sectitle">About you</h2>
               <div className="au-grid">
@@ -259,7 +273,11 @@ export default function OnboardingPage() {
 
             <section className="au-section">
               <h2 className="au-sectitle">Activity level</h2>
-              <div className="au-opts" role="radiogroup" aria-label="Activity level">
+              <div
+                className="au-opts"
+                role="radiogroup"
+                aria-label="Activity level"
+              >
                 {ACTIVITY_LEVELS.map((level) => (
                   <button
                     type="button"
@@ -314,8 +332,10 @@ export default function OnboardingPage() {
                   <span>fats</span>
                 </div>
                 <p className="au-note">
-                  Suggested from Mifflin-St Jeor (BMR {suggestion.bmr.toLocaleString()} kcal · TDEE{" "}
-                  {suggestion.tdee.toLocaleString()} kcal). Adjust anytime in your account.
+                  Suggested from Mifflin-St Jeor (BMR{" "}
+                  {suggestion.bmr.toLocaleString()} kcal · TDEE{" "}
+                  {suggestion.tdee.toLocaleString()} kcal). Adjust anytime in
+                  your account.
                 </p>
               </div>
             )}
@@ -327,7 +347,12 @@ export default function OnboardingPage() {
                 label="Start tracking"
                 loadingLabel="Saving…"
               />
-              <button type="button" className="au-skip" onClick={handleSkip} disabled={saving}>
+              <button
+                type="button"
+                className="au-skip"
+                onClick={handleSkip}
+                disabled={saving}
+              >
                 Skip for now
               </button>
             </div>

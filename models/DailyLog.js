@@ -1,11 +1,11 @@
-import mongoose from 'mongoose';
-import { MicroProfileSchema } from './Micros.js';
-import { GYM_STATUSES, MEAL_TYPES } from '../lib/constants.js';
+import mongoose from "mongoose";
+import { MicroProfileSchema } from "./Micros.js";
+import { GYM_STATUSES, MEAL_TYPES } from "../lib/constants.js";
 
 const MealEntrySchema = new mongoose.Schema({
   meal: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Meal',
+    ref: "Meal",
     required: true,
   },
   mealName: String,
@@ -40,7 +40,7 @@ const MealEntrySchema = new mongoose.Schema({
 const DailyLogSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
+    ref: "User",
     required: true,
   },
   date: {
@@ -69,7 +69,7 @@ const DailyLogSchema = new mongoose.Schema({
   gymStatus: {
     type: String,
     enum: GYM_STATUSES,
-    default: 'not-completed',
+    default: "not-completed",
   },
   gymCompletedAt: {
     type: Date,
@@ -86,4 +86,5 @@ const DailyLogSchema = new mongoose.Schema({
 
 DailyLogSchema.index({ user: 1, date: 1 }, { unique: true });
 
-export default mongoose.models.DailyLog || mongoose.model('DailyLog', DailyLogSchema);
+export default mongoose.models.DailyLog ||
+  mongoose.model("DailyLog", DailyLogSchema);

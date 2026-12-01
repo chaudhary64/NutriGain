@@ -50,7 +50,7 @@ export async function GET(request, { params }) {
   if (!SLUG.test(slug || "") || !FRAMES.has(frame)) {
     return NextResponse.json(
       { error: "Unknown exercise illustration" },
-      { status: 404, headers: { "Cache-Control": "public, max-age=3600" } }
+      { status: 404, headers: { "Cache-Control": "public, max-age=3600" } },
     );
   }
 
@@ -84,12 +84,12 @@ export async function GET(request, { params }) {
   if (missing === SOURCES.length) {
     return NextResponse.json(
       { error: "Unknown exercise illustration" },
-      { status: 404, headers: { "Cache-Control": "public, max-age=3600" } }
+      { status: 404, headers: { "Cache-Control": "public, max-age=3600" } },
     );
   }
 
   return NextResponse.json(
     { error: "Illustration unavailable" },
-    { status: 502, headers: { "Cache-Control": "no-store" } }
+    { status: 502, headers: { "Cache-Control": "no-store" } },
   );
 }

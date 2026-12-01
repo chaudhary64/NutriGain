@@ -1,0 +1,18 @@
+# Build output and dependencies
+node_modules/
+.next/
+out/
+build/
+coverage/
+
+# Lockfile — pnpm owns its layout, reformatting it only creates churn
+pnpm-lock.yaml
+
+# Generated / binary assets
+public/
+next-env.d.ts
+*.min.js
+
+# Local environment (never committed, but keeps `prettier --write .` quiet)
+.env.local
+.env*.local

@@ -1,7 +1,13 @@
-'use client';
+"use client";
 
-import { createContext, useContext, useState, useEffect, useLayoutEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useLayoutEffect,
+} from "react";
+import { useAuth } from "@/context/AuthContext";
 
 /**
  * Theme context — "light" | "dark".
@@ -23,20 +29,21 @@ import { useAuth } from '@/context/AuthContext';
  */
 const ThemeContext = createContext();
 
-const STORAGE_KEY = 'nutrigain_theme';
-const COOKIE = 'ng_theme';
+const STORAGE_KEY = "nutrigain_theme";
+const COOKIE = "ng_theme";
 const COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
-const CANVAS = { light: '#fafafa', dark: '#0a0a0a' };
+const CANVAS = { light: "#fafafa", dark: "#0a0a0a" };
 
 /* Layout effects never run on the server, so fall back to the passive effect
    there to keep React from warning during SSR. */
-const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const useBeforePaint =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-const isTheme = (value) => value === 'light' || value === 'dark';
+const isTheme = (value) => value === "light" || value === "dark";
 
 /** The theme the document is already showing, resolved by the server script. */
 function readAppliedTheme() {
-  const attr = document.documentElement.getAttribute('data-theme');
+  const attr = document.documentElement.getAttribute("data-theme");
   if (isTheme(attr)) return attr;
 
   try {
@@ -46,7 +53,9 @@ function readAppliedTheme() {
     /* Storage can be denied; the OS preference below still works. */
   }
 
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
 }
 
 /** Storage + cookie, so the next first paint already knows. */
@@ -68,8 +77,8 @@ function paintTheme(theme) {
   const root = document.documentElement;
   // The server usually already painted this; skip the write so a correct
   // first paint is not needlessly mutated.
-  if (root.getAttribute('data-theme') !== theme) {
-    root.setAttribute('data-theme', theme);
+  if (root.getAttribute("data-theme") !== theme) {
+    root.setAttribute("data-theme", theme);
   }
   root.style.colorScheme = theme;
   root.style.backgroundColor = CANVAS[theme];
@@ -81,7 +90,7 @@ export function ThemeProvider({ children }) {
   /* Two inputs, both read rather than computed in an effect: the choice the
      user made in this session, and what the server already rendered. */
   const [chosen, setChosen] = useState(null);
-  const [applied, setApplied] = useState('light');
+  const [applied, setApplied] = useState("light");
   const [mounted, setMounted] = useState(false);
 
   // Read the theme off <html> before the browser paints the hydrated tree, so
@@ -105,14 +114,14 @@ export function ThemeProvider({ children }) {
   const setTheme = (next) => {
     setChosen(next);
     persistTheme(next);
-    fetch('/api/auth/me', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+    fetch("/api/auth/me", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ theme: next }),
     }).catch(() => {});
   };
 
-  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, mounted }}>
@@ -124,7 +133,7 @@ export function ThemeProvider({ children }) {
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    throw new Error("useTheme must be used within a ThemeProvider");
   }
   return context;
 }

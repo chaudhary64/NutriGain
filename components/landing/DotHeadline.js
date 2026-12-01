@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Dot-matrix headline.
@@ -21,23 +21,29 @@ export default function DotHeadline({
   id,
 }) {
   const ref = useRef(null);
-  const [run, setRun] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    // `run` is not React state: it flips once, and its only job is to set an
+    // attribute the CSS reads. Writing it straight to the node keeps the effect
+    // to the thing effects are for — updating an external system — instead of
+    // scheduling a second render (react-hooks/set-state-in-effect).
+    const start = () => el.setAttribute("data-dot-run", "");
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setRun(true);
+      start();
       return;
     }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setRun(true);
+          start();
           io.disconnect();
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" }
+      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -51,7 +57,6 @@ export default function DotHeadline({
       id={id}
       ref={ref}
       className={`lp2-dot ${className}`}
-      data-dot-run={run ? "" : undefined}
       style={{
         "--dot-delay": `${delay}ms`,
         "--dot-step": `${step}ms`,

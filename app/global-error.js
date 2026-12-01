@@ -22,7 +22,9 @@ export default function GlobalError({ error, reset }) {
         <style>{GE_CSS}</style>
         <div className="ge">
           <div className="ge-box">
-            <span style={{ fontSize: 40 }} aria-hidden="true">⚠️</span>
+            <span style={{ fontSize: 40 }} aria-hidden="true">
+              ⚠️
+            </span>
             <h1 className="ge-title">Something broke unexpectedly.</h1>
             <p className="ge-sub">
               NutriGain hit an error it couldn&apos;t recover from. A reload

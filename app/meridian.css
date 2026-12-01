@@ -66,10 +66,12 @@
   --pro-soft: #f8f2ff;
   --car: #f5a623;
   --car-soft: #fff8ec;
-  --font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-html[data-theme="dark"] :is(.mrd, .gym, .st, .adm, .auth, .onb, .hub, .splitmgr, .er, .nf) {
+html[data-theme="dark"]
+  :is(.mrd, .gym, .st, .adm, .auth, .onb, .hub, .splitmgr, .er, .nf) {
   --line: #262626;
   --hairline-soft: #1a1a1a;
   --t1: #ededed;
@@ -243,7 +245,10 @@ html[data-theme="dark"] .gym {
   cursor: pointer;
   border: 1px solid transparent;
   text-decoration: none;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 :is(.mrd, .gym) .m-btn-primary {
@@ -298,7 +303,9 @@ html[data-theme="dark"] .gym {
   font-size: 13px;
   color: var(--t1);
   background: var(--card);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 :is(.mrd, .gym) .m-field::placeholder {
@@ -375,7 +382,11 @@ html[data-theme="dark"] .gym {
   background: color-mix(in srgb, var(--card) 88%, transparent);
   -webkit-backdrop-filter: var(--pop-blur, blur(16px) saturate(1.4));
   backdrop-filter: var(--pop-blur, blur(16px) saturate(1.4));
-  box-shadow: var(--ng-shadow-2, 0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.08));
+  box-shadow: var(
+    --ng-shadow-2,
+    0 2px 2px rgba(0, 0, 0, 0.04),
+    0 8px 16px -4px rgba(0, 0, 0, 0.08)
+  );
 }
 
 .mrd-toast-item.err {
@@ -493,7 +504,9 @@ html[data-theme="dark"] .gym {
   font-weight: 500;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .adm-ghost:hover {
@@ -509,4 +522,3 @@ html[data-theme="dark"] .gym {
 .adm .adm-form {
   padding: 22px;
 }
-

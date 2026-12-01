@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import WorkoutSchedule from "@/models/WorkoutSchedule";
-import WorkoutTemplate, { TEMPLATE_DAY_KEYS, toPlainDays } from "@/models/WorkoutTemplate";
+import WorkoutTemplate, {
+  TEMPLATE_DAY_KEYS,
+  toPlainDays,
+} from "@/models/WorkoutTemplate";
 import UserSchedule, { toPlainDayExercises } from "@/models/UserSchedule";
 import Exercise from "@/models/Exercise";
 import { withAuth } from "@/lib/auth";
@@ -64,12 +67,15 @@ async function migrateGlobalScheduleToTemplate(adminUserId) {
   const byDay = new Map(global.map((s) => [s.day, s.muscleGroups]));
   const days = {};
   for (const day of TEMPLATE_DAY_KEYS) {
-    days[day] = byDay.get(day)?.length ? byDay.get(day).filter((g) => MUSCLE_GROUP_OPTIONS.includes(g)) : ["Rest Day"];
+    days[day] = byDay.get(day)?.length
+      ? byDay.get(day).filter((g) => MUSCLE_GROUP_OPTIONS.includes(g))
+      : ["Rest Day"];
   }
 
   await WorkoutTemplate.create({
     name: "Classic Split",
-    description: "The original NutriGain weekly split, migrated from the global schedule.",
+    description:
+      "The original NutriGain weekly split, migrated from the global schedule.",
     days,
     isDefault: true,
     createdBy: adminUserId,
@@ -86,8 +92,12 @@ export const GET = withAuth(async (request, user) => {
   if (!schedule) {
     await migrateGlobalScheduleToTemplate(user.id);
 
-    const defaultTemplate = await WorkoutTemplate.findOne({ isDefault: true }).sort({ updatedAt: -1 });
-    const template = defaultTemplate || (await WorkoutTemplate.findOne({}).sort({ createdAt: 1 }));
+    const defaultTemplate = await WorkoutTemplate.findOne({
+      isDefault: true,
+    }).sort({ updatedAt: -1 });
+    const template =
+      defaultTemplate ||
+      (await WorkoutTemplate.findOne({}).sort({ createdAt: 1 }));
 
     schedule = await UserSchedule.create({
       user: user.id,
@@ -113,11 +123,17 @@ export const PUT = withAuth(async (request, user) => {
 
   if (body.applyTemplateId !== undefined) {
     if (!body.applyTemplateId || typeof body.applyTemplateId !== "string") {
-      return NextResponse.json({ error: "applyTemplateId must be a template id" }, { status: 400 });
+      return NextResponse.json(
+        { error: "applyTemplateId must be a template id" },
+        { status: 400 },
+      );
     }
     const template = await WorkoutTemplate.findById(body.applyTemplateId);
     if (!template) {
-      return NextResponse.json({ error: "Template not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Template not found" },
+        { status: 404 },
+      );
     }
 
     const schedule = await UserSchedule.findOneAndUpdate(
@@ -132,7 +148,7 @@ export const PUT = withAuth(async (request, user) => {
           exercises: {},
         },
       },
-      { new: true, upsert: true }
+      { new: true, upsert: true },
     );
 
     return NextResponse.json({
@@ -143,12 +159,18 @@ export const PUT = withAuth(async (request, user) => {
   }
 
   if (body.days === undefined) {
-    return NextResponse.json({ error: "Provide days or applyTemplateId" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Provide days or applyTemplateId" },
+      { status: 400 },
+    );
   }
 
   const days = body.days;
   if (!days || typeof days !== "object" || Array.isArray(days)) {
-    return NextResponse.json({ error: "days must be an object keyed by weekday" }, { status: 400 });
+    return NextResponse.json(
+      { error: "days must be an object keyed by weekday" },
+      { status: 400 },
+    );
   }
   for (const day of TEMPLATE_DAY_KEYS) {
     const groups = days[day];
@@ -159,8 +181,10 @@ export const PUT = withAuth(async (request, user) => {
       !groups.every((g) => MUSCLE_GROUP_OPTIONS.includes(g))
     ) {
       return NextResponse.json(
-        { error: `each day needs 1-4 muscle groups from: ${MUSCLE_GROUP_OPTIONS.join(", ")}` },
-        { status: 400 }
+        {
+          error: `each day needs 1-4 muscle groups from: ${MUSCLE_GROUP_OPTIONS.join(", ")}`,
+        },
+        { status: 400 },
       );
     }
   }
@@ -178,20 +202,25 @@ export const PUT = withAuth(async (request, user) => {
       const existing = await Exercise.countDocuments({ _id: { $in: ids } });
       if (existing !== ids.length) {
         return NextResponse.json(
-          { error: "One or more picked exercises no longer exist in the library" },
-          { status: 400 }
+          {
+            error:
+              "One or more picked exercises no longer exist in the library",
+          },
+          { status: 400 },
         );
       }
     }
   }
 
-  const update = { $set: { days, sourceTemplateId: null, sourceTemplateName: null } };
+  const update = {
+    $set: { days, sourceTemplateId: null, sourceTemplateName: null },
+  };
   if (dayExercises) update.$set.exercises = dayExercises;
 
   const schedule = await UserSchedule.findOneAndUpdate(
     { user: user.id },
     update,
-    { new: true, upsert: true }
+    { new: true, upsert: true },
   );
 
   return NextResponse.json({

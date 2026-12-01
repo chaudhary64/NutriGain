@@ -31,7 +31,9 @@ export default function LandingHeader() {
     const update = () => {
       frame = 0;
       const probe = 96;
-      const sections = Array.from(document.querySelectorAll("[data-lp2-theme]"));
+      const sections = Array.from(
+        document.querySelectorAll("[data-lp2-theme]"),
+      );
       const active = sections.find((el) => {
         const rect = el.getBoundingClientRect();
         return rect.top <= probe && rect.bottom > probe;
@@ -129,7 +131,12 @@ export default function LandingHeader() {
       </div>
 
       {open && (
-        <div className="lp2-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+        <div
+          className="lp2-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+        >
           <div className="lp2-sheet-head">
             <Link href="/" className="lp2-brand" onClick={() => setOpen(false)}>
               <Logo size={28} className="lp2-brand-mark" />
@@ -162,15 +169,24 @@ export default function LandingHeader() {
 
           <div className="lp2-sheet-foot">
             {user ? (
-              <Link href="/dashboard" className="lp2-btn lp2-btn-ink lp2-btn-lg">
+              <Link
+                href="/dashboard"
+                className="lp2-btn lp2-btn-ink lp2-btn-lg"
+              >
                 Open dashboard
               </Link>
             ) : (
               <>
-                <Link href="/register" className="lp2-btn lp2-btn-ink lp2-btn-lg">
+                <Link
+                  href="/register"
+                  className="lp2-btn lp2-btn-ink lp2-btn-lg"
+                >
                   Get started free
                 </Link>
-                <Link href="/login" className="lp2-btn lp2-btn-ghost lp2-btn-lg">
+                <Link
+                  href="/login"
+                  className="lp2-btn lp2-btn-ghost lp2-btn-lg"
+                >
                   Sign in
                 </Link>
               </>

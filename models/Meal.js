@@ -1,17 +1,17 @@
-import mongoose from 'mongoose';
-import { MicroProfileSchema } from './Micros.js';
-import { MEAL_CATEGORIES } from '../lib/constants.js';
+import mongoose from "mongoose";
+import { MicroProfileSchema } from "./Micros.js";
+import { MEAL_CATEGORIES } from "../lib/constants.js";
 
 const MealSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Please provide a meal name'],
+    required: [true, "Please provide a meal name"],
     trim: true,
   },
   servingSize: {
     type: String,
     required: true,
-    default: '1 serving',
+    default: "1 serving",
   },
   macros: {
     calories: {
@@ -43,11 +43,11 @@ const MealSchema = new mongoose.Schema({
   category: {
     type: String,
     enum: MEAL_CATEGORIES,
-    default: 'general',
+    default: "general",
   },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
+    ref: "User",
   },
   // Foods a signed-in user creates are private to them; the admin-curated
   // library stays shared. Missing on documents written before this field
@@ -76,4 +76,4 @@ const MealSchema = new mongoose.Schema({
 MealSchema.index({ isQuickAdd: 1, isPrivate: 1, createdAt: -1 });
 MealSchema.index({ isQuickAdd: 1, createdBy: 1, createdAt: -1 });
 
-export default mongoose.models.Meal || mongoose.model('Meal', MealSchema);
+export default mongoose.models.Meal || mongoose.model("Meal", MealSchema);

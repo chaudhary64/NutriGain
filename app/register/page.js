@@ -2,9 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import AuthShell, { AuthAlert, AuthSubmit, EyeToggler } from "@/components/AuthShell";
+import AuthShell, {
+  AuthAlert,
+  AuthSubmit,
+  EyeToggler,
+} from "@/components/AuthShell";
 import { useAuth } from "@/context/AuthContext";
-import { STRENGTH_LABELS, passwordStrength, validateRegister } from "@/lib/authForm";
+import {
+  STRENGTH_LABELS,
+  passwordStrength,
+  validateRegister,
+} from "@/lib/authForm";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -20,7 +28,8 @@ export default function RegisterPage() {
   const { register } = useAuth();
 
   const errors = validateRegister({ name, email, password, confirmPassword });
-  const shown = (field) => (touched[field] || submitAttempted ? errors[field] : "");
+  const shown = (field) =>
+    touched[field] || submitAttempted ? errors[field] : "";
   const strength = passwordStrength(password);
   const passwordHelp = [
     "password-min",
@@ -30,7 +39,8 @@ export default function RegisterPage() {
     .filter(Boolean)
     .join(" ");
 
-  const markTouched = (field) => setTouched((prev) => ({ ...prev, [field]: true }));
+  const markTouched = (field) =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -53,7 +63,9 @@ export default function RegisterPage() {
       }
       // On success the auth context sends the new athlete to onboarding.
     } catch {
-      setBanner("Couldn’t reach the server. Check your connection and try again.");
+      setBanner(
+        "Couldn’t reach the server. Check your connection and try again.",
+      );
       setLoading(false);
     }
   };
@@ -65,7 +77,9 @@ export default function RegisterPage() {
         New account
       </p>
       <h1 className="au-h1">Start the ledger.</h1>
-      <p className="au-sub">Set your targets once — then log meals and training in seconds.</p>
+      <p className="au-sub">
+        Set your targets once — then log meals and training in seconds.
+      </p>
 
       {banner && <AuthAlert>{banner}</AuthAlert>}
 
@@ -166,7 +180,11 @@ export default function RegisterPage() {
                   <i key={step} className={strength >= step ? "on" : ""} />
                 ))}
               </div>
-              <p className="au-strength-txt" id="password-strength" role="status">
+              <p
+                className="au-strength-txt"
+                id="password-strength"
+                role="status"
+              >
                 <span>Strength</span>
                 <b>{STRENGTH_LABELS[strength]}</b>
               </p>
@@ -190,7 +208,9 @@ export default function RegisterPage() {
               placeholder="Repeat your password"
               required
               aria-invalid={shown("confirmPassword") ? "true" : undefined}
-              aria-describedby={shown("confirmPassword") ? "confirmPassword-err" : undefined}
+              aria-describedby={
+                shown("confirmPassword") ? "confirmPassword-err" : undefined
+              }
             />
             <EyeToggler
               shown={showConfirm}
@@ -205,7 +225,11 @@ export default function RegisterPage() {
           )}
         </div>
 
-        <AuthSubmit loading={loading} label="Create account" loadingLabel="Creating account…" />
+        <AuthSubmit
+          loading={loading}
+          label="Create account"
+          loadingLabel="Creating account…"
+        />
       </form>
 
       <p className="au-alt">

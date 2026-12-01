@@ -1,5 +1,5 @@
-import mongoose from 'mongoose';
-import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from '../lib/constants.js';
+import mongoose from "mongoose";
+import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "../lib/constants.js";
 
 const TEMPLATE_DAYS = WEEKDAYS;
 const TEMPLATE_MUSCLE_GROUPS = MUSCLE_GROUP_OPTIONS;
@@ -14,30 +14,31 @@ const TEMPLATE_MUSCLE_GROUPS = MUSCLE_GROUP_OPTIONS;
  */
 export function toPlainDays(days) {
   if (days instanceof Map) return Object.fromEntries(days);
-  return days && typeof days === 'object' ? { ...days } : {};
+  return days && typeof days === "object" ? { ...days } : {};
 }
 
 const WorkoutTemplateSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Please provide a template name'],
+    required: [true, "Please provide a template name"],
     trim: true,
-    minlength: [2, 'Name must be at least 2 characters'],
-    maxlength: [40, 'Name must be at most 40 characters'],
+    minlength: [2, "Name must be at least 2 characters"],
+    maxlength: [40, "Name must be at most 40 characters"],
   },
   description: {
     type: String,
     trim: true,
-    maxlength: [140, 'Description must be at most 140 characters'],
-    default: '',
+    maxlength: [140, "Description must be at most 140 characters"],
+    default: "",
   },
   days: {
     type: Map,
     of: [String],
     required: true,
     validate: {
-      validator: (days) => days instanceof Map && TEMPLATE_DAYS.every((d) => days.has(d)),
-      message: 'days must cover all seven weekdays',
+      validator: (days) =>
+        days instanceof Map && TEMPLATE_DAYS.every((d) => days.has(d)),
+      message: "days must cover all seven weekdays",
     },
   },
   isDefault: {
@@ -46,7 +47,7 @@ const WorkoutTemplateSchema = new mongoose.Schema({
   },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
+    ref: "User",
     required: true,
   },
   createdAt: { type: Date, default: Date.now },
@@ -55,7 +56,7 @@ const WorkoutTemplateSchema = new mongoose.Schema({
 
 WorkoutTemplateSchema.index({ name: 1 }, { unique: true });
 
-WorkoutTemplateSchema.pre('save', function (next) {
+WorkoutTemplateSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
   next();
 });
@@ -63,4 +64,5 @@ WorkoutTemplateSchema.pre('save', function (next) {
 export const TEMPLATE_DAY_KEYS = TEMPLATE_DAYS;
 export const TEMPLATE_MUSCLE_GROUP_OPTIONS = TEMPLATE_MUSCLE_GROUPS;
 
-export default mongoose.models.WorkoutTemplate || mongoose.model('WorkoutTemplate', WorkoutTemplateSchema);
+export default mongoose.models.WorkoutTemplate ||
+  mongoose.model("WorkoutTemplate", WorkoutTemplateSchema);
