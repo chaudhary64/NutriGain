@@ -841,8 +841,9 @@
   height: 1.75rem;
   flex: none;
   border-radius: 8px;
-  background: var(--ink);
-  color: #fff;
+  /* No chip: the real mark is dark artwork, and the app renders it bare on the
+     chrome. A var(--ink) tile behind it turned the logo into a black blob. */
+  background: transparent;
 }
 
 .lp2-ws-orgtxt {

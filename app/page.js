@@ -406,7 +406,7 @@ function Workspace() {
           <aside className="lp2-ws-side">
             <div className="lp2-ws-org">
               <span className="lp2-ws-orgmark">
-                <Logo size={16} />
+                <Logo size={20} />
               </span>
               <span className="lp2-ws-orgtxt">
                 <b>NutriGain</b>
