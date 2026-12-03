@@ -603,13 +603,7 @@ function Workspace() {
               <div className="lp2-ws-cols">
                 <SlotList />
 
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "0.75rem",
-                  }}
-                >
+                <div className="lp2-ws-aside">
                   <div className="lp2-panel">
                     <div className="lp2-panel-head">
                       <span>Push day</span>
@@ -638,7 +632,7 @@ function Workspace() {
                     ))}
                   </div>
 
-                  <div className="lp2-panel">
+                  <div className="lp2-panel lp2-ws-weight">
                     <div className="lp2-panel-head">
                       <span>Weight</span>
                       <span

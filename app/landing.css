@@ -565,6 +565,8 @@
   gap: 1.5rem;
   padding: 1rem 1.5rem 2.5rem;
   background: var(--paper);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: lp2-sheet-in 0.32s var(--ease-expo) both;
 }
 
@@ -1060,9 +1062,45 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* The right-hand stack of panels. `min-width: 0` keeps the push-day rows and
+   the weight figure from forcing the grid column wider than its track. */
+.lp2-ws-aside {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Two columns once there is room for a 15rem rail. Stacking the slots and the
+   panels (the old 1280 breakpoint) needed ~800px of frame height, so below
+   1280 the slot list was squeezed to a single row and the rest of the day was
+   clipped away. The rail keeps the whole day visible on tablets. */
+@media (min-width: 640px) {
+  .lp2-ws-cols {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+
+  /* In rail mode the window ends with its content. The 42rem frame was sized
+     for the four-column desktop body, so on tablets it left a dead white band
+     under the rail. Auto height keeps the window tight at every rail width. */
+  .lp2-ws-frame {
+    height: auto;
+  }
+
+  /* The list is four rows of a day, not a surface that fills the rail. Left
+     to stretch it painted a tall empty white card under the last slot. */
+  .lp2-slots {
+    align-self: start;
+  }
+}
+
 @media (min-width: 1280px) {
   .lp2-ws-cols {
     grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+
+  .lp2-ws-frame {
+    height: 42rem;
   }
 }
 
@@ -3180,25 +3218,51 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .lp2-ncard {
     padding: 1.5rem;
   }
 
+  /* One column on phones: the frame grows with its content instead of
+     holding a fixed height, and the weight panel steps aside so the four
+     meal slots and the push session still fit. A fixed 34rem frame could not
+     hold the stacked day, so the slot list collapsed to a single row. */
   .lp2-ws-frame {
-    height: 34rem;
+    height: auto;
   }
 
   .lp2-ws-cols {
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+  }
+
+  .lp2-ws-weight {
+    display: none;
+  }
+
+  .lp2-macros {
+    gap: 0.4rem;
+  }
+
+  .lp2-meter {
+    padding: 0.5rem 0.45rem;
+  }
+
+  .lp2-meter-name {
+    letter-spacing: 0.04em;
   }
 
   .lp2-hero {
     padding-top: 7.5rem;
   }
+}
 
-  .lp2-faq-a {
-    padding-left: 0.5rem;
+/* Below ~385px the brand and the two bar actions no longer fit on one row.
+   The primary action already sits in the hero (and in the menu sheet), so the
+   bar keeps the wordmark and the menu rather than bleeding past the edge. */
+@media (max-width: 419px) {
+  .lp2-bar-pill .lp2-btn-ink {
+    display: none;
   }
 }
 
