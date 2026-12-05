@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import AdminConsoleSkeleton from "@/components/skeletons/AdminSkeleton";
 import { useRouter } from "next/navigation";
@@ -175,7 +175,38 @@ const I = {
       <path d="M3 10h18" />
     </svg>
   ),
+  search: (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.2-3.2" />
+    </svg>
+  ),
 };
+
+/* Fixed muscle-group ladder for the exercise library. Module scope so the
+   filtered list memo has a stable dependency. */
+const uniqueMuscleGroups = [
+  "Abs",
+  "Back",
+  "Bicep",
+  "Chest",
+  "Forearms",
+  "Legs",
+  "Rest Day",
+  "Shoulders",
+  "Tricep",
+];
 
 export default function AdminPage() {
   const { user } = useAuth();
@@ -183,7 +214,22 @@ export default function AdminPage() {
   const mealFormRef = useRef(null);
   const exerciseFormRef = useRef(null);
 
-  const [activeTab, setActiveTab] = useState("meals"); // 'meals', 'gym', or 'users'
+  /* The section lives in the URL, so a refresh or a shared link returns to the
+     same tab. Reading it in the initializer (not an effect) avoids a second
+     render; the first paint is the skeleton either way, so hydration matches. */
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window === "undefined") return "meals";
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    return tab === "gym" || tab === "users" || tab === "meals" ? tab : "meals";
+  });
+  // One query per section: a search in Meals should not follow the reader into
+  // the user directory.
+  const [mealQuery, setMealQuery] = useState("");
+  const [gymQuery, setGymQuery] = useState("");
+  const [userQuery, setUserQuery] = useState("");
+  // Non-blocking save/delete feedback. Errors used to be alert() dialogs.
+  const [notice, setNotice] = useState(null);
+  const microsRef = useRef(null);
   const [meals, setMeals] = useState([]);
   // Foods with no micro profile, ranked by log usage. Null until the admin-only
   // coverage call answers; the queue is simply absent until then.
@@ -253,6 +299,10 @@ export default function AdminPage() {
       }
     } catch (error) {
       console.error("Error fetching users:", error);
+      setNotice({
+        tone: "err",
+        text: "Couldn't load users. Check the connection and refresh.",
+      });
     }
   };
 
@@ -287,6 +337,10 @@ export default function AdminPage() {
       setMeals(sortedMeals);
     } catch (error) {
       console.error("Error fetching meals:", error);
+      setNotice({
+        tone: "err",
+        text: "Couldn't load meals. Check the connection and refresh.",
+      });
     } finally {
       setLoading(false);
     }
@@ -358,21 +412,26 @@ export default function AdminPage() {
       });
 
       if (res.ok) {
+        const wasEditing = !!editingMeal;
+        const savedName = formData.name;
         fetchMeals();
         // The saved food may have just left the coverage queue.
         fetchCoverage();
         resetForm();
+        // Show the row just written; a leftover filter would hide it.
+        setMealQuery("");
+        notify("ok", `${wasEditing ? "Updated" : "Added"} “${savedName}”.`);
       } else {
         const data = await res.json();
-        alert(data.error || "Failed to save meal");
+        notify("err", data.error || "Failed to save meal");
       }
     } catch (error) {
       console.error("Error saving meal:", error);
-      alert("Failed to save meal");
+      notify("err", "Failed to save meal");
     }
   };
 
-  const handleEdit = (meal) => {
+  const handleEdit = (meal, { focusMicros = false } = {}) => {
     setEditingMeal(meal);
     const storedMicros = meal.micros || {};
     const microValues = emptyMicroValues();
@@ -395,12 +454,14 @@ export default function AdminPage() {
     });
     setShowForm(true);
 
-    // Scroll to the form once it renders
+    /* From the coverage queue the reader came for the micro fields, so land
+       there instead of at the top of a long form. */
     setTimeout(() => {
-      mealFormRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+      const target = focusMicros ? microsRef.current : mealFormRef.current;
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (focusMicros) {
+        microsRef.current?.querySelector('input[type="number"]')?.focus();
+      }
     }, 100);
   };
 
@@ -412,13 +473,14 @@ export default function AdminPage() {
       if (res.ok) {
         fetchMeals();
         fetchCoverage();
+        notify("ok", "Meal deleted.");
       } else {
         const data = await res.json();
-        alert(data.error || "Failed to delete meal");
+        notify("err", data.error || "Failed to delete meal");
       }
     } catch (error) {
       console.error("Error deleting meal:", error);
-      alert("Failed to delete meal");
+      notify("err", "Failed to delete meal");
     }
   };
 
@@ -457,15 +519,18 @@ export default function AdminPage() {
       });
 
       if (res.ok) {
+        const wasEditing = !!editingExercise;
         await fetchGymData();
         resetExerciseForm();
+        setGymQuery("");
+        notify("ok", wasEditing ? "Exercise updated." : "Exercise added.");
       } else {
         const data = await res.json();
-        alert(data.error || "Failed to save exercise");
+        notify("err", data.error || "Failed to save exercise");
       }
     } catch (error) {
       console.error("Error saving exercise:", error);
-      alert("Failed to save exercise");
+      notify("err", "Failed to save exercise");
     }
   };
 
@@ -490,13 +555,14 @@ export default function AdminPage() {
       const res = await fetch(`/api/exercises/${id}`, { method: "DELETE" });
       if (res.ok) {
         await fetchGymData();
+        notify("ok", "Exercise deleted.");
       } else {
         const data = await res.json();
-        alert(data.error || "Failed to delete exercise");
+        notify("err", data.error || "Failed to delete exercise");
       }
     } catch (error) {
       console.error("Error deleting exercise:", error);
-      alert("Failed to delete exercise");
+      notify("err", "Failed to delete exercise");
     }
   };
 
@@ -562,15 +628,17 @@ export default function AdminPage() {
       );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        alert(data.error || "Failed to save template");
+        notify("err", data.error || "Failed to save template");
         return;
       }
+      const wasEditing = !!editingTemplate._id;
       setShowTemplateForm(false);
       setEditingTemplate(null);
       await fetchGymData();
+      notify("ok", wasEditing ? "Template updated." : "Template created.");
     } catch (error) {
       console.error("Error saving template:", error);
-      alert("Failed to save template");
+      notify("err", "Failed to save template");
     } finally {
       setSavingTemplate(false);
     }
@@ -589,13 +657,14 @@ export default function AdminPage() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        alert(data.error || "Failed to delete template");
+        notify("err", data.error || "Failed to delete template");
         return;
       }
       await fetchGymData();
+      notify("ok", "Template deleted.");
     } catch (error) {
       console.error("Error deleting template:", error);
-      alert("Failed to delete template");
+      notify("err", "Failed to delete template");
     }
   };
 
@@ -614,17 +683,101 @@ export default function AdminPage() {
     });
   };
 
-  const uniqueMuscleGroups = [
-    "Abs",
-    "Back",
-    "Bicep",
-    "Chest",
-    "Forearms",
-    "Legs",
-    "Rest Day",
-    "Shoulders",
-    "Tricep",
-  ];
+  const filteredMeals = useMemo(() => {
+    const q = mealQuery.trim().toLowerCase();
+    if (!q) return meals;
+    return meals.filter((meal) =>
+      [meal.name, meal.servingSize, meal.category]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [meals, mealQuery]);
+
+  const filteredUsers = useMemo(() => {
+    const q = userQuery.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter((userData) =>
+      [userData.name, userData.email]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [users, userQuery]);
+
+  /* Groups with nothing to show are dropped: eight empty exercise tables are
+     noise, not information. */
+  const gymGroups = useMemo(() => {
+    const q = gymQuery.trim().toLowerCase();
+    return uniqueMuscleGroups
+      .filter((group) => group !== "Rest Day")
+      .map((group) => ({
+        group,
+        items: exercises.filter((exercise) => {
+          if (exercise.muscleGroup !== group) return false;
+          if (!q) return true;
+          return [exercise.name, exercise.type, exercise.muscleGroup]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase()
+            .includes(q);
+        }),
+      }))
+      .filter((entry) => entry.items.length > 0);
+  }, [exercises, gymQuery]);
+
+  const gymResultCount = gymGroups.reduce(
+    (total, entry) => total + entry.items.length,
+    0,
+  );
+
+  /* Declared, not a const arrow, so the fetchers above can report failures
+     without tripping the use-before-declare rule. */
+  function notify(tone, text) {
+    setNotice({ tone, text });
+  }
+
+  /* Feedback dismisses itself; it confirms what just happened, it is not a
+     page the reader has to close. */
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 5000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const TAB_IDS = ["meals", "gym", "users"];
+
+  const selectTab = (next) => {
+    setActiveTab(next);
+    const url = new URL(window.location.href);
+    if (next === "meals") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url);
+  };
+
+  const handleTabKeys = (event) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+      return;
+    }
+    event.preventDefault();
+    const index = TAB_IDS.indexOf(activeTab);
+    let next = index;
+    if (event.key === "ArrowLeft") {
+      next = (index - 1 + TAB_IDS.length) % TAB_IDS.length;
+    } else if (event.key === "ArrowRight") {
+      next = (index + 1) % TAB_IDS.length;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = TAB_IDS.length - 1;
+    }
+    selectTab(TAB_IDS[next]);
+    requestAnimationFrame(() =>
+      document.getElementById(`tab-${TAB_IDS[next]}`)?.focus(),
+    );
+  };
 
   if (loading) {
     return <AdminConsoleSkeleton />;
@@ -643,6 +796,20 @@ export default function AdminPage() {
           </p>
         </div>
 
+        {notice && (
+          <div className={`adm-notice ${notice.tone}`} role="status">
+            <span>{notice.text}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="adm-icon"
+              aria-label="Dismiss message"
+            >
+              {I.x}
+            </button>
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="adm-tabs" role="tablist" aria-label="Admin sections">
           {[
@@ -652,9 +819,13 @@ export default function AdminPage() {
           ].map((tab) => (
             <button
               key={tab.id}
+              id={`tab-${tab.id}`}
               role="tab"
               aria-selected={activeTab === tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              aria-controls={`panel-${tab.id}`}
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              onClick={() => selectTab(tab.id)}
+              onKeyDown={handleTabKeys}
               className={`adm-tab ${activeTab === tab.id ? "on" : ""}`}
             >
               <span className="adm-tab-ico">{tab.icon}</span>
@@ -670,9 +841,37 @@ export default function AdminPage() {
 
         {/* Meal Management Section */}
         {activeTab === "meals" && (
-          <div className="space-y-5">
+          <div
+            id="panel-meals"
+            role="tabpanel"
+            aria-labelledby="tab-meals"
+            className="space-y-5"
+          >
             {!showForm && (
-              <div className="flex flex-col sm:flex-row justify-end gap-3">
+              <div className="adm-toolbar">
+                <div className="adm-search">
+                  {I.search}
+                  <input
+                    type="search"
+                    value={mealQuery}
+                    onChange={(e) => setMealQuery(e.target.value)}
+                    placeholder="Search meals, categories, servings"
+                    aria-label="Search meals"
+                  />
+                  {mealQuery && (
+                    <button
+                      type="button"
+                      className="adm-search-x"
+                      onClick={() => setMealQuery("")}
+                      aria-label="Clear search"
+                    >
+                      {I.x}
+                    </button>
+                  )}
+                </div>
+                <span className="adm-toolbar-count">
+                  {filteredMeals.length} of {meals.length} meals
+                </span>
                 <button onClick={() => setShowForm(true)} className="adm-btn">
                   Add new meal
                 </button>
@@ -738,7 +937,9 @@ export default function AdminPage() {
                             <td style={{ textAlign: "right" }}>
                               <button
                                 type="button"
-                                onClick={() => handleEdit(meal)}
+                                onClick={() =>
+                                  handleEdit(meal, { focusMicros: true })
+                                }
                                 className="adm-ghost"
                                 style={{
                                   height: 30,
@@ -882,6 +1083,7 @@ export default function AdminPage() {
                   </div>
 
                   <div
+                    ref={microsRef}
                     style={{
                       borderTop: "1px solid var(--line)",
                       paddingTop: 18,
@@ -1058,7 +1260,7 @@ export default function AdminPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {meals.map((meal) => (
+                  {filteredMeals.map((meal) => (
                     <tr key={meal._id}>
                       <td>
                         <div className="flex flex-col">
@@ -1138,10 +1340,12 @@ export default function AdminPage() {
                       </td>
                     </tr>
                   ))}
-                  {meals.length === 0 && (
+                  {filteredMeals.length === 0 && (
                     <tr>
                       <td colSpan="8" className="adm-empty">
-                        No meals in the database yet.
+                        {mealQuery.trim()
+                          ? `No meals match “${mealQuery.trim()}”.`
+                          : "No meals in the database yet — add the first one."}
                       </td>
                     </tr>
                   )}
@@ -1460,6 +1664,32 @@ export default function AdminPage() {
               )}
             </div>
 
+            <div className="adm-toolbar" style={{ marginTop: -10 }}>
+              <div className="adm-search">
+                {I.search}
+                <input
+                  type="search"
+                  value={gymQuery}
+                  onChange={(e) => setGymQuery(e.target.value)}
+                  placeholder="Search exercises, types or muscle groups"
+                  aria-label="Search exercises"
+                />
+                {gymQuery && (
+                  <button
+                    type="button"
+                    className="adm-search-x"
+                    onClick={() => setGymQuery("")}
+                    aria-label="Clear search"
+                  >
+                    {I.x}
+                  </button>
+                )}
+              </div>
+              <span className="adm-toolbar-count">
+                {gymResultCount} of {exercises.length} exercises
+              </span>
+            </div>
+
             {/* Exercise Form */}
             {showExerciseForm && (
               <div
@@ -1599,12 +1829,8 @@ export default function AdminPage() {
 
             {/* Exercise List by Muscle Group */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              {uniqueMuscleGroups
-                .filter((group) => group !== "Rest Day")
-                .map((muscleGroup) => {
-                  const groupExercises = exercises.filter(
-                    (ex) => ex.muscleGroup === muscleGroup,
-                  );
+              {gymGroups.map(
+                ({ group: muscleGroup, items: groupExercises }) => {
                   return (
                     <div key={muscleGroup} className="adm-eg">
                       <div className="adm-eg-h">
@@ -1662,13 +1888,6 @@ export default function AdminPage() {
                                 </td>
                               </tr>
                             ))}
-                            {groupExercises.length === 0 && (
-                              <tr>
-                                <td colSpan="3" className="adm-empty">
-                                  No exercises added yet for {muscleGroup}.
-                                </td>
-                              </tr>
-                            )}
                           </tbody>
                         </table>
                       </div>
@@ -1720,16 +1939,19 @@ export default function AdminPage() {
                             </div>
                           </div>
                         ))}
-                        {groupExercises.length === 0 && (
-                          <div className="adm-empty">
-                            No exercises added yet.
-                          </div>
-                        )}
                       </div>
                     </div>
                   );
-                })}
+                },
+              )}
             </div>
+            {gymGroups.length === 0 && (
+              <div className="adm-empty" style={{ borderRadius: 12 }}>
+                {gymQuery.trim()
+                  ? `No exercises match “${gymQuery.trim()}”.`
+                  : "No exercises yet — add the first one."}
+              </div>
+            )}
           </div>
         )}
 
@@ -1741,11 +1963,36 @@ export default function AdminPage() {
                 <h2>Registered users</h2>
                 <p>Manage and review user progress and statistics.</p>
               </div>
-              <span className="adm-pill">Total users: {users.length}</span>
+            </div>
+
+            <div className="adm-toolbar">
+              <div className="adm-search">
+                {I.search}
+                <input
+                  type="search"
+                  value={userQuery}
+                  onChange={(e) => setUserQuery(e.target.value)}
+                  placeholder="Search users by name or email"
+                  aria-label="Search users"
+                />
+                {userQuery && (
+                  <button
+                    type="button"
+                    className="adm-search-x"
+                    onClick={() => setUserQuery("")}
+                    aria-label="Clear search"
+                  >
+                    {I.x}
+                  </button>
+                )}
+              </div>
+              <span className="adm-toolbar-count">
+                {filteredUsers.length} of {users.length} users
+              </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-              {users.map((userData) => {
+              {filteredUsers.map((userData) => {
                 const stats = userData.stats || {};
                 const macros = stats.averageMacros || {};
                 const p = Number(macros.protein) || 0;
@@ -1907,9 +2154,11 @@ export default function AdminPage() {
               })}
             </div>
 
-            {users.length === 0 && (
+            {filteredUsers.length === 0 && (
               <div className="adm-empty" style={{ borderRadius: 12 }}>
-                No users found — wait for users to register.
+                {userQuery.trim()
+                  ? `No users match “${userQuery.trim()}”.`
+                  : "No users found — wait for users to register."}
               </div>
             )}
           </div>
