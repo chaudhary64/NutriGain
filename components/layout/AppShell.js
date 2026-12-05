@@ -73,12 +73,6 @@ export default function AppShell({
           // The member record is part of the directory, so it keeps Users lit.
           match: "/admin/user",
         },
-        {
-          label: "My dashboard",
-          href: "/dashboard",
-          icon: "feed",
-          strict: true,
-        },
       ];
     }
     const items = [

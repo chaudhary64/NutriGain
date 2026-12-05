@@ -10,8 +10,9 @@ import Loader from "@/components/ui/Loader";
  * Auth gate shared by all /dashboard pages.
  *
  * Visitors are redirected to /login and users who have not completed
- * onboarding to /onboarding. Admins are allowed through — they are users
- * too, and the admin shell's "My dashboard" link leads here.
+ * onboarding to /onboarding. Admins are allowed through — the admin console
+ * keeps them in their own shell, but their account is still a member account
+ * and /dashboard stays reachable if they open it directly.
  *
  * The shell is rendered HERE, above the pages, because a route's loading.js
  * renders in place of its page. When each page owned its own AppShell, every
