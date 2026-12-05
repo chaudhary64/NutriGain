@@ -9,7 +9,9 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/db-migrate.js",
+    "db:migrate:dry": "node --env-file-if-exists=.env.local scripts/db-migrate.js --dry-run"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

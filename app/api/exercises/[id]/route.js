@@ -58,7 +58,7 @@ export const PUT = withAuth(async (request, user, { params }) => {
   // Update or create user-specific exercise data. Mongo ignores $set keys
   // whose value is `undefined`, so unset optional fields never clobber data.
   const userExerciseData = await UserExerciseData.findOneAndUpdate(
-    { userId: user.id, exerciseId: id },
+    { user: user.id, exercise: id },
     { $set: userDataFields },
     { new: true, upsert: true },
   );
@@ -94,11 +94,11 @@ export const DELETE = withAuth(async (request, user, { params }) => {
   if (user.isAdmin) {
     // Admin: delete the exercise itself and all associated user data
     await Exercise.findByIdAndDelete(id);
-    await UserExerciseData.deleteMany({ exerciseId: id });
+    await UserExerciseData.deleteMany({ exercise: id });
     return NextResponse.json({ message: "Exercise deleted successfully" });
   }
 
   // Regular user: just delete their data for this exercise
-  await UserExerciseData.findOneAndDelete({ userId: user.id, exerciseId: id });
+  await UserExerciseData.findOneAndDelete({ user: user.id, exercise: id });
   return NextResponse.json({ message: "Exercise data deleted successfully" });
 });

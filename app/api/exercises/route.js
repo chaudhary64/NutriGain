@@ -12,12 +12,12 @@ export const GET = withAuth(async (request, user) => {
   const exercises = await Exercise.find({}).sort({ muscleGroup: 1, name: 1 });
 
   // Get user-specific data for these exercises
-  const userExerciseData = await UserExerciseData.find({ userId: user.id });
+  const userExerciseData = await UserExerciseData.find({ user: user.id });
 
   // Create a map of exercise ID to user data
   const userDataMap = new Map();
   userExerciseData.forEach((data) => {
-    userDataMap.set(data.exerciseId.toString(), {
+    userDataMap.set(data.exercise.toString(), {
       warmUpSets: data.warmUpSets || [],
       workingSets: data.workingSets || [],
       lastPRDate: data.lastPRDate,

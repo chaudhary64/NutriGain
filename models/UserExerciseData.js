@@ -1,18 +1,19 @@
 import mongoose from "mongoose";
 
 const UserExerciseDataSchema = new mongoose.Schema({
-  userId: {
+  user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: [true, "User ID is required"],
   },
-  exerciseId: {
+  exercise: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Exercise",
     required: [true, "Exercise ID is required"],
   },
   // Numeric set templates. The pre-numeric `warmUp`/`working` strings were
-  // migrated into these and then removed from the schema.
+  // migrated into these and then removed from the schema; scripts/db-migrate.js
+  // also unsets any surviving copies and moves the old userId/exerciseId keys.
   warmUpSets: {
     type: [
       { weight: { type: Number, min: 0 }, reps: { type: Number, min: 0 } },
@@ -46,7 +47,7 @@ const UserExerciseDataSchema = new mongoose.Schema({
 });
 
 // Create a compound index to ensure one record per user per exercise
-UserExerciseDataSchema.index({ userId: 1, exerciseId: 1 }, { unique: true });
+UserExerciseDataSchema.index({ user: 1, exercise: 1 }, { unique: true });
 
 UserExerciseDataSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
