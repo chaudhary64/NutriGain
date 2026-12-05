@@ -255,11 +255,21 @@ html[data-theme="dark"] .m-loader {
    window shows no placeholder at all, which is the point — a skeleton that
    appears and vanishes in 80ms reads as a glitch, not as feedback. */
 .m-sk-page {
-  --sk-bg: #fafafa;
+  /* The same paper, card and hairline ladder as .brand-page. The skeleton is
+     only used under the dashboard and admin shells, which are all warm now —
+     a cool grey placeholder read as a different product for the 350ms it was
+     on screen. */
+  --sk-bg: #f5f4f0;
   --sk-card: #ffffff;
-  --sk-line: #ebebeb;
-  --sk-bar: #ededed;
-  --sk-rule: #171717;
+  --sk-line: rgba(26, 22, 18, 0.1);
+  --sk-bar: #e8e3d9;
+  --sk-rule: #1a1612;
+  box-sizing: border-box;
+  width: 100%;
+  /* Same centred column as .ng-container, so the placeholder never starts at
+     a different x than the page it is standing in for. */
+  max-width: var(--layout-max);
+  margin-inline: auto;
   /* The mobile bar is 56px and sits above this column, so a full 100vh here
      would guarantee a scrollbar on a page that otherwise fits. */
   min-height: calc(100vh - 56px);
@@ -268,11 +278,20 @@ html[data-theme="dark"] .m-loader {
   animation: m-sk-gate 0.01s linear 350ms both;
 }
 html[data-theme="dark"] .m-sk-page {
-  --sk-bg: #0a0a0a;
-  --sk-card: #111111;
-  --sk-line: #262626;
-  --sk-bar: #1f1f1f;
-  --sk-rule: #ededed;
+  --sk-bg: #14110e;
+  --sk-card: #1b1714;
+  --sk-line: rgba(255, 255, 255, 0.09);
+  --sk-bar: #2a241d;
+  --sk-rule: #f3f1ec;
+}
+
+/* The sheen that travels across a bar. Declared outside the two scopes so the
+   in-page region inherits it too. */
+:root {
+  --sk-sheen: rgba(255, 255, 255, 0.62);
+}
+html[data-theme="dark"] {
+  --sk-sheen: rgba(255, 255, 255, 0.05);
 }
 @keyframes m-sk-gate {
   from {
@@ -283,20 +302,30 @@ html[data-theme="dark"] .m-sk-page {
   }
 }
 
-/* One bar. The pulse is slow and shallow: it says "pending" without asking
-   for attention, which a fast shimmer does. */
+/* One bar. A slow, low-contrast sheen says "pending" without asking for
+   attention; a fast shimmer would. The gradient is painted over the bar's own
+   colour, so the same rule works on paper, on a card and in either theme. */
 .m-sk {
   display: block;
-  background: var(--sk-bar);
-  animation: m-sk-pulse 1.7s ease-in-out infinite;
+  background-color: var(--sk-bar);
+  background-image: linear-gradient(
+    100deg,
+    transparent 24%,
+    var(--sk-sheen) 42%,
+    transparent 60%
+  );
+  background-repeat: no-repeat;
+  background-size: 220% 100%;
+  background-position: 140% 0;
+  animation: m-sk-sheen 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
-@keyframes m-sk-pulse {
-  0%,
-  100% {
-    opacity: 1;
+@keyframes m-sk-sheen {
+  0% {
+    background-position: 140% 0;
   }
-  50% {
-    opacity: 0.55;
+  65%,
+  100% {
+    background-position: -90% 0;
   }
 }
 
@@ -385,24 +414,10 @@ html[data-theme="dark"] .m-sk-page {
   border-top: 1px solid var(--sk-rule);
   border-bottom: 1px solid var(--sk-line);
 }
-/* Admin console — the tab switcher, the directory table, the member record.
-   Drawn with the same --sk-* tokens as the rest of the frame because the
-   admin visual language lives in each page's own ADM_CSS, which has not
-   rendered while the page is loading. */
-.m-sk-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 22px;
-}
-.m-sk-tab {
-  display: grid;
-  gap: 8px;
-  padding: 14px 16px;
-  background: var(--sk-card);
-  border: 1px solid var(--sk-line);
-  border-radius: 10px;
-}
+/* Admin — the directory table and the member record. Drawn with the same
+   --sk-* tokens as the rest of the frame because the admin visual language
+   lives in each page's own ADM_CSS, which has not rendered while the page is
+   loading. */
 .m-sk-tbl {
   display: grid;
 }
@@ -443,9 +458,6 @@ html[data-theme="dark"] .m-sk-page {
   }
 }
 @media (max-width: 720px) {
-  .m-sk-tabs {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .m-sk-stats {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -1144,8 +1156,11 @@ a:focus-visible,
   flex: none;
 }
 
-/* On a migrated page the chrome is the page's material. */
-.app-shell:has(.brand-page) {
+/* On a migrated page the chrome is the page's material. The html prefix is
+   deliberate: `html[data-theme="dark"] .app-shell` is more specific than a
+   bare `.app-shell:has(...)`, so without it dark mode kept the neutral rail
+   while every page around it was warm. */
+html .app-shell:has(.brand-page) {
   --shell-bg: var(--brand-paper);
   --shell-chrome: color-mix(in srgb, var(--brand-paper) 92%, transparent);
   --shell-line: var(--brand-line);

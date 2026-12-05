@@ -82,7 +82,10 @@ export function SkFrame({ label = "Loading", children }) {
       <span className="sr-only" role="status" aria-live="polite">
         {label}
       </span>
-      <div className="m-sk-page" aria-busy="true">
+      {/* brand-page is what warms the shell: the real page has not rendered
+          its own class yet, and without this the rail would be neutral for the
+          whole wait and then change colour under the reader. */}
+      <div className="m-sk-page brand-page" aria-busy="true">
         {children}
       </div>
     </>
