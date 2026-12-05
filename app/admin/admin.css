@@ -29,91 +29,6 @@
   color: var(--t1);
   margin: 0;
 }
-/* tab switcher */
-.adm-tabs {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-bottom: 32px;
-}
-@media (min-width: 640px) {
-  .adm-tabs {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.adm-tab {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-  font: inherit;
-}
-.adm-tab:hover {
-  background: var(--sunken);
-}
-.adm-tab:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
-}
-.adm-tab.on {
-  border-color: var(--t1);
-  background: var(--card);
-}
-.adm-tab.on::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: 12px;
-  bottom: 12px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--t1);
-}
-.adm-tab-ico {
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--sunken);
-  color: var(--t2);
-  flex-shrink: 0;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease;
-}
-.adm-tab.on .adm-tab-ico {
-  background: var(--sunken);
-  color: var(--t1);
-}
-.adm-tab-name {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--t1);
-}
-.adm-tab.on .adm-tab-name {
-  color: var(--t1);
-}
-.adm-tab-sub {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-  margin-top: 2px;
-}
 /* buttons */
 .adm-btn {
   display: inline-flex;
@@ -716,27 +631,6 @@ select.adm-in {
   outline-color: var(--brand-ember);
 }
 
-/* Tabs — the current one is an ember wash with an ember hairline and icon.
-   The old 3px ink bar is gone; at this size the wash is enough, and the rail
-   no longer has a second left-edge motif. */
-.adm .adm-tab.on {
-  background: var(--brand-ember-soft);
-  border-color: color-mix(in srgb, var(--brand-ember) 38%, transparent);
-}
-
-.adm .adm-tab.on::before {
-  display: none;
-}
-
-.adm .adm-tab.on .adm-tab-ico {
-  background: color-mix(in srgb, var(--brand-ember) 14%, var(--brand-card));
-  color: var(--brand-ember-strong);
-}
-
-.adm .adm-tab.on .adm-tab-name {
-  color: var(--brand-ink);
-}
-
 /* Macro chips: identity in the tint, ink for the value so 11px stays AA. */
 .adm .adm-chip.pro {
   background: color-mix(in srgb, var(--brand-protein) 22%, var(--brand-card));
@@ -953,4 +847,246 @@ select.adm-in {
   background: var(--red-soft);
   border-color: var(--red-soft-b);
   color: var(--red);
+}
+
+/* ==========================================================================
+   Overview (/admin) — the decision layer, not a second console.
+
+   Four figures answer "how big is each library"; the two panels answer "what
+   needs action" and "what changed". Everything links into the library route
+   that owns the detail, so this page never duplicates those screens.
+   ========================================================================== */
+
+.ov-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 22px;
+}
+
+@media (min-width: 768px) {
+  .ov-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ov-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--t1);
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.ov-card:hover {
+  border-color: var(--brand-ember);
+}
+
+.ov-card:focus-visible {
+  outline: 2px solid var(--brand-ember);
+  outline-offset: 2px;
+}
+
+.ov-card-h {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+.ov-num {
+  font-size: clamp(1.9rem, 3.4vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--t1);
+}
+
+.ov-sub {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--t2);
+}
+
+.ov-sub.warm {
+  color: var(--brand-ember-strong);
+}
+
+.ov-go {
+  margin-top: auto;
+  padding-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-ember-strong);
+}
+
+.ov-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .ov-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}
+
+.ov-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.ov-panel-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ov-panel-h h2 {
+  margin: 0;
+  font-family: var(--brand-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--t1);
+}
+
+.ov-block + .ov-block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.ov-block-h {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t2);
+}
+
+.ov-block-h span {
+  color: var(--t3);
+}
+
+.ov-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ov-row:hover {
+  background: var(--sunken);
+}
+
+.ov-row:focus-visible {
+  outline: 2px solid var(--brand-ember);
+  outline-offset: -2px;
+}
+
+.ov-row-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ov-row-main b {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--t1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-row-main small {
+  overflow: hidden;
+  font-size: 11.5px;
+  color: var(--t3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-action {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--brand-ember-strong);
+  white-space: nowrap;
+}
+
+.ov-ava {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunken);
+  font-family: var(--brand-serif);
+  font-size: 14px;
+  color: var(--t1);
+}
+
+.ov-more {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--brand-ember-strong);
+  text-decoration: none;
+}
+
+.ov-more:hover {
+  text-decoration: underline;
+}
+
+.ov-empty {
+  max-width: 52ch;
+  margin: 0;
+  padding: 16px 0 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--t2);
 }

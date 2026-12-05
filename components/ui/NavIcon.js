@@ -46,6 +46,23 @@ export default function NavIcon({ name, className = "w-[18px] h-[18px]" }) {
         <circle cx="18.5" cy="18" r="2" />
       </>
     ),
+    /* Four panes — a summary of several areas rather than one list. */
+    overview: (
+      <>
+        <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
+        <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
+        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
+      </>
+    ),
+    users: (
+      <>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+        <path d="M16 4.7a3.5 3.5 0 0 1 0 6.6" />
+        <path d="M18 14.4a6.5 6.5 0 0 1 3.5 5.6" />
+      </>
+    ),
     /* Canonical log-out geometry (Lucide/Feather, tagged sign-out / exit /
        arrow): a bracket on the left, arrow leaving to the right with its tail
        flush against the door edge. The chevron spans y7-y17 here instead of

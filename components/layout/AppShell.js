@@ -58,7 +58,21 @@ export default function AppShell({
   const navItems = useMemo(() => {
     if (isAdmin) {
       return [
-        { label: "Console", href: "/admin", icon: "console", strict: true },
+        {
+          label: "Overview",
+          href: "/admin",
+          icon: "overview",
+          strict: true,
+        },
+        { label: "Meals", href: "/admin/meals", icon: "meal" },
+        { label: "Gym", href: "/admin/gym", icon: "gym" },
+        {
+          label: "Users",
+          href: "/admin/users",
+          icon: "users",
+          // The member record is part of the directory, so it keeps Users lit.
+          match: "/admin/user",
+        },
         {
           label: "My dashboard",
           href: "/dashboard",
@@ -76,14 +90,23 @@ export default function AppShell({
     ];
     // Admins are users too — the console is one extra row, never a second app.
     if (user?.isAdmin)
-      items.push({ label: "Console", href: "/admin", icon: "console" });
+      items.push({ label: "Admin", href: "/admin", icon: "overview" });
     return items;
   }, [isAdmin, user?.isAdmin]);
 
-  const isActive = (item) =>
-    item.strict
+  const isActive = (item) => {
+    if (item.match) {
+      return (
+        pathname === item.href ||
+        pathname.startsWith(item.href + "/") ||
+        pathname === item.match ||
+        pathname.startsWith(item.match + "/")
+      );
+    }
+    return item.strict
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(item.href + "/");
+  };
 
   const initials =
     (user?.name || "")

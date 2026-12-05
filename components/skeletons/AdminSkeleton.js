@@ -8,12 +8,11 @@ import { Sk, SkFrame } from "@/components/skeletons/Skeleton";
  * appearance control stay on screen for the whole wait — the previous
  * full-screen Loader took them with it.
  *
- * The shapes are the console's own — masthead, the three-way tab switcher, the
- * directory table — rather than a generic card stack. The admin visual
- * language lives in app/admin/admin.css, which is exactly what has not
- * rendered yet, so this frame leans on the .m-sk-* vocabulary instead: those
- * rules carry their own --sk-* tokens and read correctly outside any page
- * scope.
+ * The shapes are the page's own — masthead, a row of figures, a card — rather
+ * than a generic card stack. The admin visual language lives in
+ * app/admin/admin.css, which is exactly what has not rendered yet, so this
+ * frame leans on the .m-sk-* vocabulary instead: those rules carry their own
+ * --sk-* tokens and read correctly outside any page scope.
  */
 export default function AdminConsoleSkeleton() {
   return (
@@ -26,13 +25,18 @@ export default function AdminConsoleSkeleton() {
         </div>
       </div>
 
-      {/* The tab switcher: three panes, each an icon over a name and a noun. */}
-      <div className="m-sk-tabs">
-        {[0, 1, 2].map((i) => (
-          <div className="m-sk-tab" key={i}>
-            <Sk w={22} h={22} r={6} />
-            <Sk w={i === 0 ? 64 : 48} h={11} r={3} />
-            <Sk w={i === 0 ? 76 : 62} h={9} r={3} />
+      {/* Four figures, then the first band of content. */}
+      <div
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+        style={{ marginTop: 20 }}
+      >
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="m-sk-card" style={{ padding: 18 }}>
+            <Sk w={64} h={9} r={3} />
+            <div style={{ height: 10 }} />
+            <Sk w={52} h={22} r={5} />
+            <div style={{ height: 8 }} />
+            <Sk w="80%" h={9} r={3} />
           </div>
         ))}
       </div>

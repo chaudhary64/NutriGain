@@ -47,15 +47,19 @@ export default function AdminLayout({ children }) {
     return null;
   }
 
-  const inDetail = pathname !== "/admin";
+  /* The one thing the pages used to supply through a slot was the way back to
+     the directory, so that now lives here and is derived from the path: the
+     member record is the only page below the directory. The libraries are
+     sidebar destinations in their own right, so they need no back link. */
+  const inMemberRecord = pathname.startsWith("/admin/user/");
 
   return (
     <AppShell
       variant="admin"
       navSlot={
-        inDetail ? (
-          <Link href="/admin" className="sb-back">
-            <span aria-hidden="true">←</span> Console
+        inMemberRecord ? (
+          <Link href="/admin/users" className="sb-back">
+            <span aria-hidden="true">←</span> Users
           </Link>
         ) : null
       }
