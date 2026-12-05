@@ -12,8 +12,7 @@ const UserExerciseDataSchema = new mongoose.Schema({
     required: [true, "Exercise ID is required"],
   },
   // Numeric set templates. The pre-numeric `warmUp`/`working` strings were
-  // migrated into these and removed from the schema — see
-  // scripts/cleanup-legacy-exercise-fields.js.
+  // migrated into these and then removed from the schema.
   warmUpSets: {
     type: [
       { weight: { type: Number, min: 0 }, reps: { type: Number, min: 0 } },

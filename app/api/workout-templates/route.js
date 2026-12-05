@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db/mongodb";
-import WorkoutTemplate, {
-  TEMPLATE_DAY_KEYS,
-  TEMPLATE_MUSCLE_GROUP_OPTIONS,
-  toPlainDays,
-} from "@/models/WorkoutTemplate";
+import WorkoutTemplate, { toPlainDays } from "@/models/WorkoutTemplate";
 import { withAuth } from "@/lib/auth/auth";
+import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "@/lib/constants";
 
 function validateTemplateBody(body) {
   const errors = [];
@@ -25,13 +22,13 @@ function validateTemplateBody(body) {
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     days = {};
     let daysValid = true;
-    for (const day of TEMPLATE_DAY_KEYS) {
+    for (const day of WEEKDAYS) {
       const groups = raw[day];
       if (
         !Array.isArray(groups) ||
         groups.length === 0 ||
         groups.length > 4 ||
-        !groups.every((g) => TEMPLATE_MUSCLE_GROUP_OPTIONS.includes(g))
+        !groups.every((g) => MUSCLE_GROUP_OPTIONS.includes(g))
       ) {
         daysValid = false;
         break;
@@ -40,7 +37,7 @@ function validateTemplateBody(body) {
     }
     if (!daysValid) {
       errors.push(
-        `each day needs 1-4 muscle groups from: ${TEMPLATE_MUSCLE_GROUP_OPTIONS.join(", ")}`,
+        `each day needs 1-4 muscle groups from: ${MUSCLE_GROUP_OPTIONS.join(", ")}`,
       );
       days = null;
     }

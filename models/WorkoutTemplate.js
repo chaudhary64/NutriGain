@@ -1,8 +1,7 @@
 import mongoose from "mongoose";
-import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "../lib/constants.js";
+import { WEEKDAYS } from "../lib/constants.js";
 
 const TEMPLATE_DAYS = WEEKDAYS;
-const TEMPLATE_MUSCLE_GROUPS = MUSCLE_GROUP_OPTIONS;
 
 /**
  * Serialize a Map-typed `days` field (WorkoutTemplate / UserSchedule) to a
@@ -60,9 +59,6 @@ WorkoutTemplateSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
   next();
 });
-
-export const TEMPLATE_DAY_KEYS = TEMPLATE_DAYS;
-export const TEMPLATE_MUSCLE_GROUP_OPTIONS = TEMPLATE_MUSCLE_GROUPS;
 
 export default mongoose.models.WorkoutTemplate ||
   mongoose.model("WorkoutTemplate", WorkoutTemplateSchema);

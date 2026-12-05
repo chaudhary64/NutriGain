@@ -8,7 +8,10 @@ const MealEntrySchema = new mongoose.Schema({
     ref: "Meal",
     required: true,
   },
-  mealName: String,
+  mealName: {
+    type: String,
+    trim: true,
+  },
   quantity: {
     type: Number,
     required: true,
@@ -46,6 +49,7 @@ const DailyLogSchema = new mongoose.Schema({
   date: {
     type: String,
     required: true,
+    match: [/^\d{4}-\d{2}-\d{2}$/, "date must be yyyy-MM-dd"],
   },
   meals: [MealEntrySchema],
   totalMacros: {
@@ -85,6 +89,11 @@ const DailyLogSchema = new mongoose.Schema({
 });
 
 DailyLogSchema.index({ user: 1, date: 1 }, { unique: true });
+
+DailyLogSchema.pre("save", function (next) {
+  this.updatedAt = new Date();
+  next();
+});
 
 export default mongoose.models.DailyLog ||
   mongoose.model("DailyLog", DailyLogSchema);

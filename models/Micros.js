@@ -51,6 +51,13 @@ const MicroProfileSchema = new mongoose.Schema(
     values: {
       type: [MicroValueSchema],
       default: [],
+      // One row per nutrient: two amounts for the same key would be
+      // ambiguous to every reader and to the per-100 g conversion.
+      validate: {
+        validator: (values) =>
+          new Set(values.map((value) => value.key)).size === values.length,
+        message: "Each nutrient may appear only once per profile",
+      },
     },
     source: {
       type: String,

@@ -32,7 +32,7 @@ export async function POST(request) {
 
     await dbConnect();
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select("+password");
 
     const isPasswordValid = user
       ? await bcrypt.compare(password, user.password)

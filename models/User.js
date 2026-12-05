@@ -23,9 +23,12 @@ const UserSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
   },
+  // Never selected by default; the two routes that verify a password ask for
+  // it explicitly with .select("+password").
   password: {
     type: String,
     required: [true, "Please provide a password"],
+    select: false,
   },
   name: {
     type: String,
@@ -63,8 +66,6 @@ const UserSchema = new mongoose.Schema({
     },
     goal: { type: String, enum: ["cut", "maintain", "bulk", ""], default: "" },
   },
-  // Set once onboarding (or its skip) completes. Null = not onboarded —
-  // the dashboard layout gates on this; profile-editable via /api/onboarding.
   // Bumped on password change. Embedded in the session JWT and checked in
   // withAuth, so changing the password instantly invalidates sessions that
   // were signed before the change (other devices).
@@ -72,6 +73,8 @@ const UserSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  // Set once onboarding (or its skip) completes. Null = not onboarded —
+  // the dashboard layout gates on this; profile-editable via /api/onboarding.
   onboardedAt: {
     type: Date,
     default: null,

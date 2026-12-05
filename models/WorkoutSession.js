@@ -43,15 +43,11 @@ const WorkoutSessionSchema = new mongoose.Schema({
   date: {
     type: String,
     required: [true, "Date is required (yyyy-MM-dd)"],
+    match: [/^\d{4}-\d{2}-\d{2}$/, "date must be yyyy-MM-dd"],
   },
   exercises: {
     type: [SessionExerciseSchema],
     default: [],
-  },
-  notes: {
-    type: String,
-    default: "",
-    maxlength: 500,
   },
   createdAt: {
     type: Date,

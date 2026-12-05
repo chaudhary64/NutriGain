@@ -56,7 +56,7 @@ export const POST = withAuth(async (request, authUser) => {
 
   await dbConnect();
 
-  const user = await User.findById(authUser.id);
+  const user = await User.findById(authUser.id).select("+password");
   if (!user) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }

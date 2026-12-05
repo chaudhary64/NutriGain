@@ -27,6 +27,10 @@ const ExerciseSchema = new mongoose.Schema({
   },
 });
 
+// The library reads as muscle group, then name; one index serves both the
+// sort and the per-group filters.
+ExerciseSchema.index({ muscleGroup: 1, name: 1 });
+
 ExerciseSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
   next();

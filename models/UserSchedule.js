@@ -1,8 +1,7 @@
 import mongoose from "mongoose";
-import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "../lib/constants.js";
+import { WEEKDAYS } from "../lib/constants.js";
 
 const SCHEDULE_DAYS = WEEKDAYS;
-const SCHEDULE_MUSCLE_GROUPS = MUSCLE_GROUP_OPTIONS;
 
 const UserScheduleSchema = new mongoose.Schema({
   user: {

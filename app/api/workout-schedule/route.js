@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db/mongodb";
-import WorkoutTemplate, {
-  TEMPLATE_DAY_KEYS,
-  toPlainDays,
-} from "@/models/WorkoutTemplate";
+import WorkoutTemplate, { toPlainDays } from "@/models/WorkoutTemplate";
 import UserSchedule, { toPlainDayExercises } from "@/models/UserSchedule";
 import Exercise from "@/models/Exercise";
 import { withAuth } from "@/lib/auth/auth";
 import { isValidObjectId } from "@/lib/validation";
-import { MUSCLE_GROUP_OPTIONS } from "@/lib/constants";
+import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "@/lib/constants";
 
 const MAX_DAY_EXERCISES = 20;
 
@@ -24,7 +21,7 @@ function validateDayExercises(raw) {
 
   const clean = {};
   for (const [day, ids] of Object.entries(raw)) {
-    if (!TEMPLATE_DAY_KEYS.includes(day)) {
+    if (!WEEKDAYS.includes(day)) {
       return [`Unknown weekday: ${day}`, null];
     }
     if (!Array.isArray(ids)) {
@@ -145,7 +142,7 @@ export const PUT = withAuth(async (request, user) => {
       { status: 400 },
     );
   }
-  for (const day of TEMPLATE_DAY_KEYS) {
+  for (const day of WEEKDAYS) {
     const groups = days[day];
     if (
       !Array.isArray(groups) ||
