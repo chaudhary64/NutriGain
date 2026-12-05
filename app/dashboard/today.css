@@ -483,3 +483,121 @@
   color: var(--t1);
   border-color: var(--t1);
 }
+
+/* ==========================================================================
+   Brand pass — Today-specific accents on top of the shared .brand-page skin.
+
+   The token aliasing, paper ground, serif titles and ember primary live in
+   app/meridian.css, so every migrated page gets the same base. What stays
+   here is what only this page owns: the macro meter colours, the next-slot
+   marker, the slot buttons and the training status dots.
+   ========================================================================== */
+
+/* Page-local sizing on top of the shared .brand-page skin (meridian.css):
+   the Today title is one step larger than the other pages and the card
+   headings sit at 17px, where the generic Meridian header is 13px. */
+.today .m-card-h :is(h2, h3) {
+  font-size: 1.0625rem;
+}
+
+/* Macro meters — the landing page's three colours, one per macro. The fill
+   carries identity, the ink numerals keep the reading. Overshoot still wins
+   with the red rule above. */
+.today .td-track[data-tone="protein"] i {
+  background: var(--brand-protein);
+}
+
+.today .td-track[data-tone="carbs"] i {
+  background: var(--brand-carbs);
+}
+
+.today .td-track[data-tone="fats"] i {
+  background: var(--brand-fat);
+}
+
+/* The next open slot — an ember dot and label, the page's second ember note
+   after the action. Text keeps the AA-safe strong value. */
+.today.mrd .td-slot.next .td-slot-k {
+  color: var(--brand-ember-strong);
+}
+
+.today .td-slot.next .td-slot-k::before {
+  background: var(--brand-ember);
+}
+
+/* Log actions were 12px underlined text — under 30px tall and only as wide
+   as the word. A hairline slot button gives them a real target without
+   turning the ledger into a row of filled CTAs. */
+.today .td-slot-log {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  min-width: 48px;
+  padding: 0 11px;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--ng-r-sm, 6px);
+  background: var(--brand-card);
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.today .td-slot-log:hover,
+.today .td-slot-log:focus-visible {
+  background: var(--brand-ember-soft);
+  border-color: var(--brand-ember);
+  color: var(--brand-ember-strong);
+}
+
+/* Section links — the landing page's ↗ affordances, warmed on hover. */
+.today .td-open {
+  color: var(--brand-ink);
+  font-weight: 500;
+}
+
+.today .td-open:hover {
+  color: var(--brand-ember-strong);
+  border-color: var(--brand-ember);
+}
+
+/* Training status — lime for logged, ember for partly, as in the landing
+   mock. The dot is a mark; the label next to it still carries the state. */
+.today .td-status {
+  color: var(--brand-muted);
+}
+
+.today .td-dot.done {
+  background: var(--brand-lime);
+}
+
+.today .td-dot.part {
+  background: var(--brand-ember);
+}
+
+/* The closing note was the quietest line on the page even though it is the
+   only route to Progress. The link now reads as a link. */
+.today .td-foot a {
+  color: var(--brand-ink);
+  font-weight: 500;
+  border-bottom-color: var(--brand-line-strong);
+}
+
+.today .td-foot a:hover {
+  color: var(--brand-ember-strong);
+  border-color: var(--brand-ember);
+}
+
+/* Phones: the masthead action takes the full row, so the page opens with one
+   unmistakable next step instead of a pill floating beside the sub-copy. */
+@media (max-width: 560px) {
+  .today .td-acts,
+  .today .td-acts .m-btn {
+    width: 100%;
+  }
+
+  .today.mrd .m-h1 {
+    font-size: clamp(2.4rem, 12.5vw, 3.1rem);
+  }
+}

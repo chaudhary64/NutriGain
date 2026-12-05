@@ -396,7 +396,7 @@ export default function StatsPage() {
   const yearFill = {
     both: dark ? "#ededed" : "#171717",
     meals: dark ? "#8f8f8f" : "#a1a1a1",
-    session: dark ? "#a78bfa" : "#7928ca",
+    session: "var(--brand-ember)",
   };
 
   const renderYearHeatmap = () => {
@@ -463,7 +463,7 @@ export default function StatsPage() {
   return (
     <>
       <div
-        className="st ng-container"
+        className="st brand-page ng-container"
         style={{ padding: "32px var(--layout-gutter) 56px" }}
       >
         {/* Header + range selector */}

@@ -826,7 +826,7 @@ export default function GymTrackingPage() {
     <>
       <ToastHost toasts={toasts} onDismiss={dismissToast} />
       <div
-        className="gym ng-container"
+        className="gym brand-page ng-container"
         style={{ padding: "32px var(--layout-gutter) 56px" }}
       >
         {/* Masthead — the session is the page, so the date lives here instead

@@ -1055,3 +1055,36 @@ html:has(.acc-layout) {
     margin-left: 0;
   }
 }
+
+/* ==========================================================================
+   Brand pass — Account on the shared .brand-page skin (app/meridian.css).
+   ========================================================================== */
+
+/* Section titles are the page's chapters; the serif carries them the way it
+   carries the page title and Today's card headings. */
+.acc .acc-sec-h h2 {
+  font-family: var(--brand-serif);
+  font-weight: 500;
+  font-size: 1.3125rem;
+  letter-spacing: -0.018em;
+}
+
+.acc .acc-eyebrow {
+  color: var(--brand-muted);
+}
+
+/* The rail is the page map; the current section takes the ember edge. */
+.acc .acc-rail-link.on {
+  border-left-color: var(--brand-ember);
+}
+
+.acc .acc-rail-link:focus-visible,
+.acc .acc-btn:focus-visible {
+  outline-color: var(--brand-ember);
+}
+
+/* The session mark uses the brand's lime, matching "logged" on Today and the
+   Gym status dot rather than the shared blue success token. */
+.acc .acc-session-state i {
+  background: var(--brand-lime);
+}

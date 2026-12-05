@@ -481,21 +481,21 @@ export default function AccountPage() {
       label: "Protein",
       unit: "g",
       icon: "drumstick",
-      dot: "var(--pro)",
+      dot: "var(--brand-protein)",
     },
     {
       field: "carbs",
       label: "Carbs",
       unit: "g",
       icon: "wheat",
-      dot: "var(--car)",
+      dot: "var(--brand-carbs)",
     },
     {
       field: "fats",
       label: "Fats",
       unit: "g",
       icon: "avocado",
-      dot: "var(--green)",
+      dot: "var(--brand-fat)",
     },
   ];
   const macroFields = goalFields.filter((f) => f.field !== "calories");
@@ -659,7 +659,7 @@ export default function AccountPage() {
     <>
       <ToastHost toasts={toasts} onDismiss={dismissToast} />
       <div
-        className="mrd ng-container"
+        className="mrd acc brand-page ng-container"
         style={{ padding: "32px var(--layout-gutter) 56px" }}
       >
         {/* Page header — same title block as the rest of the app */}

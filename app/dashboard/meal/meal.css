@@ -1849,3 +1849,62 @@ body:has(.ml-nut[open]) {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Brand pass — Meal on the shared .brand-page skin (app/meridian.css).
+   Only what this page owns: the masthead voice and its macro semantics.
+   ========================================================================== */
+
+/* The meal page's three semantic colours were blue / amber / olive already;
+   they are re-pointed at the brand triplet so the log, the target bars, the
+   icons and the micro board all agree with Today and the landing preview. */
+.meal {
+  --pro: var(--brand-protein);
+  --car: var(--brand-carbs);
+  --green: var(--brand-fat);
+}
+
+.meal .ml-title {
+  font-family: var(--brand-serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 4vw, 3.3rem);
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+}
+
+.meal .ml-kicker {
+  color: var(--brand-muted);
+}
+
+.meal .ml-sub {
+  color: var(--brand-muted);
+}
+
+.meal .ml-sub b {
+  color: var(--brand-ink);
+}
+
+/* "Today" in the day navigator — the second ember note after the action. */
+.meal .ml-status.is-today {
+  color: var(--brand-ember-strong);
+}
+
+.meal .ml-status.is-today i {
+  background: var(--brand-ember);
+}
+
+.meal .ml-seg button.on {
+  background: var(--brand-ember-soft);
+  color: var(--brand-ember-strong);
+}
+
+/* The day's totals read as a ledger; the calorie figure stays ink and the
+   three macros keep their own fills. */
+.meal .ml-bar i.b-cal {
+  background: var(--brand-ink);
+}
+
+.meal .ml-seg button:focus-visible,
+.meal .ml-addwrap .m-btn:focus-visible {
+  outline-color: var(--brand-ember);
+}

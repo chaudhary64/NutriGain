@@ -92,6 +92,77 @@ html[data-theme="dark"]
   --car: #f5a623;
 }
 
+/* --------------------------------------------------------------------------
+   Brand layer — the landing page's paper, ink and ember.
+
+   These are additions, not replacements: a surface opts in by aliasing its
+   Meridian tokens to --brand-* (see .today in dashboard/today.css). Screens
+   that have not been migrated keep the neutral Geist palette, so the two
+   languages can sit side by side while the app is re-skinned page by page.
+
+   Two ember strengths: --brand-ember is decorative (dots, meter fills) and
+   --brand-ember-strong is the AA-safe text/fill value (5.3:1 on paper,
+   5.9:1 white-on-fill). In dark mode the fill lightens and takes dark ink.
+   -------------------------------------------------------------------------- */
+:root {
+  --brand-paper: #f5f4f0;
+  --brand-paper-lifted: #efeee9;
+  --brand-card: #ffffff;
+  --brand-sunken: #f2f0ea;
+  --brand-line: rgba(26, 22, 18, 0.1);
+  --brand-line-strong: rgba(26, 22, 18, 0.32);
+  --brand-ink: #1a1612;
+  --brand-ink-2: #4d4842;
+  --brand-muted: #6b665f;
+  --brand-subtle: #736d66;
+
+  --brand-ember: #c4673f;
+  --brand-ember-strong: #a04d2a;
+  --brand-ember-hover: #8d4022;
+  --brand-ember-soft: rgba(196, 103, 63, 0.09);
+  --brand-ember-fill: #a04d2a;
+  --brand-on-ember: #ffffff;
+  --brand-lime: #b9cc5a;
+
+  /* The landing page's meter triple, so the same macros read the same way
+     on the marketing preview and in the app. */
+  --brand-protein: #5f7cc4;
+  --brand-carbs: #b4884a;
+  --brand-fat: #8a8f6a;
+}
+
+/* The font variables Next injects live on <body>, not <html>, so a :root
+   declaration would resolve var(--font-newsreader) before it is in scope and
+   blank the whole stack. Declared on body, it inherits everywhere. */
+body {
+  --brand-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+}
+
+html[data-theme="dark"] {
+  --brand-paper: #14110e;
+  --brand-paper-lifted: #1a1613;
+  --brand-card: #1b1714;
+  --brand-sunken: #221d19;
+  --brand-line: rgba(255, 255, 255, 0.09);
+  --brand-line-strong: rgba(255, 255, 255, 0.34);
+  --brand-ink: #f3f1ec;
+  --brand-ink-2: #c9c4bb;
+  --brand-muted: #a8a49c;
+  --brand-subtle: #8a857d;
+
+  --brand-ember: #d9784a;
+  --brand-ember-strong: #e08356;
+  --brand-ember-hover: #f0925f;
+  --brand-ember-soft: rgba(217, 120, 74, 0.14);
+  --brand-ember-fill: #d9784a;
+  --brand-on-ember: #14110e;
+  --brand-lime: #c3d47a;
+
+  --brand-protein: #8ea6dd;
+  --brand-carbs: #d3a768;
+  --brand-fat: #a9ad8c;
+}
+
 /* Scope-only extras: tokens exactly one surface reads. */
 .mrd {
 }
@@ -483,4 +554,76 @@ html[data-theme="dark"] .gym {
 /* Cards that hold a form or an identity block carry their own padding. */
 .adm .adm-form {
   padding: 22px;
+}
+
+/* --------------------------------------------------------------------------
+   Brand page skin — the opt-in surface treatment.
+
+   A page becomes part of the warm brand by adding `brand-page` to its root,
+   next to its usual surface class. The neutral tokens are aliased to the
+   --brand-* layer here once, so every migrated page gets the same paper,
+   hairlines, ink ladder and ember action. Page-local CSS still owns layout,
+   components and any semantic colours (macros, status, charts).
+
+   Keeping this out of the base tokens means an unmigrated page can sit next
+   to a migrated one without changing. Delete the class and it goes back.
+   -------------------------------------------------------------------------- */
+
+.brand-page {
+  --paper: var(--brand-paper);
+  --card: var(--brand-card);
+  --card-2: var(--brand-paper-lifted);
+  --sunken: var(--brand-sunken);
+  --track: var(--brand-sunken);
+  --line: var(--brand-line);
+  --t1: var(--brand-ink);
+  --t2: var(--brand-ink-2);
+  /* The landing page's two quietest greys are below AA at label sizes, so the
+     app keeps the darkest of the family for labels and the faint grey only
+     for marks the reader is not required to read. */
+  --t3: var(--brand-muted);
+  --faint: #736d66;
+  --ac: var(--brand-ink);
+  --ach: var(--brand-ink-2);
+  --on-ac: var(--brand-paper);
+  --ac-soft-b: var(--brand-line);
+}
+
+html[data-theme="dark"] .brand-page {
+  --faint: var(--brand-subtle);
+}
+
+/* The content column carries the paper, not just the centered container, so
+   the ground reaches the viewport edges at wide sizes. :has keeps every
+   unmigrated page on the neutral shell. */
+.sb-main:has(> .brand-page) {
+  background: var(--brand-paper);
+}
+
+/* Display voice — page titles and card headings only. Numbers stay on Geist
+   so tabular figures and data density never inherit a serif's rhythm. */
+.brand-page .m-h1 {
+  font-family: var(--brand-serif);
+  font-weight: 400;
+  font-size: clamp(2.7rem, 4.6vw, 3.6rem);
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+}
+
+.brand-page .m-card-h :is(h2, h3) {
+  font-family: var(--brand-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+/* The one filled action colour in the app. Light: #a04d2a carries 5.8:1
+   against white; dark flips to dark ink on #d9784a at 6:1. */
+.brand-page .m-btn-primary {
+  background: var(--brand-ember-fill);
+  color: var(--brand-on-ember);
+}
+
+.brand-page .m-btn-primary:hover {
+  background: var(--brand-ember-hover);
+  color: var(--brand-on-ember);
 }

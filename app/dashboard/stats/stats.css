@@ -196,7 +196,7 @@
   background: var(--t3);
 }
 .st-dots i.s {
-  background: var(--pro);
+  background: var(--brand-ember);
 }
 .st-dots i.b {
   background: var(--ac);
@@ -758,4 +758,30 @@
   .st-weight-target {
     margin-left: 0;
   }
+}
+
+/* ==========================================================================
+   Brand pass — Progress on the shared .brand-page skin (app/meridian.css).
+   ========================================================================== */
+
+/* Meridian's shared header is 13px; the brand's serif needs a touch more
+   room to keep its counters and descenders clean. */
+.st .m-card-h :is(h2, h3) {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.st .st-kicker {
+  color: var(--brand-muted);
+}
+
+/* Active range — soft ember instead of a grey pill, so the control carries
+   the brand's one accent the way the primary action does elsewhere. */
+.st .st-seg button.on {
+  background: var(--brand-ember-soft);
+  color: var(--brand-ember-strong);
+}
+
+.st .st-seg button:focus-visible {
+  box-shadow: 0 0 0 3px var(--brand-ember-soft);
 }

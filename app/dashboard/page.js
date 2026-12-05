@@ -58,7 +58,7 @@ const clockSlot = () => {
 };
 
 /** One macro's remaining allowance: the number left, and the bar spent. */
-function Macro({ label, remaining, goal, unit, pending }) {
+function Macro({ label, remaining, goal, unit, pending, tone }) {
   const spent = Math.max(0, goal - remaining);
   const pct = goal > 0 ? Math.min(100, (spent / goal) * 100) : 0;
   const over = remaining < 0;
@@ -75,7 +75,7 @@ function Macro({ label, remaining, goal, unit, pending }) {
           </small>
         </div>
       )}
-      <div className="td-track" aria-hidden="true">
+      <div className="td-track" data-tone={tone} aria-hidden="true">
         <i
           className={over ? "over" : ""}
           style={{ width: `${pending ? 0 : pct}%` }}
@@ -268,7 +268,7 @@ export default function TodayPage() {
   return (
     <>
       <main
-        className="mrd today ng-container"
+        className="mrd today brand-page ng-container"
         style={{ padding: "32px var(--layout-gutter) 56px" }}
         aria-busy={loading || undefined}
       >
@@ -349,6 +349,7 @@ export default function TodayPage() {
               {MACROS.map((m) => (
                 <Macro
                   key={m.key}
+                  tone={m.key}
                   label={m.label}
                   remaining={remaining[m.key]}
                   goal={goals[m.key] || 0}
@@ -368,11 +369,7 @@ export default function TodayPage() {
         >
           <div className="m-card-h">
             <h2>Meals</h2>
-            <Link
-              href="/dashboard/meal"
-              className="m-crumb"
-              style={{ color: "var(--t1)", fontWeight: 500 }}
-            >
+            <Link href="/dashboard/meal" className="m-crumb td-open">
               Open food log →
             </Link>
           </div>
@@ -437,11 +434,7 @@ export default function TodayPage() {
         <section className="m-card" aria-label="Today's training">
           <div className="m-card-h">
             <h2>Training</h2>
-            <Link
-              href="/dashboard/gym"
-              className="m-crumb"
-              style={{ color: "var(--t1)", fontWeight: 500 }}
-            >
+            <Link href="/dashboard/gym" className="m-crumb td-open">
               Open gym →
             </Link>
           </div>
@@ -475,11 +468,7 @@ export default function TodayPage() {
                     <span className="td-train-note">
                       No split set for {weekday}.
                     </span>
-                    <Link
-                      href="/dashboard/account"
-                      className="m-crumb"
-                      style={{ color: "var(--t1)", fontWeight: 500 }}
-                    >
+                    <Link href="/dashboard/account" className="m-crumb td-open">
                       Set your split →
                     </Link>
                   </>

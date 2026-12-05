@@ -1012,3 +1012,42 @@ html[data-theme="dark"] .gym .gy-thumb img {
     gap: 7px;
   }
 }
+
+/* ==========================================================================
+   Brand pass — Gym on the shared .brand-page skin (app/meridian.css).
+   ========================================================================== */
+
+.gym .gy-title {
+  font-family: var(--brand-serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 4vw, 3.4rem);
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+}
+
+.gym .gy-kicker {
+  color: var(--brand-muted);
+}
+
+/* Status reads as marks, not text: lime is logged, ember is partly — the same
+   mapping the Today page uses, so the dot means the same thing on both. */
+.gym .gy-status-dot[data-state="completed"] {
+  background: var(--brand-lime);
+}
+
+.gym .gy-status-dot[data-state="partially-completed"] {
+  background: var(--brand-ember);
+}
+
+/* A PR is the one achievement the page can shout about; it takes the AA-safe
+   ember rather than a second colour. */
+.gym .gy-row-state.is-pr {
+  color: var(--brand-ember-strong);
+  border-bottom-color: var(--brand-ember);
+}
+
+.gym .gy-status > summary:focus-visible,
+.gym .gy-row-h:focus-visible,
+.gym .gy-addrow:focus-visible {
+  outline-color: var(--brand-ember);
+}

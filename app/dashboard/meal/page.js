@@ -1530,7 +1530,7 @@ export default function MealTrackingPage() {
     <>
       <ToastHost toasts={toasts} onDismiss={dismissToast} />
       <div
-        className="mrd ng-container"
+        className="mrd meal brand-page ng-container"
         style={{ padding: "32px var(--layout-gutter) 56px" }}
       >
         {/* Page head — title block left, day navigator right */}
