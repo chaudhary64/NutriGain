@@ -82,6 +82,11 @@ html {
   --sb-track: #f2f2f2;
   scrollbar-width: thin;
   scrollbar-color: var(--sb-thumb) var(--sb-track);
+  /* Reserve the scrollbar lane whether or not the page is long enough to
+     need it. Without this, a page that grows past the viewport on load pulls
+     everything 8px to the left as the bar appears — the layout "line" that
+     comes and goes on the way into Account. */
+  scrollbar-gutter: stable;
 }
 
 ::-webkit-scrollbar {
@@ -808,7 +813,9 @@ a:focus-visible,
 .sb-foot {
   flex: none;
   padding-top: 12px;
-  border-top: 1px solid var(--shell-line);
+  /* No rule above the identity block. It was a 1px line that arrived with the
+     loaded user and shifted the rail by a pixel; the spacing and the avatar
+     already separate this block from the nav. */
 }
 
 .sb-user {
