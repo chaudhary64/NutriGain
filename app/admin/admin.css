@@ -659,3 +659,139 @@ select.adm-in {
   color: var(--t2);
 }
 /* (modal/overlay CSS removed with the meal-days modal — no modals remain) */
+
+/* ==========================================================================
+   Brand pass — the console on the shared .brand-page skin (app/meridian.css).
+
+   The admin rail becomes part of the same warm material as the dashboard, and
+   the console's own components follow: serif chapter headings, one ember
+   primary, an ember current tab (no edge bar — the wash and border carry it),
+   and the macro chips tinted by the brand triplet.
+   ========================================================================== */
+
+.adm .adm-h1 {
+  font-family: var(--brand-serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 4.4vw, 3.5rem);
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+}
+
+.adm .adm-crumb {
+  color: var(--brand-muted);
+}
+
+/* Section headings share the page's voice, one step down. */
+.adm .adm-sec h2,
+.adm .adm-form h3,
+.adm .adm-eg-h h4 {
+  font-family: var(--brand-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.adm .adm-sec h2 {
+  font-size: 1.0625rem;
+}
+
+.adm .adm-form h3 {
+  font-size: 1.0625rem;
+}
+
+/* One filled action colour across the console. */
+.adm .adm-btn {
+  background: var(--brand-ember-fill);
+  color: var(--brand-on-ember);
+}
+
+.adm .adm-btn:hover,
+.adm .adm-btn:active {
+  background: var(--brand-ember-hover);
+  color: var(--brand-on-ember);
+}
+
+.adm .adm-btn:focus-visible,
+.adm .adm-ghost:focus-visible,
+.adm .adm-icon:focus-visible {
+  outline-color: var(--brand-ember);
+}
+
+/* Tabs — the current one is an ember wash with an ember hairline and icon.
+   The old 3px ink bar is gone; at this size the wash is enough, and the rail
+   no longer has a second left-edge motif. */
+.adm .adm-tab.on {
+  background: var(--brand-ember-soft);
+  border-color: color-mix(in srgb, var(--brand-ember) 38%, transparent);
+}
+
+.adm .adm-tab.on::before {
+  display: none;
+}
+
+.adm .adm-tab.on .adm-tab-ico {
+  background: color-mix(in srgb, var(--brand-ember) 14%, var(--brand-card));
+  color: var(--brand-ember-strong);
+}
+
+.adm .adm-tab.on .adm-tab-name {
+  color: var(--brand-ink);
+}
+
+/* Macro chips: identity in the tint, ink for the value so 11px stays AA. */
+.adm .adm-chip.pro {
+  background: color-mix(in srgb, var(--brand-protein) 22%, var(--brand-card));
+  color: var(--brand-ink);
+}
+
+.adm .adm-chip.car {
+  background: color-mix(in srgb, var(--brand-carbs) 28%, var(--brand-card));
+  color: var(--brand-ink);
+}
+
+.adm .adm-chip.fat {
+  background: color-mix(in srgb, var(--brand-fat) 30%, var(--brand-card));
+  color: var(--brand-ink);
+}
+
+/* Fields and clickable cards take the ember focus instead of link blue. */
+.adm .adm-in:focus {
+  border-color: var(--brand-ember);
+  box-shadow: 0 0 0 3px var(--brand-ember-soft);
+}
+
+.adm .adm-user:hover {
+  border-color: var(--brand-ember);
+}
+
+/* Section header rows: the meta chip or action sits with the heading's first
+   line, not floating halfway down a two-line description. */
+.adm .adm-sec {
+  align-items: flex-start;
+}
+
+.adm .adm-sec > :last-child:not(:first-child) {
+  margin-top: 2px;
+}
+
+/* Header labels carry a little more ink so 11px mono stays readable on the
+   warm band. Category dots use the brand palette instead of the old chart
+   purple/blue. */
+.adm th {
+  color: var(--brand-ink-2);
+}
+
+.adm .adm-cat.breakfast i {
+  background: var(--brand-carbs);
+}
+
+.adm .adm-cat.lunch i {
+  background: var(--brand-fat);
+}
+
+.adm .adm-cat.dinner i {
+  background: var(--brand-ember);
+}
+
+.adm .adm-cat.general i {
+  background: var(--brand-muted);
+}

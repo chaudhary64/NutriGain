@@ -242,3 +242,44 @@
   color: var(--t2);
   margin-top: 2px;
 }
+
+/* ==========================================================================
+   Brand pass — member record on the shared .brand-page skin.
+   ========================================================================== */
+
+.adm .adm-h1 {
+  font-family: var(--brand-serif);
+  font-weight: 400;
+  letter-spacing: -0.022em;
+}
+
+.adm .adm-sec h3 {
+  font-family: var(--brand-serif);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+/* The record's monogram is a letter, so it takes the display face like the
+   initial in the sidebar. */
+.adm .adm-ava {
+  font-family: var(--brand-serif);
+  font-weight: 500;
+  border-radius: 10px;
+}
+
+.adm .adm-btn {
+  background: var(--brand-ember-fill);
+  color: var(--brand-on-ember);
+}
+
+.adm .adm-btn:hover,
+.adm .adm-btn:active {
+  background: var(--brand-ember-hover);
+  color: var(--brand-on-ember);
+}
+
+.adm .adm-btn:focus-visible,
+.adm .adm-ghost:focus-visible {
+  outline-color: var(--brand-ember);
+}

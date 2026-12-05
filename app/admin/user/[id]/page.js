@@ -223,7 +223,7 @@ export default function UserDetailPage() {
 
   return (
     <>
-      <div className="adm ng-container py-8">
+      <div className="adm brand-page ng-container py-8">
         {/* User info card */}
         <div className="adm-card adm-form" style={{ marginBottom: 28 }}>
           <div className="flex items-center gap-5">

@@ -632,7 +632,7 @@ export default function AdminPage() {
 
   return (
     <>
-      <div className="adm ng-container py-8">
+      <div className="adm brand-page ng-container py-8">
         {/* Page header */}
         <div className="adm-head">
           <p className="adm-crumb">Admin</p>
