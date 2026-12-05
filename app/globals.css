@@ -1079,3 +1079,133 @@ a:focus-visible,
     display: none;
   }
 }
+
+/* ----------------------------------------------------------------------
+   Sidebar — brand polish.
+
+   The rail the app lives in is part of the same surface as the page, so on a
+   migrated page it reads the paper/ink/ember tokens instead of the neutral
+   shell. Admin and the auth screens have no .brand-page and keep the Geist
+   chrome unchanged.
+
+   The lockup gains the landing page's second line, the current row gets an
+   ember edge rather than a grey pill, and the identity row states "signed in"
+   with the same lime mark the app uses for a logged day.
+   ---------------------------------------------------------------------- */
+
+/* Brand lockup — two lines: the wordmark and the surface. */
+.sb-brand-txt {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sb-brand-word {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--shell-ink);
+}
+
+.sb-brand-dot {
+  color: var(--shell-accent);
+}
+
+.sb-brand-sub {
+  font-family:
+    var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--shell-muted-ink);
+}
+
+/* The status line keeps its mono voice and gains a mark, the way a session
+   row on Today does. */
+.sb-status-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sb-status-on::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--shell-muted);
+  flex: none;
+}
+
+/* On a migrated page the chrome is the page's material. */
+.app-shell:has(.brand-page) {
+  --shell-bg: var(--brand-paper);
+  --shell-chrome: color-mix(in srgb, var(--brand-paper) 92%, transparent);
+  --shell-line: var(--brand-line);
+  --shell-sunken: var(--brand-sunken);
+  --shell-raised: var(--brand-card);
+  --shell-ink: var(--brand-ink);
+  --shell-ink-2: var(--brand-ink-2);
+  --shell-muted: var(--brand-muted);
+  --shell-muted-ink: var(--brand-muted);
+  --shell-accent: var(--brand-ink);
+  --shell-accent-soft: var(--brand-ember-soft);
+  --shell-on-accent: var(--brand-paper);
+}
+
+.app-shell:has(.brand-page) .sb-brand-dot {
+  color: var(--brand-ember);
+}
+
+.app-shell:has(.brand-page) .sb-status-on::before {
+  background: var(--brand-lime);
+}
+
+/* Current row — an ember wash only. No edge mark: the rail is a nav list,
+   and the wash plus the darker label already carry the state. */
+.app-shell:has(.brand-page) .sb-row.on {
+  background: var(--brand-ember-soft);
+  color: var(--brand-ink);
+}
+
+.app-shell:has(.brand-page) .sb-row.on .sb-ico {
+  color: var(--brand-ember-strong);
+}
+
+.app-shell:has(.brand-page) .sb-row:hover {
+  background: var(--brand-sunken);
+}
+
+/* The monogram is a word in the same voice as the headings. */
+.app-shell:has(.brand-page) .sb-ava {
+  font-family: var(--brand-serif);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+/* Focus uses the brand's ember instead of the neutral blue ring. */
+.app-shell:has(.brand-page) :is(.sb-row, .sb-icon):focus-visible {
+  box-shadow:
+    0 0 0 2px var(--brand-paper),
+    0 0 0 4px var(--brand-ember);
+}
+
+/* The full-screen menu is a nav surface, not a footer: rows get a real
+   touch target and the same current-row language as the rail. */
+.sb-menu .sb-row {
+  height: 46px;
+  border-radius: 8px;
+  font-size: 14.5px;
+}
+
+.sb-menu .sb-list {
+  gap: 3px;
+}

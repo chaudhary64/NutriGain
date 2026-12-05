@@ -96,15 +96,20 @@ export default function AppShell({
 
   const homeHref = isAdmin ? "/admin" : "/dashboard";
 
-  // The app mark beside the wide-tracked NUTRIGAIN. wordmark.
+  // The app mark beside the wide-tracked NUTRIGAIN. wordmark, with the
+  // surface name under it — the same two-line lockup the landing page draws.
+  // The admin console keeps a single line: "daily log" is not its job.
   const brand = (
     <Link
       href={homeHref}
       className="flex items-center gap-2.5 min-w-0 hover:opacity-80 transition-opacity"
     >
       <Logo size={24} className="shrink-0" />
-      <span className="text-[13px] font-semibold uppercase tracking-[0.22em] leading-none whitespace-nowrap text-[var(--shell-ink)]">
-        NUTRIGAIN<span className="text-[var(--shell-accent)]">.</span>
+      <span className="sb-brand-txt">
+        <span className="sb-brand-word">
+          NUTRIGAIN<span className="sb-brand-dot">.</span>
+        </span>
+        {!isAdmin && <i className="sb-brand-sub">Daily log</i>}
       </span>
       {isAdmin && (
         <span className="hidden lg:inline-flex items-center font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-[var(--shell-muted-ink)] bg-[var(--shell-sunken)] border border-[var(--shell-line)] rounded-[4px] px-1.5 py-[2px] whitespace-nowrap">
@@ -197,7 +202,9 @@ export default function AppShell({
           </span>
           <span className="sb-user-txt">
             <b>{user?.name || "Guest"}</b>
-            <i>{isAdmin ? "Admin" : "Signed in"}</i>
+            <i className={isAdmin ? undefined : "sb-status-on"}>
+              {isAdmin ? "Admin" : "Signed in"}
+            </i>
           </span>
           <div className="sb-acts">
             {themeToggle()}
@@ -292,7 +299,9 @@ export default function AppShell({
             </span>
             <span className="sb-user-txt">
               <b>{user?.name || "Guest"}</b>
-              <i>{isAdmin ? "Admin" : "Signed in"}</i>
+              <i className={isAdmin ? undefined : "sb-status-on"}>
+                {isAdmin ? "Admin" : "Signed in"}
+              </i>
             </span>
             {logoutButton}
           </div>
