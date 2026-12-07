@@ -215,7 +215,9 @@ export default function LandingMotion({ className = "", children }) {
 
       /* ------------------------------------------------------ the reveals */
       const reveal = () => {
-        gsap.utils.toArray("[data-reveal]", scope).forEach((el) => {
+        const items = gsap.utils.toArray("[data-reveal]", scope);
+
+        items.forEach((el) => {
           /* Opacity and transform ran for *different* lengths in the stylesheet
              — 0.8s and 0.9s, sharing one delay — so they are two tweens on one
              timeline rather than a single 0.85s compromise. */
@@ -234,6 +236,40 @@ export default function LandingMotion({ className = "", children }) {
             { y: 0, duration: 0.9, ease: EASE_REVEAL },
             0,
           );
+        });
+
+        /* Safety net. The hidden start is stylesheet state, so a ScrollTrigger
+           that never fires — a stale position after a late layout shift, a
+           refresh that ran before the fonts landed — would leave that section
+           invisible with no error anywhere. Once the page has settled, anything
+           sitting inside the viewport and still hidden is settled into place,
+           so no reader can end up with a section that simply isn't there. */
+        const settleStragglers = () => {
+          const bottom = window.innerHeight;
+          items.forEach((el) => {
+            if (el.getBoundingClientRect().top > bottom) return;
+            if (Number(getComputedStyle(el).opacity) > 0.99) return;
+            gsap.to(el, {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              ease: EASE_REVEAL,
+              overwrite: true,
+            });
+          });
+        };
+
+        /* It runs once the page has settled and again whenever ScrollTrigger
+           re-measures, which is exactly when a dead trigger would be found out.
+           It is not a scroll listener: that would race the real reveals and rob
+           everything below the fold of its stagger. */
+        const timer = window.setTimeout(settleStragglers, 1800);
+        window.addEventListener("load", settleStragglers);
+        ScrollTrigger.addEventListener("refresh", settleStragglers);
+        cleanups.push(() => {
+          window.clearTimeout(timer);
+          window.removeEventListener("load", settleStragglers);
+          ScrollTrigger.removeEventListener("refresh", settleStragglers);
         });
       };
 

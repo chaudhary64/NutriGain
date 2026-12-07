@@ -166,7 +166,7 @@ const COMPOSITION = [
 const FAQ = [
   {
     q: "Is it really free?",
-    a: "Yes. There is one plan, it costs nothing, and there is no card field anywhere in the app. The source is public, so you can also run it yourself against your own MongoDB database.",
+    a: "Yes. There is one plan and it costs nothing. There is no card field anywhere in the app. The source is public, so you can run it yourself against your own MongoDB database.",
   },
   {
     q: "Do I need a calorie target to start?",
@@ -174,15 +174,15 @@ const FAQ = [
   },
   {
     q: "Can I use it only for lifting?",
-    a: "Meals and training are separate surfaces. Log a session and skip the food, or log food and ignore the gym — the day still adds up, and nothing in the app assumes you do both.",
+    a: "Meals and training are separate screens. Log a session and skip the food, or log food and ignore the gym — the day still adds up, and nothing in the app assumes you do both.",
   },
   {
     q: "Where does my data live?",
-    a: "In your account's records in MongoDB, behind a signed session cookie. Nothing is sold, there is no ad tracking, and no third-party analytics script runs on the app.",
+    a: "Your account's records live in MongoDB, behind a signed session cookie. Nothing is sold. There is no ad tracking and no third-party analytics on the app.",
   },
   {
     q: "Does it work on a phone?",
-    a: "The whole app is responsive. Logging a meal or a set is two taps on a phone, and the dashboard keeps its single-column layout down to a 320px screen.",
+    a: "Every screen works on a phone. Logging a meal or a set is two taps, and the dashboard keeps its single-column layout down to a 320px screen.",
   },
 ];
 
@@ -868,7 +868,7 @@ const FEATURES = [
     visual: <SetMock />,
   },
   {
-    title: "Consistency, made visible.",
+    title: "Consistency, shaded by volume.",
     body: (
       <>
         A year of training in one grid, shaded by the{" "}
@@ -996,7 +996,7 @@ export default function LandingPage() {
           <div className="lp2-wrap lp2-features">
             <DotHeadline
               as="h2"
-              text="Breakfast and the bench press belong in the same record. NutriGain keeps them on one page."
+              text="Breakfast and the bench press belong in the same record."
               className="lp2-h2"
               step={30}
             />
@@ -1218,13 +1218,13 @@ export default function LandingPage() {
             >
               <DotHeadline
                 as="h2"
-                text="Three surfaces, one athlete."
+                text="Three screens, one athlete."
                 className="lp2-h2"
               />
               <Reveal delay={80}>
                 <p className="lp2-sub">
-                  Each page does one job and hands the result to the next: meals
-                  and sets feed the day, the day feeds the record.
+                  Each screen does one job and hands the result to the next:
+                  meals and sets feed the day, the day feeds the record.
                 </p>
               </Reveal>
             </div>
