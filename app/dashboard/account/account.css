@@ -266,8 +266,11 @@ html:has(.acc-layout) {
   font-variant-numeric: tabular-nums;
 }
 /* Weight — a second band of the same cells: the reading, the target it is
-   heading for, when it was logged, and the one action, each in its own box. */
+   heading for, and when it was logged. Four columns rather than the profile
+   band's five, so the reading can span two and the two beside it still fill
+   the band now that no action closes it. */
 .acc-facts-w {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-bottom: 1px solid var(--line);
 }
 .acc-fact-wide {
@@ -303,19 +306,6 @@ html:has(.acc-layout) {
   .acc-fact-v .m-sk {
     animation: none;
   }
-}
-/* The action cell holds a control, not a reading, so it has no key row to sit
-   under: the button is centred in both axes and needs no label spacer. */
-.acc-fact.acc-fact-act {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 11px 12px;
-}
-.acc-fact-act .m-btn {
-  padding: 4px 10px;
-  font-size: var(--acc-small);
-  gap: 6px;
 }
 .acc-dossier-fine {
   margin: 0;
@@ -977,35 +967,28 @@ html:has(.acc-layout) {
     grid-column: 1/-1;
   }
   /* Weight band: the reading owns the full width, target and date share the
-     next row, the action closes the band. */
+     next row beside each other. */
   .acc-facts-w .acc-fact {
     border-left: 1px solid var(--line);
+    /* The band's own rows are divided by the reading's rule above them, so the
+       shared rule that separates the profile band's second row does not apply
+       here. */
+    border-top: 0;
     padding: 10px 12px 12px;
   }
-  .acc-facts-w .acc-fact-wide,
-  .acc-facts-w .acc-fact-act {
+  .acc-facts-w .acc-fact-wide {
     grid-column: 1/-1;
     border-left: 0;
+    border-bottom: 1px solid var(--line);
     padding-left: 16px;
     padding-right: 16px;
-  }
-  .acc-facts-w .acc-fact-wide {
-    border-bottom: 1px solid var(--line);
   }
   .acc-facts-w .acc-fact:nth-child(2) {
     border-left: 0;
     padding-left: 16px;
   }
-  /* On a phone the action owns its own full-width row, stretched to a thumb. */
-  .acc-facts-w .acc-fact-act {
-    border-top: 1px solid var(--line);
-    padding: 8px 16px 10px;
-    align-items: stretch;
-  }
-  .acc-facts-w .acc-fact-act .m-btn {
-    padding: 7px 10px;
-    width: 100%;
-    justify-content: center;
+  .acc-facts-w .acc-fact:nth-child(3) {
+    padding-right: 16px;
   }
   .acc-dossier-b .acc-card-b {
     padding: 18px;

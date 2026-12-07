@@ -99,15 +99,6 @@ const ICONS = {
   check: <path d="M5 13l4 4L19 7" />,
   pencil: <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />,
   x: <path d="M18 6 6 18M6 6l12 12" />,
-  scale: (
-    <>
-      <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
-      <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
-      <path d="M7 21h10" />
-      <path d="M12 3v18" />
-      <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
-    </>
-  ),
   /* Food-source macro glyphs (shared with the meal page meters) */
   flame: (
     <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
@@ -436,20 +427,6 @@ export default function AccountPage() {
       goal: profile?.goal || "",
     });
     setProfileMessage("");
-  };
-
-  // "Log weight" is the empty state's action, so it opens the same body form
-  // with the reading field already in hand rather than making the reader hunt
-  // for it in a generic Edit.
-  const startEditWeight = () => {
-    startEditProfile();
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const el = document.getElementById("prf-weight");
-        el?.focus();
-        el?.select?.();
-      }),
-    );
   };
 
   const cancelEditProfile = () => {
@@ -1042,9 +1019,11 @@ export default function AccountPage() {
                         ))}
                       </div>{" "}
                       {/* Weight, in the same cells: reading, target, when the
-                            last weigh-in happened, and the one action. Only
-                            these cells wait on a request, so only these cells
-                            hold a placeholder while it is out. */}
+                            last weigh-in happened. Logging runs through Edit
+                            body details above, so the band holds readings
+                            only. These are the cells that wait on a request,
+                            so these are the ones that hold a placeholder
+                            while it is out. */}
                       {weightLoading && (
                         <span className="sr-only" role="status">
                           Loading weight readings
@@ -1107,16 +1086,6 @@ export default function AccountPage() {
                               "Never"
                             )}
                           </p>
-                        </div>
-                        <div className="acc-fact acc-fact-act">
-                          <button
-                            type="button"
-                            onClick={startEditWeight}
-                            className="m-btn m-btn-ghost"
-                          >
-                            <Icon d={ICONS.scale} className="w-3.5 h-3.5" />
-                            Log weight
-                          </button>
                         </div>
                       </div>
                       {weightError ? (
