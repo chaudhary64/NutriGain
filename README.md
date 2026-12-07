@@ -1,8 +1,8 @@
 <div align="center">
 
-<br/>
+<img src="public/favicon.svg" alt="NutriGain" width="96" height="96" />
 
-# 🎯 NutriGain
+# NutriGain
 
 ### _Track Your Macros. Dominate Your Goals._
 
@@ -14,7 +14,6 @@
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=for-the-badge&logo=mongodb)](https://www.mongodb.com/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
-[![GSAP](https://img.shields.io/badge/GSAP-3-88CE02?style=for-the-badge&logo=greensock)](https://gsap.com/)
 [![Recharts](https://img.shields.io/badge/Recharts-3-FF6384?style=for-the-badge&logo=chartdotjs)](https://recharts.org/)
 
 <br/>
@@ -47,7 +46,7 @@ Instead of scattered spreadsheets and basic calorie counters, NutriGain gives yo
 | 🏆 **Auto PR Detection**         | Personal records update automatically when you log a heavier set — no manual entry                                                                            |
 | 📈 **PR Progression Charts**     | Per-exercise top-set weight chart over the last 6 months                                                                                                      |
 | 📆 **Weekly Workout Schedules**  | Define which muscle groups to train on which days of the week                                                                                                 |
-| 🔥 **Activity Heatmap**          | GitHub-style heatmap of the calendar year, fed by real training sessions and showing daily volume (kg lifted)                                                 |
+| 🔥 **Activity Heatmap**          | GitHub-style calendar on Progress: one cell per day, filled from meals and training sessions                                                                  |
 | 📊 **Weight Progression Charts** | Interactive Recharts graphs to track body weight trends over time                                                                                             |
 | 📅 **Daily Log**                 | Unified per-day log linking meals (breakfast, lunch, dinner) with gym status                                                                                  |
 | 🔒 **Secure Auth**               | Passwords hashed with `bcryptjs`, JWT sessions in `httpOnly` cookies, route guards via a Next.js proxy, login rate limiting, and server-side input validation |
@@ -63,11 +62,10 @@ Instead of scattered spreadsheets and basic calorie counters, NutriGain gives yo
 - **[Next.js 16](https://nextjs.org/)** — App Router, file-based routing, route guards via the proxy convention
 - **[React 19](https://react.dev/)** — UI library with hooks and context
 - **[Tailwind CSS 4](https://tailwindcss.com/)** — Utility-first styling over the shared Geist/Meridian tokens
-- **[GSAP 3](https://gsap.com/)** — Entrance animation on the auth shell
 - **[Lenis](https://lenis.studiofreight.com/)** — Buttery smooth scrolling across the entire app
 - **[Recharts 3](https://recharts.org/)** — Composable data visualization for weight trends and PR progression
-- **[react-activity-calendar](https://www.npmjs.com/package/react-activity-calendar)** — GitHub-style gym heatmap
-- **[react-tooltip](https://www.npmjs.com/package/react-tooltip)** — Contextual tooltips for heatmap cells
+- **[react-activity-calendar](https://www.npmjs.com/package/react-activity-calendar)** — the year activity calendar on Progress
+- **[react-tooltip](https://www.npmjs.com/package/react-tooltip)** — day tooltips on that calendar
 - **[date-fns](https://date-fns.org/)** — Lightweight date utility library
 
 ### Backend & Database
@@ -96,7 +94,7 @@ NutriGain/
 │   │   ├── daily-log/                # GET/POST/PATCH the day, PUT/DELETE meal entries
 │   │   ├── exercise-media/[slug]/    # Proxies licensed illustrations (see ATTRIBUTION.md)
 │   │   ├── exercises/                # Exercise library + per-user PR data
-│   │   ├── meals/                    # Global meal database (admin CRUD)
+│   │   ├── meals/                    # Meal library: shared, private and quick-add foods
 │   │   ├── onboarding/               # 'apply' | 'skip' — profile, goals, first weigh-in
 │   │   ├── stats/                    # Aggregate readings for the Progress page
 │   │   ├── users/                    # User directory & detail (admin)
@@ -104,13 +102,16 @@ NutriGain/
 │   │   ├── workout-schedule/         # Weekly split, single-day PUT
 │   │   ├── workout-sessions/         # Day/range/PR-series/summary, merge-upsert
 │   │   └── workout-templates/        # Split templates
-│   ├── admin/                        # Console: meals, exercises, users
+│   ├── admin/                        # Console: overview, meals, exercise library, users
 │   │   ├── admin.css                 # page-local rules for the console
+│   │   ├── meals/                    # Meal CRUD
+│   │   ├── gym/                      # Exercise library + split templates
+│   │   ├── users/                    # Member directory
 │   │   └── user/[id]/                # Member record (+ member.css)
 │   ├── dashboard/
 │   │   ├── page.js / today.css       # Today: "left today", slots, session status
 │   │   ├── meal/                     # Meal log: search, entries, micro columns
-│   │   ├── gym/                      # Gym: sets as kg × reps, PRs, heatmap
+│   │   ├── gym/                      # Gym: kg × reps editor, PRs, day volume
 │   │   ├── stats/                    # Progress: weight, macros, consistency
 │   │   └── account/                  # Account: identity, split, goals, appearance, security
 │   ├── login/ register/ onboarding/  # Auth + first-run flow
@@ -127,7 +128,7 @@ NutriGain/
 │   │   └── AuthShell.js              # Login / register / onboarding shell (imports auth.css)
 │   ├── ui/                           # Primitives with no domain knowledge
 │   │   └── Logo.js, NavIcon.js, Loader.js
-│   ├── skeletons/                    # Page-shaped placeholders, one base + four variants
+│   ├── skeletons/                    # Page-shaped placeholders, one base + five variants
 │   │   └── Skeleton.js, Admin/Dashboard/Gym/Meal/StatsSkeleton.js
 │   ├── lenis/                        # Smooth-scroll provider
 │   │   └── LenisProvider.js
@@ -164,18 +165,137 @@ NutriGain/
 
 ---
 
+## 🧬 Data Model
+
+The nine files in `models/` describe eight collections plus one shared subdocument
+schema. `Micros.js` registers no model of its own — it exports `MicroProfileSchema`,
+which `Meal` embeds and `DailyLog` embeds again as a snapshot when that meal is logged.
+
+**Reading the diagram:** a solid line is an `ObjectId` reference declared with `ref:`,
+stored on the many side; a dotted line is an embedded subdocument, serialized inside
+its parent and sharing its lifetime. The diagram is source in this file, so a schema
+change and its picture land in the same commit and diff together.
+
+```mermaid
+erDiagram
+    USER {
+        ObjectId _id PK
+        string email UK
+        string name
+        boolean isAdmin
+        number targetWeight "null until one is chosen"
+        object macroGoals "calories, protein, carbs, fats"
+        object profile "sex, age, heightCm, activityLevel, goal"
+        date onboardedAt "null = not onboarded"
+        number tokenVersion "bumped on password change"
+    }
+    WEIGHT_ENTRY {
+        number weight
+        date date
+        date createdAt
+    }
+    DAILY_LOG {
+        ObjectId user FK
+        string date "yyyy-MM-dd"
+        object totalMacros "calories, protein, carbs, fats"
+        string gymStatus
+        date gymCompletedAt
+    }
+    MEAL_ENTRY {
+        ObjectId meal FK
+        string mealName "snapshot at logging time"
+        number quantity
+        string mealType
+        object macros "snapshot, scaled by quantity"
+        date addedAt
+    }
+    MEAL {
+        string name
+        string servingSize
+        object macros
+        string category
+        ObjectId createdBy FK
+        boolean isPrivate "true = only its creator"
+        boolean isQuickAdd "excluded from search"
+    }
+    MICRO_PROFILE {
+        array values "key, amount, unit"
+        string source
+        string basis
+        boolean verified
+    }
+    EXERCISE {
+        string muscleGroup
+        string name
+        string type
+    }
+    USER_EXERCISE_DATA {
+        ObjectId user FK
+        ObjectId exercise FK
+        array warmUpSets "weight, reps"
+        array workingSets "weight, reps"
+        number prWeight
+        string lastPRDate
+    }
+    USER_SCHEDULE {
+        ObjectId user FK "unique"
+        object days "weekday -> muscle groups"
+        object exercises "weekday -> Exercise references"
+        ObjectId sourceTemplateId FK
+    }
+    WORKOUT_TEMPLATE {
+        string name UK
+        string description
+        object days "weekday -> muscle groups"
+        boolean isDefault
+        ObjectId createdBy FK
+    }
+    WORKOUT_SESSION {
+        ObjectId user FK
+        string date "yyyy-MM-dd"
+    }
+    SESSION_EXERCISE {
+        ObjectId exercise FK
+        array sets "weight, reps"
+    }
+
+    USER ||..o{ WEIGHT_ENTRY : "embeds"
+    USER ||--o{ DAILY_LOG : "logs"
+    USER ||--o{ WORKOUT_SESSION : "trains"
+    USER ||--o| USER_SCHEDULE : "keeps one split"
+    USER ||--o{ USER_EXERCISE_DATA : "has PRs"
+    USER ||--o{ WORKOUT_TEMPLATE : "creates"
+    DAILY_LOG ||..o{ MEAL_ENTRY : "embeds"
+    MEAL ||--o{ MEAL_ENTRY : "is logged as"
+    MEAL ||..o{ MICRO_PROFILE : "embeds"
+    MEAL_ENTRY ||..o{ MICRO_PROFILE : "snapshots"
+    WORKOUT_SESSION ||..o{ SESSION_EXERCISE : "embeds"
+    EXERCISE ||--o{ SESSION_EXERCISE : "is trained in"
+    EXERCISE ||--o{ USER_EXERCISE_DATA : "tracks"
+    WORKOUT_TEMPLATE |o--o{ USER_SCHEDULE : "seeds"
+```
+
+Rules the picture cannot show, all enforced by schema indexes or validators:
+`DailyLog` and `WorkoutSession` are unique per `(user, date)`; `UserSchedule` is one
+per user; `UserExerciseData` is one per `(user, exercise)`; `WorkoutTemplate` names
+are unique. A meal entry copies `macros` and `micros` at logging time, so editing a
+meal in the library never rewrites what a past day recorded — and a `targetWeight`
+of `null` means no target, never a default.
+
+---
+
 ## 🎨 Styling
 
 Styles are split by **ownership**, not by page mood: one global layer, one shared
 component layer, and one small sheet per route. Every sheet paints from tokens, so a
 colour or spacing change happens once.
 
-| Tier                  | Files                                                                                                                                  | Holds                                                                                                                                                          |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tokens & shell**    | `app/globals.css`                                                                                                                      | `--shell-*` tokens (light + dark), sidebar/mobile/marketing chrome, loader, skeletons, layout container                                                        |
-| **Shared primitives** | `app/meridian.css`                                                                                                                     | `--t1…--t3`, `--faint`, surfaces, the `m-*` component set (cards, chips, fields, buttons, tables). Scoped to `.mrd .gym .st .adm .auth .onb .splitmgr .er .nf` |
-| **Surface themes**    | `app/landing.css` (`.lp2`), `app/auth.css` (`.au`)                                                                                     | The two surfaces that legitimately own a palette. Both define their own tokens inside their scope class                                                        |
-| **Route sheets**      | `today.css`, `stats/stats.css`, `gym/gym.css`, `meal/meal.css`, `account/account.css`, `admin/admin.css`, `admin/user/[id]/member.css` | One file per route, co-located with its `page.js`, imported by it. Layout and page-specific composition only                                                   |
+| Tier                  | Files                                                                                                                                  | Holds                                                                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tokens & shell**    | `app/globals.css`                                                                                                                      | `--shell-*` tokens (light + dark), sidebar/mobile/marketing chrome, loader, skeletons, layout container                                                             |
+| **Shared primitives** | `app/meridian.css`                                                                                                                     | `--t1…--t3`, `--faint`, surfaces, the `m-*` component set (cards, chips, fields, buttons, tables). Scoped to `.mrd .gym .st .adm .auth .onb .hub .splitmgr .er .nf` |
+| **Surface themes**    | `app/landing.css` (`.lp2`), `app/auth.css` (`.au`)                                                                                     | The two surfaces that legitimately own a palette. Both define their own tokens inside their scope class                                                             |
+| **Route sheets**      | `today.css`, `stats/stats.css`, `gym/gym.css`, `meal/meal.css`, `account/account.css`, `admin/admin.css`, `admin/user/[id]/member.css` | One file per route, co-located with its `page.js`, imported by it. Layout and page-specific composition only                                                        |
 
 `components/features/food/food-sheet.css` and
 `components/features/split/split-manager.css` sit beside their
@@ -190,8 +310,9 @@ components for the same reason — a sheet lives with the thing it styles.
 3. **Route sheets are imported after the layout's CSS**, so their rules win specificity
    ties the way the design expects — the order comes from the module graph, not from a
    `<style>` tag's position in the document.
-4. Inline `<style>` is used **only** by `error.js`, `not-found.js` and `global-error.js`;
-   `global-error.js` replaces the root layout, so it cannot rely on a stylesheet.
+4. Inline `<style>` is used **only** by `error.js`, `not-found.js`, `global-error.js` and the
+   landing page's `<noscript>` block, which keeps revealed sections visible without
+   JavaScript. `global-error.js` replaces the root layout, so it cannot rely on a stylesheet.
 
 ---
 
@@ -220,21 +341,21 @@ components for the same reason — a sheet lives with the thing it styles.
 4. Dashboard (/dashboard)
    ├── "Left today" — remaining calories and macros, not totals already spent
    ├── Breakfast / lunch / dinner slots: per-entry macros, slot totals, one log action each
-   ├── Today's split and session status, with the gym one click away
+   ├── Today's split and session status, with the gym one click away; the
+   │   split itself is edited on Account
    └── Weight, streaks, and history live on Progress rather than being duplicated here
 
 5. Meal Dashboard (/dashboard/meal)
    ├── Search the meal database → add entries at breakfast, lunch, or dinner
-   ├── Real-time macro countdown meters (calories, protein, carbs, fats)
+   ├── Remaining/consumed meters per macro, remaining by default
    └── Daily log backed by GET/POST /api/daily-log
 
 6. Gym Dashboard (/dashboard/gym)
    ├── Today's scheduled muscle groups → inline kg × reps editor per exercise
    ├── Log Sets → PUT /api/workout-sessions (merge-upsert per day)
-   ├── Heavier set logged → PR auto-updates with a 🏆 badge
+   ├── Heavier set logged → PR auto-updates and the row reads "PR 120 kg"
    ├── PR progression chart per exercise (top-set weight, last 6 months)
-   ├── Activity heatmap with real training volume in the tooltips
-   ├── Body weight chart via Recharts (GET /api/weight)
+   ├── Heatmap and body-weight trend live on Progress, not repeated here
    └── Mark workout as completed → updates gymStatus in DailyLog
 
 7. Progress Page (/dashboard/stats)
@@ -246,13 +367,13 @@ components for the same reason — a sheet lives with the thing it styles.
    └── 7/30/90-day window selector — every reading is scoped to it
 
 8. Admin Panel (/admin)
-   ├── Manage the global meal database (add, edit, delete meals)
-   ├── Manage the exercise library (add, edit, delete exercises)
-   ├── Edit the weekly workout schedule and manage the meal/exercise databases
-   └── View registered users and their stats
+   ├── Overview: foods, exercises, split templates and members, with the gaps
+   ├── Meals (/admin/meals): add, edit, delete meals
+   ├── Exercise library and split templates (/admin/gym)
+   └── Users (/admin/users): directory, plus a member record with their stats
 
 9. Sign Out
-   └── POST /api/auth/logout → clears JWT cookie → redirect to /
+   └── POST /api/auth/logout clears the JWT cookie; the shell returns to /
 ```
 
 ---
@@ -261,7 +382,7 @@ components for the same reason — a sheet lives with the thing it styles.
 
 ### Prerequisites
 
-- **Node.js** v18 or higher
+- **Node.js** 20.9 or higher (Next.js 16 requires it)
 - **pnpm** (`npm install -g pnpm` or see [pnpm.io/installation](https://pnpm.io/installation))
 - A **MongoDB** instance (local or [MongoDB Atlas](https://www.mongodb.com/cloud/atlas))
 
