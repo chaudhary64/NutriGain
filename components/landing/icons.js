@@ -16,12 +16,12 @@ const base = {
 
 export function PathLogo({ open }) {
   return open ? (
-    <svg {...base} strokeWidth={1.75} className="lp2-ico">
+    <svg {...base} strokeWidth={2} className="lp2-ico">
       <path d="M18 6 6 18" />
       <path d="m6 6 12 12" />
     </svg>
   ) : (
-    <svg {...base} strokeWidth={1.75} className="lp2-ico">
+    <svg {...base} strokeWidth={2} className="lp2-ico">
       <path d="M4 7h16" />
       <path d="M4 12h16" />
       <path d="M9 17h11" />
@@ -92,7 +92,7 @@ export function IconSearch({ className = "lp2-ico" }) {
 
 export function IconCheck({ className = "lp2-ico" }) {
   return (
-    <svg {...base} strokeWidth={2.2} className={className}>
+    <svg {...base} strokeWidth={1.5} className={className}>
       <path d="M20 6 9 17l-5-5" />
     </svg>
   );
@@ -100,7 +100,7 @@ export function IconCheck({ className = "lp2-ico" }) {
 
 export function IconArrow({ className = "lp2-ico" }) {
   return (
-    <svg {...base} strokeWidth={1.75} className={className}>
+    <svg {...base} strokeWidth={2} className={className}>
       <path d="M5 12h14" />
       <path d="m12 5 7 7-7 7" />
     </svg>
