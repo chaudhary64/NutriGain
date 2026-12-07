@@ -104,7 +104,10 @@ export default function StatsPage() {
   const [error, setError] = useState("");
   const [tick, setTick] = useState(0);
   const [heatmapYear, setHeatmapYear] = useState(new Date().getFullYear()); // selected calendar year (chip switcher)
-  const [weight, setWeight] = useState({ entries: [], targetWeight: 75 });
+  // targetWeight is null when the reader has never set one — no stand-in
+  // number, so the chip and the chart read as unset instead of inventing a
+  // target the account page already reports as not set.
+  const [weight, setWeight] = useState({ entries: [], targetWeight: null });
   const [weightError, setWeightError] = useState("");
   // Weight editing lives here now that the gym page is session-only.
   const [newWeight, setNewWeight] = useState("");
@@ -143,7 +146,7 @@ export default function StatsPage() {
         if (!cancelled && data) {
           setWeight({
             entries: data.weightEntries || [],
-            targetWeight: data.targetWeight || 75,
+            targetWeight: data.targetWeight ?? null,
           });
           setWeightError("");
         }
@@ -569,13 +572,20 @@ export default function StatsPage() {
                       <b>flat</b>
                     )}{" "}
                     since{" "}
-                    {weightRows.length > 0 ? fmtDate(weightRows[0].date) : "—"}{" "}
-                    ·{" "}
-                    {signed(
-                      Math.round((latestWeight - weight.targetWeight) * 10) /
-                        10,
-                    )}{" "}
-                    kg vs target
+                    {weightRows.length > 0 ? fmtDate(weightRows[0].date) : "—"}
+                    {/* No target means no comparison: the distance to a
+                        destination nobody set is not a number to show. */}
+                    {weight.targetWeight != null && (
+                      <>
+                        {" · "}
+                        {signed(
+                          Math.round(
+                            (latestWeight - weight.targetWeight) * 10,
+                          ) / 10,
+                        )}{" "}
+                        kg vs target
+                      </>
+                    )}
                   </>
                 ) : (
                   "The trend starts with one weigh-in."
@@ -722,11 +732,20 @@ export default function StatsPage() {
                       className="st-target"
                       title="Edit target weight"
                       onClick={() => {
-                        setTargetDraft(String(weight.targetWeight));
+                        setTargetDraft(
+                          weight.targetWeight == null
+                            ? ""
+                            : String(weight.targetWeight),
+                        );
                         setEditingTarget(true);
                       }}
                     >
-                      Target <b>{weight.targetWeight} kg</b>
+                      Target{" "}
+                      <b>
+                        {weight.targetWeight == null
+                          ? "Not set"
+                          : `${weight.targetWeight} kg`}
+                      </b>
                       <Icon d={ICONS.pencil} className="w-3 h-3" />
                     </button>
                   )}
@@ -810,12 +829,21 @@ export default function StatsPage() {
                           <YAxis
                             /* Keep the target line on-chart even when it sits
                                outside the logged range (a 79 kg goal over a
-                               72–75 kg stretch would otherwise vanish). */
+                               72–75 kg stretch would otherwise vanish). With
+                               no target set there is nothing to keep in frame,
+                               so the range is just the readings.
+                               (weight.targetWeight ?? min) - 1 is min - 1. */
                             domain={[
                               (min) =>
-                                Math.min(min - 1, weight.targetWeight - 1),
+                                Math.min(
+                                  min - 1,
+                                  (weight.targetWeight ?? min) - 1,
+                                ),
                               (max) =>
-                                Math.max(max + 1, weight.targetWeight + 1),
+                                Math.max(
+                                  max + 1,
+                                  (weight.targetWeight ?? max) + 1,
+                                ),
                             ]}
                             tick={{ fontSize: 10, fill: "var(--t3)" }}
                             axisLine={false}
@@ -839,17 +867,21 @@ export default function StatsPage() {
                               )
                             }
                           />
-                          <ReferenceLine
-                            y={weight.targetWeight}
-                            stroke="var(--t3)"
-                            strokeDasharray="4 4"
-                            label={{
-                              value: `target ${weight.targetWeight} kg`,
-                              position: "insideTopRight",
-                              fill: "var(--t3)",
-                              fontSize: 10,
-                            }}
-                          />
+                          {/* Drawn only against a real target — an unset one
+                              would otherwise rule the chart at 75. */}
+                          {weight.targetWeight != null && (
+                            <ReferenceLine
+                              y={weight.targetWeight}
+                              stroke="var(--t3)"
+                              strokeDasharray="4 4"
+                              label={{
+                                value: `target ${weight.targetWeight} kg`,
+                                position: "insideTopRight",
+                                fill: "var(--t3)",
+                                fontSize: 10,
+                              }}
+                            />
+                          )}
                           <Area
                             type="monotone"
                             dataKey="weight"
