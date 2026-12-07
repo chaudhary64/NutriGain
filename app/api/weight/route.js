@@ -22,7 +22,8 @@ export const GET = withAuth(async (request, user) => {
 
   return NextResponse.json({
     weightEntries: sortedEntries,
-    targetWeight: userData.targetWeight || 75,
+    // null when the reader has never set one — no stand-in number.
+    targetWeight: userData.targetWeight ?? null,
   });
 });
 

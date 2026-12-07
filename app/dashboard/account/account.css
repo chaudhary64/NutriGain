@@ -93,13 +93,6 @@ html:has(.acc-layout) {
   padding-bottom: 34px;
   scroll-margin-top: 88px;
 }
-/* Legacy anchors from the old Settings page, kept so redirected deep links
-   still land on the matching section. */
-.acc-anchor {
-  display: block;
-  height: 0;
-  scroll-margin-top: 88px;
-}
 .acc-sec + .acc-sec {
   border-top: 1px solid var(--line);
   padding-top: 34px;
@@ -296,6 +289,20 @@ html:has(.acc-layout) {
 .acc-fact-v.none {
   color: var(--t3);
   font-weight: 500;
+}
+/* Pending readings. The frame-level --sk-* set only exists on a page-shaped
+   placeholder, so a bar inside a cell borrows the page's own sunken step, and
+   the 350ms gate keeps an answer that beats it from flashing a bar no one read. */
+.acc-fact-v .m-sk {
+  --sk-bar: var(--sunken);
+  animation:
+    m-sk-gate 0.01s linear 350ms both,
+    m-sk-sheen 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-fact-v .m-sk {
+    animation: none;
+  }
 }
 /* The action cell holds a control, not a reading, so it has no key row to sit
    under: the button is centred in both axes and needs no label spacer. */

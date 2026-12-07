@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import SplitManager from "@/components/features/split/SplitManager";
+import { Sk } from "@/components/skeletons/Skeleton";
 import {
   suggestMacroGoals,
   ACTIVITY_LEVELS,
@@ -21,6 +22,12 @@ const READ_LINE = 132;
    scroll-margin uses, so clicks and redirected deep links land identically. */
 const SCROLL_OFFSET = 88;
 
+/* How long scrolling has to stand still before a rail jump stops owning the
+   highlight. Every scroll event restarts it, so it measures stillness, not the
+   length of a smooth scroll — and the highlight is never held past the moment
+   the reader stops moving. */
+const SETTLE_MS = 150;
+
 /* One source of truth for the rail, the scroll-spy, and the section ids. */
 const SECTIONS = [
   { id: "acc-profile", label: "Profile" },
@@ -29,6 +36,24 @@ const SECTIONS = [
   { id: "acc-appearance", label: "Appearance" },
   { id: "acc-security", label: "Security" },
 ];
+
+/* Anchors from the old Settings page that still arrive in deep links and from
+   old bookmarks, mapped onto the section that now holds them. The map is what
+   serves them, so no legacy ids are rendered into the page. */
+const ANCHOR_SECTION = {
+  "stg-account": "acc-profile",
+  "stg-goals": "acc-goals",
+  "stg-appearance": "acc-appearance",
+  "stg-password": "acc-security",
+  "stg-session": "acc-security",
+};
+
+const SECTION_IDS = new Set(SECTIONS.map((s) => s.id));
+
+/* The newest reading, or null before there is one (or before the request that
+   fetches them has answered). */
+const lastEntry = (entries) =>
+  entries?.length ? entries[entries.length - 1] : null;
 
 const ACTIVITY_LABEL = Object.fromEntries(
   ACTIVITY_LEVELS.map((l) => [l.value, l.label]),
@@ -148,10 +173,12 @@ export default function AccountPage() {
   const [profileForm, setProfileForm] = useState(null); // null = display mode
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
-  const [weightInfo, setWeightInfo] = useState({
-    entries: [],
-    targetWeight: 75,
-  });
+  // null until the first response — that one value is both "nothing yet" and
+  // "still loading", so the readings block needs no separate flag. After that
+  // it holds the last answer, and a refresh keeps it on screen instead of
+  // re-skeletoning. Only these cells wait; the rest of the page arrives with
+  // the signed-in user.
+  const [weightInfo, setWeightInfo] = useState(null);
   const [weightTick, setWeightTick] = useState(0);
   const [weightError, setWeightError] = useState("");
 
@@ -194,16 +221,19 @@ export default function AccountPage() {
         res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`)),
       )
       .then((data) => {
-        if (!cancelled && data) {
-          setWeightInfo({
-            entries: data.weightEntries || [],
-            targetWeight: data.targetWeight || 75,
-          });
-          setWeightError("");
-        }
+        if (cancelled) return;
+        setWeightInfo({
+          entries: data?.weightEntries || [],
+          targetWeight: data?.targetWeight ?? null,
+        });
+        setWeightError("");
       })
       .catch((err) => {
-        if (!cancelled) setWeightError(err?.message || "Network error");
+        if (cancelled) return;
+        setWeightError(err?.message || "Network error");
+        // A failed first load still has to settle the cells: an unanswered
+        // placeholder would sit there for the rest of the visit.
+        setWeightInfo((prev) => prev ?? { entries: [], targetWeight: null });
       });
     return () => {
       cancelled = true;
@@ -216,16 +246,12 @@ export default function AccountPage() {
   // The scroll is explicit rather than left to the browser's fragment jump:
   // the hash update and the motion stay in sync, and the target is clamped so
   // the last section still lands as far up as the page can scroll.
-  const pickSection = (id) => {
-    lockRef.current = id;
-    setActiveSection(id);
-  };
-
   const jumpToSection = (event, id) => {
     const el = document.getElementById(id);
     if (!el) return; // let the browser handle a fragment this page does not own
     event.preventDefault();
-    pickSection(id);
+    lockRef.current = id;
+    setActiveSection(id);
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -253,9 +279,20 @@ export default function AccountPage() {
   useEffect(() => {
     const ids = SECTIONS.map((s) => s.id);
 
+    // A rail click owns the highlight while its own motion runs, then hands it
+    // back once scrolling stands still. That stillness is what reclaims it
+    // after a scroll nothing announces: a dragged scrollbar, a key press, a
+    // fragment jump.
+    let settleTimer = null;
     const onScroll = () => {
-      // A rail click owns the highlight until the reader scrolls themselves.
-      if (lockRef.current) return;
+      if (lockRef.current) {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(() => {
+          lockRef.current = null;
+          onScroll();
+        }, SETTLE_MS);
+        return;
+      }
       let current = ids[0];
       for (const id of ids) {
         const el = document.getElementById(id);
@@ -268,37 +305,48 @@ export default function AccountPage() {
         current = ids[ids.length - 1];
       setActiveSection(current);
     };
-    const release = () => {
-      lockRef.current = null;
-    };
 
     // First pass runs after layout settles — deferred rather than synchronous so
     // it never cascades a render out of the effect body.
     const raf = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    window.addEventListener("wheel", release, { passive: true });
-    window.addEventListener("touchmove", release, { passive: true });
-    window.addEventListener("keydown", release);
     return () => {
+      clearTimeout(settleTimer);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      window.removeEventListener("wheel", release, { passive: true });
-      window.removeEventListener("touchmove", release, { passive: true });
-      window.removeEventListener("keydown", release);
     };
   }, []);
 
   // Deep links that arrive with a hash (the old /dashboard/settings#anchors are
-  // redirected here) race hydration, so honour the fragment once mounted.
+  // redirected here) race hydration, so honour the fragment once mounted — and
+  // again whenever Back/Forward moves it, which the browser's own jump does
+  // without telling the rail. The browser jumps before the spy's first pass, so
+  // the section the reader landed on has to be handed to it explicitly; the URL
+  // is the one thing that knows where they actually are. The jump is instant
+  // even though this page scrolls smoothly: a link is a destination, not an
+  // animation to watch on arrival.
   useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (!id) return;
-    const raf = requestAnimationFrame(() =>
-      document.getElementById(id)?.scrollIntoView(),
-    );
-    return () => cancelAnimationFrame(raf);
+    const land = () => {
+      const fragment = window.location.hash.slice(1);
+      if (!fragment) return;
+      const section = ANCHOR_SECTION[fragment] ?? fragment;
+      if (!SECTION_IDS.has(section)) return; // a fragment this page does not own
+      document.getElementById(section)?.scrollIntoView({ behavior: "instant" });
+      lockRef.current = null; // the fragment, not a click, decides here
+      setActiveSection(section);
+    };
+
+    // Run straight away: the section elements exist by the time effects run,
+    // and waiting a frame only delays the jump the reader asked the URL for.
+    land();
+    window.addEventListener("popstate", land);
+    window.addEventListener("hashchange", land);
+    return () => {
+      window.removeEventListener("popstate", land);
+      window.removeEventListener("hashchange", land);
+    };
   }, []);
 
   // Live suggestion from the *saved* body profile. This is the only place the
@@ -307,8 +355,7 @@ export default function AccountPage() {
   const savedSuggestion = useMemo(() => {
     const p = user?.profile;
     if (!p) return null;
-    const entries = weightInfo.entries;
-    const latest = entries.length > 0 ? entries[entries.length - 1] : null;
+    const latest = lastEntry(weightInfo?.entries);
     return suggestMacroGoals({
       sex: p.sex,
       weightKg: latest?.weight,
@@ -317,7 +364,7 @@ export default function AccountPage() {
       activityLevel: p.activityLevel,
       goal: p.goal,
     });
-  }, [user?.profile, weightInfo.entries]);
+  }, [user?.profile, weightInfo?.entries]);
 
   // Live suggestion — the exact same pure function the API recomputes.
   // Null while not editing (profileForm is null) or inputs incomplete.
@@ -334,17 +381,13 @@ export default function AccountPage() {
     [profileForm],
   );
 
-  const getLatestEntry = () => {
-    const entries = weightInfo.entries;
-    return entries.length > 0 ? entries[entries.length - 1] : null;
-  };
-
   if (!user) {
     return null;
   }
 
   const goals = user.macroGoals || FALLBACK_MACRO_GOALS;
-  const latestEntry = getLatestEntry();
+  const latestEntry = lastEntry(weightInfo?.entries);
+  const weightLoading = weightInfo === null;
   const profile = user.profile || null;
 
   const initials = user.name
@@ -386,7 +429,7 @@ export default function AccountPage() {
       age: profile?.age ?? "",
       heightCm: profile?.heightCm ?? "",
       currentWeightKg: latestEntry ? String(latestEntry.weight) : "",
-      targetWeightKg: weightInfo.targetWeight
+      targetWeightKg: weightInfo?.targetWeight
         ? String(weightInfo.targetWeight)
         : "",
       activityLevel: profile?.activityLevel || "",
@@ -704,11 +747,6 @@ export default function AccountPage() {
               className="acc-sec"
               aria-labelledby="acc-profile-h"
             >
-              <span
-                id="stg-account"
-                className="acc-anchor"
-                aria-hidden="true"
-              />
               <div className="acc-sec-h">
                 <div>
                   <h2 id="acc-profile-h">Profile</h2>
@@ -1004,8 +1042,18 @@ export default function AccountPage() {
                         ))}
                       </div>{" "}
                       {/* Weight, in the same cells: reading, target, when the
-                            last weigh-in happened, and the one action. */}
-                      <div className="acc-facts acc-facts-w">
+                            last weigh-in happened, and the one action. Only
+                            these cells wait on a request, so only these cells
+                            hold a placeholder while it is out. */}
+                      {weightLoading && (
+                        <span className="sr-only" role="status">
+                          Loading weight readings
+                        </span>
+                      )}
+                      <div
+                        className="acc-facts acc-facts-w"
+                        aria-busy={weightLoading || undefined}
+                      >
                         <div className="acc-fact acc-fact-wide">
                           <span className="acc-k">Weight</span>
                           <p
@@ -1013,28 +1061,51 @@ export default function AccountPage() {
                               "acc-fact-v" + (latestEntry ? "" : " none")
                             }
                           >
-                            {latestEntry ? latestEntry.weight : "—"}
-                            <small>kg</small>
+                            {weightLoading ? (
+                              <Sk w={58} h={20} />
+                            ) : (
+                              <>
+                                {latestEntry ? latestEntry.weight : "—"}
+                                <small>kg</small>
+                              </>
+                            )}
                           </p>
                         </div>
                         <div className="acc-fact">
                           <span className="acc-k">Target</span>
-                          <p className="acc-fact-v quiet">
-                            {weightInfo.targetWeight}
-                            <small>kg</small>
+                          <p
+                            className={
+                              "acc-fact-v" +
+                              (weightInfo?.targetWeight ? " quiet" : " none")
+                            }
+                          >
+                            {weightLoading ? (
+                              <Sk w={46} h={20} />
+                            ) : weightInfo.targetWeight ? (
+                              <>
+                                {weightInfo.targetWeight}
+                                <small>kg</small>
+                              </>
+                            ) : (
+                              "Not set"
+                            )}
                           </p>
                         </div>
                         <div className="acc-fact">
                           <span className="acc-k">Last weigh-in</span>
                           <p className="acc-fact-v quiet">
-                            {latestEntry
-                              ? new Date(latestEntry.date).toLocaleDateString(
-                                  undefined,
-                                  { day: "numeric", month: "short" },
-                                )
-                              : weightError
-                                ? "Unavailable"
-                                : "Never"}
+                            {weightLoading ? (
+                              <Sk w={68} h={20} />
+                            ) : latestEntry ? (
+                              new Date(latestEntry.date).toLocaleDateString(
+                                undefined,
+                                { day: "numeric", month: "short" },
+                              )
+                            ) : weightError ? (
+                              "Unavailable"
+                            ) : (
+                              "Never"
+                            )}
                           </p>
                         </div>
                         <div className="acc-fact acc-fact-act">
@@ -1057,11 +1128,6 @@ export default function AccountPage() {
                           >
                             Try again
                           </button>
-                        </p>
-                      ) : !latestEntry ? (
-                        <p className="acc-dossier-fine">
-                          Saving your body profile also records today&apos;s
-                          weight. Log it now to start the chart.
                         </p>
                       ) : null}
                       {!profile && (
@@ -1093,7 +1159,6 @@ export default function AccountPage() {
               className="acc-sec"
               aria-labelledby="acc-goals-h"
             >
-              <span id="stg-goals" className="acc-anchor" aria-hidden="true" />
               <div className="acc-sec-h">
                 <div>
                   <h2 id="acc-goals-h">Daily goals</h2>
@@ -1271,11 +1336,6 @@ export default function AccountPage() {
               className="acc-sec"
               aria-labelledby="acc-appearance-h"
             >
-              <span
-                id="stg-appearance"
-                className="acc-anchor"
-                aria-hidden="true"
-              />
               <div className="acc-sec-h">
                 <div>
                   <h2 id="acc-appearance-h">Appearance</h2>
@@ -1318,11 +1378,6 @@ export default function AccountPage() {
               className="acc-sec"
               aria-labelledby="acc-security-h"
             >
-              <span
-                id="stg-password"
-                className="acc-anchor"
-                aria-hidden="true"
-              />
               <div className="acc-sec-h">
                 <div>
                   <h2 id="acc-security-h">Security</h2>
@@ -1454,11 +1509,6 @@ export default function AccountPage() {
                   </form>
                 </div>
 
-                <span
-                  id="stg-session"
-                  className="acc-anchor"
-                  aria-hidden="true"
-                />
                 <div className="acc-session">
                   <p className="acc-session-k">This browser</p>
                   <p className="acc-session-state">

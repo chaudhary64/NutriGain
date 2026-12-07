@@ -39,9 +39,11 @@ const UserSchema = new mongoose.Schema({
     default: false,
   },
   weightEntries: [WeightEntrySchema],
+  // Only set once the reader picks one (onboarding, the profile form, or the
+  // progress chart). No default: an unset target stays unset instead of
+  // materialising as a weight nobody chose.
   targetWeight: {
     type: Number,
-    default: 75,
   },
   theme: {
     type: String,
