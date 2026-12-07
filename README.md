@@ -135,7 +135,7 @@ NutriGain/
 │   ├── features/                     # Domain components, each with its own sheet
 │   │   ├── food/                     # FoodSheet.js + food-sheet.css
 │   │   └── split/                    # SplitManager.js + split-manager.css
-│   └── landing/                      # LandingHeader, PaintPanel, Reveal, DotHeadline, icons
+│   └── landing/                      # LandingMotion, LandingHeader, PaintPanel, Reveal, DotHeadline, icons
 ├── context/
 │   ├── AuthContext.js                # Global auth state
 │   └── ThemeContext.js               # Light/dark preference
@@ -313,6 +313,47 @@ components for the same reason — a sheet lives with the thing it styles.
 4. Inline `<style>` is used **only** by `error.js`, `not-found.js`, `global-error.js` and the
    landing page's `<noscript>` block, which keeps revealed sections visible without
    JavaScript. `global-error.js` replaces the root layout, so it cannot rely on a stylesheet.
+
+### Motion
+
+All of the landing page's animation is GSAP, driven from one client component,
+`components/landing/LandingMotion.js`. The sections themselves stay server components:
+`Reveal` and `DotHeadline` render plain markup carrying `data-` attributes, and the
+controller reads them inside a single `useGSAP` scope — one place to look for what moves,
+and one place that reverts every tween, ScrollTrigger and listener on unmount.
+
+| Piece                | What GSAP runs                                                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero entrance        | `[data-motion="intro"]`, 0.9s on `--ease-expo`, the 420 / 520ms delays the hero shipped with                                                                                              |
+| Scroll reveals       | One `once` ScrollTrigger per `[data-reveal]`: opacity 0.8s, transform 0.9s on `--ease`, 90ms stagger                                                                                      |
+| Dot-matrix headlines | Whole sentence starts as a field of 3×3 grids, then each character clears in four hard cuts over 0.28s (grid → two dots → three dots → dot-masked glyph → solid glyph), staggered 30-45ms |
+| Units marquee        | `xPercent: -50` on a 48s loop, paused while the pointer is over the rail                                                                                                                  |
+| Hero dot field       | Two registered custom properties walked round a 16s loop; the mask follows them                                                                                                           |
+| Liquid paint panels  | Two Lissajous loops for the sway, eight band timelines with their own durations and phases                                                                                                |
+| FAQ answers          | The click is intercepted so the panel can open itself: `height` + `paddingBottom` grow from 0 over 0.42s and collapse over 0.3s before `<details>` shuts                                  |
+
+Three rules hold it together:
+
+1. **Start states ship from the server, never from an effect.** The hidden state of a
+   reveal, the hero intro and a headline's glyphs are stylesheet rules in `app/landing.css`,
+   so nothing paints finished and then snaps back to invisible. GSAP animates from whatever
+   CSS applied, and the `<noscript>` block restores the finished state without JavaScript.
+2. **One text node per character.** The dot-masked copy of each glyph is a `::after`
+   pseudo-element whose opacity comes from the `--shape` number GSAP writes, not a second
+   span: a real duplicate lands in the DOM, so the heading would select and copy as
+   `KKnnooww`. The sentence itself reaches screen readers through the heading's
+   `aria-label`, for the same reason.
+3. **The eases are the stylesheet's curves, solved.** A CSS `cubic-bezier()` is
+   Newton-Raphson solved per frame by `cssEase()` and registered as `lp2Expo` / `lp2Ease` /
+   `lp2InOut`. A named GSAP ease is a different curve, and CustomEase's path sampling drifts
+   ~0.08 off a single cubic segment — visible on a 0.9s entrance.
+4. **Reduced motion is a branch, not a shortened duration.** `gsap.matchMedia()` never
+   builds the loops for those readers and settles every hidden element into its finished
+   state; the stylesheet carries the same fallback in case the bundle never runs.
+
+CSS keeps one open/close transition of its own — the mobile menu sheet (`lp2-sheet-in`) —
+along with the hover and focus colours. Everything that moves a section, the FAQ
+answers included, is GSAP.
 
 ---
 

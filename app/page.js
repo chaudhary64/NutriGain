@@ -4,6 +4,7 @@ import DotHeadline from "@/components/landing/DotHeadline";
 import PaintPanel from "@/components/landing/PaintPanel";
 import { Reveal } from "@/components/landing/Reveal";
 import LandingHeader from "@/components/landing/LandingHeader";
+import LandingMotion from "@/components/landing/LandingMotion";
 import {
   IconAccount,
   IconArrow,
@@ -896,12 +897,17 @@ const FEATURES = [
 
 export default function LandingPage() {
   return (
-    <div className="lp2 lp2-pad">
-      {/* Reveal targets ship with their hidden start in the markup, so nothing
-          flashes visible before the observer runs. Without JS that start would
-          never be replaced — this restores the finished state. */}
+    /* LandingMotion is the page's whole motion path: it reads the data
+       attributes the sections below carry and runs every GSAP timeline and
+       ScrollTrigger from one scoped context. The sections stay server
+       components. */
+    <LandingMotion className="lp2 lp2-pad">
+      {/* Reveal and hero-intro targets ship their hidden start in the
+          stylesheet, so nothing flashes visible before GSAP takes over.
+          Without JS that start would never be replaced — this restores the
+          finished state. */}
       <noscript>
-        <style>{`.lp2 [data-reveal][data-reveal-run]{opacity:1;transform:none}`}</style>
+        <style>{`.lp2 [data-reveal],.lp2 [data-motion="intro"]{opacity:1;transform:none}.lp2-glyph{opacity:1}.lp2 .lp2-dots i{opacity:0!important}`}</style>
       </noscript>
 
       <LandingHeader />
@@ -924,8 +930,9 @@ export default function LandingPage() {
                 className="lp2-h1"
               />
               <div
-                className="lp2-hero-lede lp2-intro"
-                style={{ "--intro-delay": "420ms" }}
+                className="lp2-hero-lede"
+                data-motion="intro"
+                data-motion-delay="420"
               >
                 <p className="lp2-lede">
                   NutriGain is a daily tracker for one athlete. Meals, macros
@@ -934,8 +941,9 @@ export default function LandingPage() {
                 </p>
               </div>
               <div
-                className="lp2-hero-actions lp2-intro"
-                style={{ "--intro-delay": "520ms" }}
+                className="lp2-hero-actions"
+                data-motion="intro"
+                data-motion-delay="520"
               >
                 <Link
                   href="/register"
@@ -1402,6 +1410,6 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
-    </div>
+    </LandingMotion>
   );
 }

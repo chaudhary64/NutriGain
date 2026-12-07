@@ -68,20 +68,6 @@
   flex: 1;
 }
 
-/* --------------------------------------------------------------- helpers */
-
-.lp2-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 .lp2-wrap {
   width: 100%;
   max-width: 71rem;
@@ -707,23 +693,25 @@
     transparent 70%
   );
   mask-image: radial-gradient(30% 30% at 20% 70%, #000, transparent 70%);
-  animation: lp2-drift 16s ease-in-out infinite;
+  /* GSAP walks these two numbers round a 16s loop (LandingMotion) and the
+     mask follows them, which is what makes the field drift. */
+  -webkit-mask-position: calc(var(--drift-x, 0) * 1%)
+    calc(var(--drift-y, 0) * 1%);
+  mask-position: calc(var(--drift-x, 0) * 1%) calc(var(--drift-y, 0) * 1%);
 }
 
-@keyframes lp2-drift {
-  0%,
-  100% {
-    -webkit-mask-position: 0% 0%;
-    mask-position: 0% 0%;
-  }
-  33% {
-    -webkit-mask-position: 60% -40%;
-    mask-position: 60% -40%;
-  }
-  66% {
-    -webkit-mask-position: 20% 40%;
-    mask-position: 20% 40%;
-  }
+/* Registered so GSAP reads numbers rather than an empty string when it takes
+   the starting value. */
+@property --drift-x {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --drift-y {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
 
 .lp2-hero-inner {
@@ -754,19 +742,9 @@
   margin-top: 2.25rem;
 }
 
-/* Load-time entrance for the hero only. CSS, not the scroll observer, so the
-   copy never flashes visible then hidden on the first frame. */
-.lp2-intro {
-  animation: lp2-intro 0.9s var(--ease-expo) both;
-  animation-delay: var(--intro-delay, 0ms);
-}
-
-@keyframes lp2-intro {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
+/* The hero's load-time entrance is GSAP's (LandingMotion). Its hidden start
+   sits with the other start states, in the reveal block at the end of this
+   file, so the copy never flashes visible then hidden on the first frame. */
 
 /* ------------------------------------------------------ workspace mockup */
 
@@ -1322,22 +1300,13 @@
   );
 }
 
+/* GSAP moves the track half its own width — one full copy of the doubled
+   list — and pauses it under the pointer. */
 .lp2-track {
   display: flex;
   width: max-content;
   align-items: center;
   gap: 3.5rem;
-  animation: lp2-slide 48s linear infinite;
-}
-
-.lp2-marquee:hover .lp2-track {
-  animation-play-state: paused;
-}
-
-@keyframes lp2-slide {
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 .lp2-unit {
@@ -1493,69 +1462,10 @@
   min-height: 20rem;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  /* Two loops of different lengths (26s and 38s) describe a Lissajous path, so
-     the field wanders instead of swinging on one axis. ease-in-out gives the
-     turnarounds a dwell, which reads as liquid rather than mechanical. */
-  animation:
-    lp2-sway-x 26s ease-in-out infinite,
-    lp2-sway-y 38s ease-in-out infinite;
-}
-
-@keyframes lp2-sway-x {
-  0%,
-  100% {
-    --mx: 0;
-  }
-
-  25% {
-    --mx: 0.9;
-  }
-
-  50% {
-    --mx: 0;
-  }
-
-  75% {
-    --mx: -0.9;
-  }
-}
-
-@keyframes lp2-sway-y {
-  0%,
-  100% {
-    --my: 0;
-  }
-
-  25% {
-    --my: -0.75;
-  }
-
-  50% {
-    --my: 0;
-  }
-
-  75% {
-    --my: 0.75;
-  }
-}
-
-/* Each row starts mid-cycle, so no two panels move together. */
-.lp2-feature-list > li:nth-child(2) .lp2-paint {
-  animation-delay:
-    -6.5s,
-    -9.5s;
-}
-
-.lp2-feature-list > li:nth-child(3) .lp2-paint {
-  animation-delay:
-    -13s,
-    -19s;
-}
-
-.lp2-feature-list > li:nth-child(4) .lp2-paint {
-  animation-delay:
-    -19.5s,
-    -28.5s;
+  /* GSAP runs two loops of different lengths (26s and 38s) through these two
+     numbers, describing a Lissajous path, so the field wanders instead of
+     swinging on one axis. The turnarounds dwell, which reads as liquid rather
+     than mechanical; each row starts mid-cycle so no two fields move together. */
 }
 
 .lp2-paint::after {
@@ -1639,59 +1549,9 @@
   position: absolute;
   border-radius: 50%;
   filter: blur(26px);
-  will-change: translate, scale;
-  animation-duration: 46s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-@keyframes lp2-drift-a {
-  0%,
-  100% {
-    translate: 0 0;
-    scale: 1;
-  }
-
-  33% {
-    translate: 9% 7%;
-    scale: 1.12;
-  }
-
-  66% {
-    translate: -6% 4%;
-    scale: 0.94;
-  }
-}
-
-@keyframes lp2-drift-b {
-  0%,
-  100% {
-    translate: 0 0;
-    scale: 1.06;
-  }
-
-  40% {
-    translate: -10% -6%;
-    scale: 0.96;
-  }
-
-  70% {
-    translate: 5% 9%;
-    scale: 1.14;
-  }
-}
-
-@keyframes lp2-drift-c {
-  0%,
-  100% {
-    translate: 0 0;
-    scale: 0.98;
-  }
-
-  50% {
-    translate: 12% -8%;
-    scale: 1.1;
-  }
+  will-change: transform;
+  /* Motion, duration and phase per band live in LandingMotion's BANDS table:
+     the band keeps its geometry here, GSAP drives the drift. */
 }
 
 .lp2-band-0 {
@@ -1706,8 +1566,6 @@
     rgb(var(--b1) / 0.14) 62%,
     transparent
   );
-  animation-name: lp2-drift-a;
-  animation-duration: 38s;
 }
 
 .lp2-band-1 {
@@ -1722,9 +1580,6 @@
     rgb(var(--b2) / 0.1) 60%,
     transparent
   );
-  animation-name: lp2-drift-b;
-  animation-duration: 47s;
-  animation-delay: -11s;
 }
 
 .lp2-band-2 {
@@ -1739,9 +1594,6 @@
     rgb(var(--b3) / 0.12) 60%,
     transparent
   );
-  animation-name: lp2-drift-c;
-  animation-duration: 56s;
-  animation-delay: -23s;
 }
 
 .lp2-band-3 {
@@ -1755,9 +1607,6 @@
     rgb(var(--b2) / 0.3),
     transparent 68%
   );
-  animation-name: lp2-drift-a;
-  animation-duration: 63s;
-  animation-delay: -34s;
 }
 
 .lp2-band-4 {
@@ -1771,9 +1620,6 @@
     rgb(var(--b-shadow) / 0.85),
     transparent 72%
   );
-  animation-name: lp2-drift-b;
-  animation-duration: 52s;
-  animation-delay: -17s;
 }
 
 .lp2-band-5 {
@@ -1787,9 +1633,6 @@
     rgb(var(--b-shadow) / 0.7),
     transparent 74%
   );
-  animation-name: lp2-drift-c;
-  animation-duration: 41s;
-  animation-delay: -29s;
 }
 
 .lp2-band-6 {
@@ -1803,9 +1646,6 @@
     rgba(255, 244, 232, 0.24),
     transparent 66%
   );
-  animation-name: lp2-drift-c;
-  animation-duration: 34s;
-  animation-delay: -6s;
 }
 
 .lp2-band-7 {
@@ -1819,9 +1659,6 @@
     rgba(255, 244, 232, 0.16),
     transparent 64%
   );
-  animation-name: lp2-drift-a;
-  animation-duration: 44s;
-  animation-delay: -20s;
 }
 
 .lp2-paint-body {
@@ -2910,9 +2747,10 @@
   color: #fff;
 }
 
+/* The answer's height is owned by the tween (LandingMotion), so the panel grows
+   instead of jumping: nothing to animate here beyond the padding. */
 .lp2-faq-a {
   padding: 0 1.25rem 1.35rem 3.25rem;
-  animation: lp2-faq-in 0.24s var(--ease) both;
 }
 
 .lp2-faq-a p {
@@ -2920,13 +2758,6 @@
   font-size: 14.5px;
   line-height: 1.7;
   color: var(--night-muted);
-}
-
-@keyframes lp2-faq-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
 }
 
 /* ---------------------------------------------------------------- footer */
@@ -3083,25 +2914,77 @@
   display: inline-block;
 }
 
+/* The glyph's hidden start, drawn from the server so the plotter has something
+   to build up from without flashing. GSAP fades each character in over its own
+   plot window; the <noscript> rule in page.js and the reduced-motion block
+   below both restore the finished state.
+
+   It stays in normal inline flow: making it an inline-block would grow the
+   character's line box and drop the dot-masked `::after` copy a few pixels
+   below the glyph it belongs to. */
 .lp2-glyph {
   opacity: 0;
 }
 
-.lp2-cluster {
+/* The three plotter states, stacked and swapped by GSAP (LandingMotion): a 3x3
+   dot grid, then two dots, then three dots. */
+.lp2-dots {
   position: absolute;
   inset: 0.24em 0.03em 0.14em;
-  opacity: 0;
   pointer-events: none;
   border-radius: 0.04em;
 }
 
+.lp2-dots i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* The hero's heading is a field of dot grids before it is a sentence — that is
+   the first thing painted, before the bundle lands, because the stylesheet
+   version shipped its "run" attribute in the markup and filled every character
+   backwards with the grid state. GSAP clears the grids one character at a time.
+   Headlines further down the page stay empty until their ScrollTrigger fires. */
+.lp2-dot[data-dot-immediate] .lp2-dot-grid {
+  opacity: 1;
+}
+
+.lp2-dot-grid {
+  background-image: radial-gradient(
+    circle closest-side,
+    #7c7b73 0 58%,
+    transparent 66%
+  );
+  background-size: 33.34% 33.34%;
+  background-repeat: repeat;
+}
+
+.lp2-dot-two {
+  background-image:
+    radial-gradient(0.13em at 40% 58%, #7c7b73 0 90%, transparent 100%),
+    radial-gradient(0.06em at 78% 34%, #7c7b73 0 85%, transparent 100%);
+}
+
+.lp2-dot-three {
+  background-image:
+    radial-gradient(0.055em at 24% 28%, #7c7b73 0 85%, transparent 100%),
+    radial-gradient(0.075em at 72% 60%, #7c7b73 0 88%, transparent 100%),
+    radial-gradient(0.045em at 42% 88%, #7c7b73 0 85%, transparent 100%);
+}
+
+/* A dot-masked copy of the glyph, drawn up under the dots and rubbed out with
+   them. It stays a pseudo-element on purpose: as a real duplicate text node it
+   would be selected and copied, so the heading would paste as "KKnnooww".
+   GSAP drives its opacity through the --shape number on the character, the same
+   way the paint panels are swayed. */
 .lp2-char::after {
   content: attr(data-char);
   position: absolute;
   top: 0;
   left: 0;
   color: #7c7b73;
-  opacity: 0;
+  opacity: var(--shape, 0);
   pointer-events: none;
   -webkit-mask-image: radial-gradient(circle, #000 0 0.034em, #0000 0.04em);
   mask-image: radial-gradient(circle, #000 0 0.034em, #0000 0.04em);
@@ -3109,104 +2992,25 @@
   mask-size: 0.1em 0.1em;
 }
 
-.lp2-dot[data-dot-run] .lp2-glyph,
-.lp2-dot[data-dot-run] .lp2-cluster,
-.lp2-dot[data-dot-run] .lp2-char::after {
-  animation-duration: 0.28s;
-  animation-timing-function: step-end;
-  animation-fill-mode: both;
-  animation-delay: calc(
-    var(--dot-delay, 0ms) + var(--i, 0) * var(--dot-step, 45ms)
-  );
-}
-
-.lp2-dot[data-dot-run] .lp2-glyph {
-  animation-name: lp2-glyph;
-}
-
-.lp2-dot[data-dot-run] .lp2-cluster {
-  animation-name: lp2-cluster;
-}
-
-.lp2-dot[data-dot-run] .lp2-char::after {
-  animation-name: lp2-shape;
-}
-
 .lp2-dark .lp2-char::after,
 .lp2-sky .lp2-char::after {
   color: #9a9ea3;
 }
 
-@keyframes lp2-glyph {
-  0% {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes lp2-shape {
-  0% {
-    opacity: 0;
-  }
-  75% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes lp2-cluster {
-  0% {
-    opacity: 1;
-    background-repeat: repeat;
-    background-size: 33.34% 33.34%;
-    background-image: radial-gradient(
-      circle closest-side,
-      #7c7b73 0 58%,
-      transparent 66%
-    );
-  }
-  25% {
-    opacity: 1;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    background-image:
-      radial-gradient(0.13em at 40% 58%, #7c7b73 0 90%, transparent 100%),
-      radial-gradient(0.06em at 78% 34%, #7c7b73 0 85%, transparent 100%);
-  }
-  50% {
-    opacity: 1;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    background-image:
-      radial-gradient(0.055em at 24% 28%, #7c7b73 0 85%, transparent 100%),
-      radial-gradient(0.075em at 72% 60%, #7c7b73 0 88%, transparent 100%),
-      radial-gradient(0.045em at 42% 88%, #7c7b73 0 85%, transparent 100%);
-  }
-  75%,
-  to {
-    opacity: 0;
-    background-image: none;
-  }
-}
-
 /* ---------------------------------------------------------------- reveal */
 
-.lp2 [data-reveal][data-reveal-run] {
+/* Start states, not animations. They ship from the server so the first paint
+   never shows a finished element that then snaps back to invisible;
+   LandingMotion animates from here, and the <noscript> block in app/page.js
+   restores the finished state when JS never runs. */
+.lp2 [data-reveal] {
   opacity: 0;
   transform: translate3d(0, var(--reveal-y, 20px), 0);
-  transition:
-    opacity 0.8s var(--ease),
-    transform 0.9s var(--ease);
-  transition-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * 90ms);
 }
 
-.lp2 [data-reveal][data-inview] {
-  opacity: 1;
-  transform: none;
+.lp2 [data-motion="intro"] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
 }
 
 /* -------------------------------------------------------------- responsive */
@@ -3266,6 +3070,10 @@
   }
 }
 
+/* GSAP never builds a single loop for these readers (LandingMotion branches on
+   the same query), so the work here is only to make sure the open/close
+   transitions that are left — the menu sheet, a FAQ answer — do not animate,
+   and that the start states end up settled even if the bundle never runs. */
 @media (prefers-reduced-motion: reduce) {
   .lp2 *,
   .lp2 *::before,
@@ -3275,17 +3083,19 @@
     transition-duration: 0.001ms !important;
   }
 
+  .lp2 [data-reveal],
+  .lp2 [data-motion="intro"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The plotter never runs for these readers, so the glyphs are simply there
+     and the dot field never appears. */
   .lp2-glyph {
     opacity: 1;
   }
 
-  .lp2-cluster,
-  .lp2-char::after {
-    display: none;
-  }
-
-  .lp2 [data-reveal][data-reveal-run] {
-    opacity: 1;
-    transform: none;
+  .lp2 .lp2-dots i {
+    opacity: 0 !important;
   }
 }

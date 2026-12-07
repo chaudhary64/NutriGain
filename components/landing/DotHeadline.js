@@ -1,22 +1,28 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-
 /**
  * Dot-matrix headline.
  *
- * Every character is three stacked spans — the glyph, a 3x3 dot cluster and a
- * dot-masked copy of itself — swapping over 0.28s step-end, staggered by --i.
- * The words assemble like a plotter drawing them, once.
+ * Every character is the glyph plus three stacked dot states — a 3x3 grid, two
+ * dots, three dots — and a dot-masked copy of the glyph drawn by a CSS
+ * pseudo-element (`.lp2-char::after`). GSAP (in LandingMotion) walks each
+ * character through them in order, staggered by step, so the words assemble
+ * like a plotter drawing them, once.
  *
- * The readable string is rendered sr-only and the animated copy is aria-hidden,
- * so assistive tech gets the sentence, not the letters.
+ * The dot copy is a pseudo-element rather than a second text node: a real
+ * duplicate would be selected and copied with the sentence, so the heading
+ * would paste as "KKnnooww". Its opacity comes from the `--shape` number GSAP
+ * writes on the character.
  *
- * `immediate` ships `data-dot-run` in the markup instead of waiting for the
- * observer. That matters above the fold: the glyph is `opacity: 0` until the
- * animation starts, so anything gated on hydration leaves the headline blank
- * for as long as the JS takes to arrive. Server-rendering the attribute paints
- * the dot grid on the first frame and resolves from there.
+ * Nothing here is hidden by JavaScript: the glyph's hidden start and the dot
+ * layers' resting opacity are both stylesheet rules, so no frame paints the
+ * finished heading and then snaps it back. Without JS, the <noscript> rule in
+ * page.js and the reduced-motion block in landing.css both show the glyphs.
+ *
+ * The sentence reaches assistive tech through the heading's `aria-label` rather
+ * than a second, sr-only copy of the text. One copy means the heading selects
+ * and copies as one sentence, which a sr-only duplicate used to double.
+ *
+ * `immediate` marks the hero: it plots as soon as the page has hands, instead
+ * of waiting for a ScrollTrigger.
  */
 export default function DotHeadline({
   text,
@@ -27,68 +33,35 @@ export default function DotHeadline({
   id,
   immediate = false,
 }) {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || immediate) return;
-
-    // `run` is not React state: it flips once, and its only job is to set an
-    // attribute the CSS reads. Writing it straight to the node keeps the effect
-    // to the thing effects are for — updating an external system — instead of
-    // scheduling a second render (react-hooks/set-state-in-effect).
-    const start = () => el.setAttribute("data-dot-run", "");
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      start();
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          start();
-          io.disconnect();
-        }
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [immediate]);
-
   const words = text.split(" ");
-  let index = 0;
 
   return (
     <Tag
       id={id}
-      ref={ref}
-      data-dot-run={immediate ? "" : undefined}
+      aria-label={text}
+      data-dot-delay={delay}
+      data-dot-step={step}
+      data-dot-immediate={immediate ? "" : undefined}
       className={`lp2-dot ${className}`}
-      style={{
-        "--dot-delay": `${delay}ms`,
-        "--dot-step": `${step}ms`,
-      }}
     >
-      <span className="lp2-sr">{text}</span>
       <span aria-hidden="true">
         {words.map((word, wi) => (
           <span key={`${word}-${wi}`}>
             <span className="lp2-word">
-              {Array.from(word).map((char, ci) => {
-                const i = index++;
-                return (
-                  <span
-                    key={`${char}-${ci}`}
-                    className="lp2-char"
-                    data-char={char}
-                    style={{ "--i": i }}
-                  >
-                    <span className="lp2-glyph">{char}</span>
-                    <span className="lp2-cluster" />
+              {Array.from(word).map((char, ci) => (
+                <span
+                  key={`${char}-${ci}`}
+                  className="lp2-char"
+                  data-char={char}
+                >
+                  <span className="lp2-glyph">{char}</span>
+                  <span className="lp2-dots">
+                    <i className="lp2-dot-grid" />
+                    <i className="lp2-dot-two" />
+                    <i className="lp2-dot-three" />
                   </span>
-                );
-              })}
+                </span>
+              ))}
             </span>
             {wi < words.length - 1 ? " " : null}
           </span>
