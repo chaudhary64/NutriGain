@@ -672,13 +672,12 @@
   gap: 6px;
   flex-wrap: wrap;
 }
-.st-target {
+/* The chip's label typography is shared by both states, so the target does
+   not change size or weight when its value arrives. */
+.st-target,
+.st-target-wait {
   display: inline-flex;
-  align-items: baseline;
   gap: 6px;
-  border: 0;
-  border-bottom: 1px dashed var(--t3);
-  background: none;
   padding: 0 0 2px;
   color: var(--t2);
   font-family: var(--font-mono);
@@ -686,6 +685,12 @@
   font-weight: 500;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+.st-target {
+  align-items: baseline;
+  border: 0;
+  border-bottom: 1px dashed var(--t3);
+  background: none;
   cursor: pointer;
 }
 .st-target b {
@@ -696,6 +701,12 @@
 .st-target:hover {
   color: var(--t1);
   border-color: var(--t1);
+}
+/* Holds a bar until /api/weight answers: an unloaded target is unknown, not
+   "Not set", and the dashed underline would promise an edit that cannot open.
+   Centred rather than baseline-aligned, because the bar has no text baseline. */
+.st-target-wait {
+  align-items: center;
 }
 .st-target-edit {
   display: flex;

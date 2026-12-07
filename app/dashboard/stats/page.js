@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, cloneElement } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { StatsBandsSkeleton } from "@/components/skeletons/StatsSkeleton";
+import { Sk } from "@/components/skeletons/Skeleton";
 import { format, parseISO, subDays } from "date-fns";
 import { ActivityCalendar } from "react-activity-calendar";
 import { Tooltip as ReactTooltip } from "react-tooltip";
@@ -108,6 +109,10 @@ export default function StatsPage() {
   // number, so the chip and the chart read as unset instead of inventing a
   // target the account page already reports as not set.
   const [weight, setWeight] = useState({ entries: [], targetWeight: null });
+  // A null target only means "not set" once /api/weight has answered, so the
+  // chip waits on this rather than claiming an unset target mid-load. Never
+  // reset, so a range change re-reads the weight without the chip flickering.
+  const [weightLoaded, setWeightLoaded] = useState(false);
   const [weightError, setWeightError] = useState("");
   // Weight editing lives here now that the gym page is session-only.
   const [newWeight, setNewWeight] = useState("");
@@ -153,6 +158,9 @@ export default function StatsPage() {
       })
       .catch((err) => {
         if (!cancelled) setWeightError(err?.message || "Network error");
+      })
+      .finally(() => {
+        if (!cancelled) setWeightLoaded(true);
       });
     return () => {
       cancelled = true;
@@ -726,7 +734,7 @@ export default function StatsPage() {
                         <Icon d={ICONS.x} className="w-3.5 h-3.5" />
                       </button>
                     </span>
-                  ) : (
+                  ) : weightLoaded ? (
                     <button
                       type="button"
                       className="st-target"
@@ -748,6 +756,10 @@ export default function StatsPage() {
                       </b>
                       <Icon d={ICONS.pencil} className="w-3 h-3" />
                     </button>
+                  ) : (
+                    <span className="st-target-wait">
+                      Target <Sk w={44} h={10} />
+                    </span>
                   )}
                 </span>
               </div>
