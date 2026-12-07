@@ -296,17 +296,7 @@ NODE_ENV=development
 
 > ⚠️ **Never commit `.env.local` to version control.** It is already listed in `.gitignore`.
 
-### 4. Apply database migrations
-
-Schema changes ship with an idempotent migration script. Preview what it would
-do, then apply it:
-
-```bash
-pnpm run db:migrate:dry   # report only
-pnpm run db:migrate       # apply
-```
-
-### 5. Run the development server
+### 4. Run the development server
 
 ```bash
 pnpm run dev
@@ -314,7 +304,7 @@ pnpm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### 6. Build for production
+### 5. Build for production
 
 ```bash
 pnpm run build

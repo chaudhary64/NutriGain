@@ -39,10 +39,7 @@ design/
 screenshots/
 
 # local ops scripts (one-off seeding & experiments; kept on disk, not shipped).
-# The migration runner is shipped: it is how a deployment brings an older
-# database up to the current schema.
 /scripts/*
-!/scripts/db-migrate.js
 
 # env files (can opt-in for committing if needed)
 .env*
