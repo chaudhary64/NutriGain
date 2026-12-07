@@ -5,8 +5,18 @@ import { useRouter } from "next/navigation";
 
 const AuthContext = createContext();
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+/**
+ * `initialUser` is what the server already found out about this request.
+ *
+ * The root layout verifies the session cookie to choose a theme, so it knows
+ * whose session it is before anything paints. Handing that down means a signed
+ * in reader's first frame is the signed in bar, instead of the signed out one
+ * that used to swap when /api/auth/me answered. `loading` still starts true, so
+ * every consumer that waits for the full record keeps waiting exactly as long
+ * as it did; the seeded object only carries what the first paint needs.
+ */
+export function AuthProvider({ children, initialUser = null }) {
+  const [user, setUser] = useState(initialUser);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 

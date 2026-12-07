@@ -79,7 +79,7 @@ const CANVAS = { light: "#fafafa", dark: "#0a0a0a" };
 const isTheme = (value) => value === "light" || value === "dark";
 
 /**
- * The theme the very first paint should use, and whether it is authoritative.
+ * Who is signed in, and the theme the very first paint should use.
  *
  * Browser storage cannot answer this on the server, and the account theme
  * cannot be read before the auth request settles — which is why a client-only
@@ -95,13 +95,18 @@ const isTheme = (value) => value === "light" || value === "dark";
  * resolved:false means neither existed (a first visit). The inline script then
  * resolves the OS preference before anything paints, so that case is still
  * flash-free — there is simply no saved preference to contradict yet.
+ *
+ * The same read answers "whose session is this", which the landing bar needs
+ * before it can paint: it used to render the signed-out pair for every visitor
+ * and swap to the account chip when /api/auth/me answered, 14px of layout and
+ * all. One query, two answers, no swap.
  */
-async function resolveFirstPaintTheme() {
+async function resolveFirstPaint() {
   let cookieStore;
   try {
     cookieStore = await cookies();
   } catch {
-    return { theme: "light", resolved: false };
+    return { theme: "light", resolved: false, account: null };
   }
 
   const token = cookieStore.get("token")?.value;
@@ -112,22 +117,34 @@ async function resolveFirstPaintTheme() {
       });
       const userId = payload.userId;
       await dbConnect();
-      const account = await User.findById(userId).select("theme").lean();
-      if (isTheme(account?.theme))
-        return { theme: account.theme, resolved: true };
+      /* One read answers both questions: whose session this is (the bar has to
+         know before the first paint) and which theme to paint. */
+      const user = await User.findById(userId).select("name theme").lean();
+      if (user) {
+        /* The precedence is unchanged — the account wins, then the device
+           preference, then the OS — but the account is known from here on
+           whichever of those answers, so the bar never has to guess. */
+        const account = { name: user.name || "" };
+        if (isTheme(user.theme))
+          return { theme: user.theme, resolved: true, account };
+        const stored = cookieStore.get(THEME_COOKIE)?.value;
+        if (isTheme(stored)) return { theme: stored, resolved: true, account };
+        return { theme: "light", resolved: false, account };
+      }
     } catch {
       /* Bad or expired token: fall back to the device preference below. */
     }
   }
 
   const preference = cookieStore.get(THEME_COOKIE)?.value;
-  if (isTheme(preference)) return { theme: preference, resolved: true };
+  if (isTheme(preference))
+    return { theme: preference, resolved: true, account: null };
 
-  return { theme: "light", resolved: false };
+  return { theme: "light", resolved: false, account: null };
 }
 
 export default async function RootLayout({ children }) {
-  const { theme, resolved } = await resolveFirstPaintTheme();
+  const { theme, resolved, account } = await resolveFirstPaint();
 
   return (
     <html
@@ -169,7 +186,7 @@ export default async function RootLayout({ children }) {
               "})();",
           }}
         />
-        <AuthProvider>
+        <AuthProvider initialUser={account}>
           <ThemeProvider>
             <LenisProvider>{children}</LenisProvider>
           </ThemeProvider>

@@ -351,6 +351,12 @@ Three rules hold it together:
    builds the loops for those readers and settles every hidden element into its finished
    state; the stylesheet carries the same fallback in case the bundle never runs.
 
+5. **The bar's account end never swaps.** The root layout verifies the session cookie to
+   choose a theme, so it hands the account down to `AuthProvider` too; a signed-in
+   reader's first frame is the signed-in bar. The header keeps one 0.28s settle, on the
+   same curves, for the two cases where the account really does change after paint: a
+   session that resolved client-side, and a sign-out.
+
 CSS keeps one open/close transition of its own — the mobile menu sheet (`lp2-sheet-in`) —
 along with the hover and focus colours. Everything that moves a section, the FAQ
 answers included, is GSAP.

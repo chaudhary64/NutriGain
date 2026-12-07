@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import { useAuth } from "@/context/AuthContext";
+import { EASE_INTRO } from "@/lib/motion/eases";
 import Logo from "@/components/ui/Logo";
 import { PathLogo } from "@/components/landing/icons";
 
@@ -25,6 +27,47 @@ export default function LandingHeader() {
   const { user } = useAuth();
   const [dark, setDark] = useState(false);
   const [open, setOpen] = useState(false);
+  const pillRef = useRef(null);
+  /* The account the bar was last *painted* with — not the last object it was
+     handed, since /api/auth/me answers with a fresh object carrying the same
+     name and that must not read as a change. */
+  const shownAccount = useRef(user ? user.name || "·" : null);
+
+  /* The swap, when there is one. The server already knows whose session this
+     is, so on a normal visit the bar paints signed in and this never runs.
+     It exists for the two cases where the account really does appear or leave
+     after paint: a session that resolved client-side (the server could not
+     read it, then /api/auth/me could), and a sign-out. */
+  useEffect(() => {
+    const next = user ? user.name || "·" : null;
+    if (shownAccount.current === next) return;
+    shownAccount.current = next;
+
+    const pill = pillRef.current;
+    if (!pill) return;
+    /* Reduced motion keeps the state change and drops the travel. */
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const targets = pill.querySelectorAll(
+      user ? ".lp2-bar-dash, .lp2-bar-user" : ".lp2-bar-signin, .lp2-btn-ink",
+    );
+    if (!targets.length) return;
+
+    gsap.fromTo(
+      targets,
+      { opacity: 0, y: 3 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.28,
+        ease: EASE_INTRO,
+        stagger: 0.04,
+        overwrite: true,
+        clearProps: "transform",
+      },
+    );
+    return () => gsap.killTweensOf(targets);
+  }, [user]);
 
   useEffect(() => {
     let frame = 0;
@@ -84,7 +127,7 @@ export default function LandingHeader() {
           </span>
         </Link>
 
-        <div className="lp2-bar-pill">
+        <div className="lp2-bar-pill" ref={pillRef}>
           <nav className="lp2-bar-nav" aria-label="Sections">
             {SECTIONS.map((item) => (
               <a key={item.href} href={item.href} className="lp2-bar-link">
