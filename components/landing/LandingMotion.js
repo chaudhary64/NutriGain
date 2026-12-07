@@ -100,6 +100,16 @@ export default function LandingMotion({ className = "", children }) {
       const cleanups = [];
       const mm = gsap.matchMedia();
 
+      /* --------------------------------------------------- the year grid */
+      /* Fifty-two weeks do not fit a phone at a size a square can still be
+         read at, so there the grid scrolls — and it opens on the recent end,
+         where a reader looks first. Not a tween: one scroll position, set once,
+         and only when the grid actually overflows. */
+      const heatScroll = scope.querySelector(".lp2-heat-scroll");
+      if (heatScroll && heatScroll.scrollWidth > heatScroll.clientWidth + 1) {
+        heatScroll.scrollLeft = heatScroll.scrollWidth;
+      }
+
       /* ------------------------------------------------------- the intro */
       const intro = () => {
         gsap.utils.toArray('[data-motion="intro"]', scope).forEach((el) => {

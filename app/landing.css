@@ -2092,14 +2092,22 @@
 .lp2-heat-title {
   font-family: var(--mono);
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgba(26, 22, 18, 0.55);
+  color: rgba(26, 22, 18, 0.62);
 }
 
 .lp2-heat-stats {
   display: flex;
-  gap: 1.25rem;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
+/* Two readings, not one run-on: a hairline keeps them apart when the eye
+   lands on the header. */
+.lp2-heat-stat + .lp2-heat-stat {
+  padding-left: 1.5rem;
+  border-left: 1px solid rgba(26, 22, 18, 0.14);
 }
 
 .lp2-heat-stat {
@@ -2114,16 +2122,37 @@
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
 .lp2-heat-stat i {
   font-family: var(--mono);
   font-style: normal;
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
+  font-size: 10px;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: rgba(26, 22, 18, 0.5);
+  color: rgba(26, 22, 18, 0.6);
+}
+
+/* A label split over two lines ("DAYS / TRAINED") is unreadable at 10px, so
+   the figures stay whole and the readings take a row each instead. */
+.lp2-heat-stat b,
+.lp2-heat-stat i {
+  white-space: nowrap;
+}
+
+@media (max-width: 419px) {
+  .lp2-heat-stats {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .lp2-heat-stat + .lp2-heat-stat {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 
 .lp2-heat-grid {
@@ -2132,6 +2161,37 @@
   grid-template-rows: repeat(7, 1fr);
   gap: 4px;
   width: 100%;
+}
+
+/* A year is fifty-two columns. That fits from a tablet up at a square size the
+   eye can read; below it each day would fall under 8px and the picture would
+   turn to texture, so the strip scrolls instead of shrinking. */
+.lp2-heat-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(26, 22, 18, 0.25) transparent;
+}
+
+.lp2-heat-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+
+.lp2-heat-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(26, 22, 18, 0.22);
+}
+
+@media (max-width: 719px) {
+  .lp2-heat-grid {
+    width: max-content;
+  }
+
+  .lp2-heat-grid .lp2-cell {
+    width: 10px;
+    height: 10px;
+  }
 }
 
 .lp2-cell {
@@ -2158,14 +2218,22 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.6rem 0.75rem;
   padding-top: 1rem;
   border-top: 1px solid rgba(26, 22, 18, 0.12);
   font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(26, 22, 18, 0.5);
+  color: rgba(26, 22, 18, 0.6);
+}
+
+/* The key names what the shading measures once, then reads Less → More, so the
+   two ends do not have to repeat the noun. */
+.lp2-heat-key {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .lp2-scale {

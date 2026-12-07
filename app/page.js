@@ -123,36 +123,69 @@ const UNITS = [
   { value: "streak", label: "days" },
 ];
 
-/* Twenty-four weeks of training as the heatmap reads it. Authored, so the
-   server and the client draw the same picture. */
+/* A year of training as the heatmap reads it: one seven-character week per
+   column, oldest first. Authored, so the server and the client draw the same
+   picture, and the last twelve days are trained so the streak holds. */
 const HEAT_WEEKS = [
-  "0402100",
-  "0204400",
-  "0004201",
-  "1202000",
-  "0404100",
-  "0214000",
-  "0021400",
-  "1404020",
-  "0204100",
-  "0412000",
-  "0202410",
-  "0040200",
-  "1404020",
-  "0212400",
-  "0402401",
-  "0021420",
-  "2404010",
-  "0204200",
-  "1040420",
-  "0402400",
-  "0204100",
-  "0412400",
-  "0204010",
-  "0402400",
+  "0200010",
+  "0204000",
+  "0400040",
+  "1102000",
+  "0201010",
+  "1000014",
+  "2010000",
+  "0000421",
+  "1204000",
+  "0100410",
+  "2100040",
+  "0201000",
+  "0201000",
+  "0104010",
+  "0202010",
+  "0102020",
+  "0014020",
+  "1000000",
+  "1204000",
+  "2020020",
+  "2400100",
+  "2101000",
+  "2202010",
+  "2200024",
+  "0101200",
+  "0440220",
+  "1402000",
+  "0202200",
+  "2200202",
+  "2000011",
+  "2040210",
+  "1220020",
+  "2102200",
+  "1410200",
+  "2100120",
+  "1210020",
+  "1022040",
+  "2101010",
+  "0200000",
+  "2210020",
+  "2102010",
+  "1100044",
+  "4202010",
+  "2222000",
+  "1101410",
+  "2101420",
+  "4410010",
+  "2100102",
+  "0412010",
+  "1102010",
+  "0011111",
+  "2212112",
 ];
 const HEAT_CELLS = HEAT_WEEKS.join("").split("");
 const HEAT_DAYS = HEAT_CELLS.filter((level) => level !== "0").length;
+/* The Progress card quotes the 90-day range its chips have selected. */
+const HEAT_DAYS_90 = HEAT_CELLS.slice(-90).filter(
+  (level) => level !== "0",
+).length;
 
 const COMPOSITION = [
   { month: "May", kg: 70 },
@@ -784,7 +817,7 @@ function ProgressMock() {
         <span>
           <b>12-day</b> streak
         </span>
-        <span>{HEAT_DAYS} days trained</span>
+        <span>{HEAT_DAYS_90} days trained</span>
       </div>
     </div>
   );
@@ -1171,7 +1204,7 @@ export default function LandingPage() {
               <div className="lp2-heat-panel">
                 <div className="lp2-heat-head">
                   <span className="lp2-heat-title">
-                    Training, last 24 weeks
+                    Training, last 52 weeks
                   </span>
                   <span className="lp2-heat-stats">
                     <span className="lp2-heat-stat">
@@ -1179,31 +1212,38 @@ export default function LandingPage() {
                       <i>days trained</i>
                     </span>
                     <span className="lp2-heat-stat">
-                      <b>7,850</b>
+                      {/* A week is three sessions, not one: the push day in
+                          the row above lifts 7,850 kg on its own. */}
+                      <b>24,600</b>
                       <i>kg this week</i>
                     </span>
                   </span>
                 </div>
 
-                <div className="lp2-heat-grid" aria-hidden="true">
-                  {HEAT_CELLS.map((level, i) => (
-                    <span key={i} className="lp2-cell" data-level={level} />
-                  ))}
+                <div className="lp2-heat-scroll">
+                  <div className="lp2-heat-grid" aria-hidden="true">
+                    {HEAT_CELLS.map((level, i) => (
+                      <span key={i} className="lp2-cell" data-level={level} />
+                    ))}
+                  </div>
                 </div>
 
                 <div className="lp2-heat-foot">
-                  <span>Fewer</span>
-                  <span className="lp2-scale">
-                    {["0", "1", "2", "4"].map((level) => (
-                      <span
-                        key={level}
-                        data-level={level}
-                        className="lp2-cell"
-                        style={{ width: 10, height: 10 }}
-                      />
-                    ))}
+                  <span className="lp2-heat-cap">Volume per day</span>
+                  <span className="lp2-heat-key">
+                    <span>Less</span>
+                    <span className="lp2-scale">
+                      {["0", "1", "2", "4"].map((level) => (
+                        <span
+                          key={level}
+                          data-level={level}
+                          className="lp2-cell"
+                          style={{ width: 10, height: 10 }}
+                        />
+                      ))}
+                    </span>
+                    <span>More</span>
                   </span>
-                  <span>More volume</span>
                 </div>
               </div>
             </Reveal>
