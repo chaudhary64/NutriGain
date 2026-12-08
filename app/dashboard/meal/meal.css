@@ -598,6 +598,9 @@
 }
 .ml-slotwrap {
   position: relative;
+  /* One number places the chevron and reserves the room for it, so the label
+     and the glyph are inset the same distance from their own edge. */
+  --sel-chev: 11px;
 }
 .ml-slotwrap select {
   width: 100%;
@@ -605,26 +608,57 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--card);
-  padding: 0 30px 0 11px;
+  padding: 0 calc(var(--sel-chev) + 24px) 0 11px;
   font-size: 12.5px;
   font-weight: 500;
   color: var(--t1);
   appearance: none;
   outline: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.15s ease-out,
+    box-shadow 0.15s ease-out,
+    background-color 0.15s ease-out;
 }
-.ml-slotwrap select:focus {
+
+/* A native select is still a pointer target: it answers the pointer and takes
+   the ring only when it is reached by keyboard. */
+@media (hover: hover) {
+  .ml-slotwrap select:hover {
+    border-color: var(--t3);
+  }
+}
+.ml-slotwrap select:focus-visible {
   border-color: var(--t1);
   box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.16);
 }
 .ml-selchev {
   position: absolute;
-  right: 9px;
+  right: var(--sel-chev);
   top: 50%;
   transform: translateY(-50%);
   color: var(--t3);
   pointer-events: none;
   display: flex;
+  transition: color 0.15s ease-out;
+}
+/* A 16px glyph on a 24 grid paints 1.2 of the 1.8 it asks for. Absolute
+   strokes at 2px put the chevron on the same footing as the 500-weight label
+   it sits beside, which the thin default read as lighter than. */
+.ml-selchev svg {
+  stroke-width: 2;
+}
+.ml-selchev svg path {
+  vector-effect: non-scaling-stroke;
+}
+@media (hover: hover) {
+  .ml-slotwrap:hover .ml-selchev {
+    color: var(--t1);
+  }
+}
+.ml-slotwrap:focus-within .ml-selchev {
+  color: var(--t1);
 }
 .ml-addwrap {
   display: flex;
@@ -1017,6 +1051,10 @@ body:has(.ml-nut[open]) {
   max-height: 320px;
   overflow: auto;
   padding: 6px;
+  /* The list scrolls inside the page's own scroll container; without this a
+     flick past the end scrolls the day behind it. */
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 /* When the field sits low in the viewport — the usual case on a phone — the
    list opens upward instead of running off the bottom of the screen. */
@@ -1105,6 +1143,16 @@ body:has(.ml-nut[open]) {
   border-top: 1px solid var(--line);
   border-radius: 0 0 11px 11px;
   box-shadow: 0 -8px 12px -10px rgba(0, 0, 0, 0.25);
+}
+/* A shadow does no work on a dark panel, so the last result was cut in half by
+   the footer's border. A scrim fades it out instead. */
+.mrd .m-dd-foot::before {
+  content: "";
+  position: absolute;
+  inset: -20px 0 auto;
+  height: 20px;
+  background: linear-gradient(to top, var(--card), transparent);
+  pointer-events: none;
 }
 .mrd .m-dd-act {
   display: flex;
@@ -1778,8 +1826,8 @@ body:has(.ml-nut[open]) {
   .ml-slot-count {
     display: none;
   }
-  .ml-slotwrap select {
-    padding-right: 26px;
+  .ml-slotwrap {
+    --sel-chev: 8px;
   }
   .ml-slot-id {
     grid-column: 3;
