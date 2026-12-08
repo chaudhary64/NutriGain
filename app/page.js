@@ -434,7 +434,10 @@ function MacroMeters() {
         <div key={macro.name} className="lp2-meter">
           <div className="lp2-meter-top">
             <span className="lp2-meter-name">{macro.name}</span>
-            <span className="lp2-meter-left lp2-num">{macro.left}</span>
+            <span className="lp2-meter-left lp2-num">
+              {macro.left}
+              <i>g</i>
+            </span>
           </div>
           <span className="lp2-meter-track">
             <span
@@ -442,6 +445,8 @@ function MacroMeters() {
               style={{ width: `${macro.pct}%`, background: macro.color }}
             />
           </span>
+          {/* Without the target the bar has no denominator: 50 grams of what? */}
+          <span className="lp2-meter-goal">left of {macro.target} g</span>
         </div>
       ))}
     </div>
@@ -475,7 +480,12 @@ function WeightSpark({ tone = "ink" }) {
     tone === "ink" ? "rgba(26,22,18,.55)" : "rgba(255,255,255,.75)";
   const fill = tone === "ink" ? "rgba(26,22,18,.06)" : "rgba(255,255,255,.08)";
   return (
-    <svg viewBox="0 0 180 48" className="lp2-spark" aria-hidden="true">
+    <svg
+      viewBox="0 0 180 48"
+      preserveAspectRatio="none"
+      className="lp2-spark"
+      aria-hidden="true"
+    >
       <path
         d="M2 14 L26 16 L50 12 L74 20 L98 18 L122 26 L146 24 L170 30 L178 29 L178 48 L2 48 Z"
         fill={fill}
@@ -575,7 +585,7 @@ function Workspace() {
             <div className="lp2-ws-nav">
               <span className="lp2-ws-row">
                 Push
-                <span>due</span>
+                <span>next</span>
               </span>
               <span className="lp2-ws-row">Pull</span>
               <span className="lp2-ws-row">Legs</span>
@@ -677,6 +687,10 @@ function Workspace() {
                       </span>
                     </div>
                     <WeightSpark />
+                    <div className="lp2-ws-scale">
+                      <span>last 90 days</span>
+                      <span className="lp2-num">−3.4 kg</span>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -976,8 +976,17 @@
   color: var(--ink-subtle);
 }
 
+/* The split list has no icons, so its rows start where the labelled rows start
+   rather than where their icons do: two left edges in one column read as a
+   mistake. */
+.lp2-ws-label + .lp2-ws-nav .lp2-ws-row {
+  padding-left: calc(0.5rem + 18px + 0.6rem);
+}
+
 .lp2-ws-label {
-  margin: 1.5rem 0.5rem 0.5rem;
+  /* The heading joins the text column so the icons hang into the gutter and
+     every label in the sidebar shares one left edge. */
+  margin: 1.5rem 0.5rem 0.5rem calc(0.5rem + 18px + 0.6rem);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -1129,12 +1138,28 @@
   color: var(--ink-subtle);
 }
 
+/* The spark on its own is an unlabelled line: the window and the change give
+   it a scale. */
+.lp2-ws-scale {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--ink-subtle);
+}
+
 .lp2-ws-cols {
   display: grid;
   min-height: 0;
   flex: 1;
   gap: 0.75rem;
+  /* The row takes the height the frame gives it, so the day's log reaches the
+     bottom of the screen instead of ending two thirds of the way down. */
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 /* The right-hand stack of panels. `min-width: 0` keeps the push-day rows and
@@ -1162,10 +1187,11 @@
     height: auto;
   }
 
-  /* The list is four rows of a day, not a surface that fills the rail. Left
-     to stretch it painted a tall empty white card under the last slot. */
+  /* The list fills the column now that the last slot grows into whatever the
+     day has left: stretching used to paint a tall empty white card under it,
+     and the unlogged slot is a better use of that height than blank paper. */
   .lp2-slots {
-    align-self: start;
+    align-self: stretch;
   }
 }
 
@@ -1174,8 +1200,12 @@
     grid-template-columns: minmax(0, 1fr) 17rem;
   }
 
+  /* The window ends with its content at every width: a fixed height left a band
+     of paper under the columns, and stretching the rows to fill it looked
+     padded for its own sake. The trend card is the one element that can carry
+     extra height honestly. */
   .lp2-ws-frame {
-    height: 42rem;
+    height: auto;
   }
 }
 
@@ -1208,9 +1238,28 @@
 }
 
 .lp2-meter-left {
+  font-family: var(--mono);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
+}
+
+.lp2-meter-left i {
+  margin-left: 1px;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--ink-subtle);
+}
+
+.lp2-meter-goal {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-subtle);
 }
 
 .lp2-meter-track {
@@ -1237,8 +1286,13 @@
   box-shadow: inset 0 0 0 1px rgba(38, 38, 36, 0.07);
 }
 
+/* The slots share whatever height the card is given, which is the height of the
+   panel column beside them: four rows of a day land around 68px instead of 52,
+   so the log fills its card and both columns end level without a band of white
+   under the last row. */
 .lp2-slot {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   gap: 0.6rem;
   padding: 0.55rem 0.75rem;
@@ -1281,6 +1335,9 @@
   color: var(--ink-muted);
 }
 
+/* The one slot that has not been filled, marked by its tint and its name
+   colour and nothing else: no dashed box, no button. A row dressed up as a
+   control that a visitor cannot press is worse than a quiet empty row. */
 .lp2-slot.open {
   background: rgba(196, 103, 63, 0.045);
 }
@@ -1329,6 +1386,23 @@
   width: 100%;
   height: auto;
   margin-top: 0.35rem;
+}
+
+/* The right column is as tall as the day beside it, and the trend is the one
+   thing in it that can carry the extra height. */
+.lp2-ws-aside {
+  align-content: start;
+}
+
+.lp2-ws-aside .lp2-panel:last-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.lp2-ws-aside .lp2-panel:last-child .lp2-spark {
+  flex: 1;
+  min-height: 0;
 }
 
 .lp2-chip {
