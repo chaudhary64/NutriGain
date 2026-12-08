@@ -1869,6 +1869,119 @@
   padding: 0.9rem;
 }
 
+/* ------------------------------------------------------- the progress card */
+
+/* The one interactive panel on the page: three windows over one weight series.
+   Every value below is derived from the selected window, so the chips are the
+   only control and they never lie about what they changed. */
+.lp2-pm-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-block: 0.6rem 0.35rem;
+  margin: 0;
+}
+
+.lp2-pm-value {
+  font-size: 22px;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp2-pm-note {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The chart is the one element that should take whatever height the card has
+   left; the controls stay right under it instead of being pushed to the floor. */
+.lp2-pm-chart {
+  width: 100%;
+  flex: 1;
+  min-height: 3.5rem;
+  margin-top: 0.35rem;
+  overflow: visible;
+}
+
+.lp2-pm-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.lp2-pm-area {
+  fill: rgba(255, 255, 255, 0.07);
+}
+
+.lp2-pm-dot {
+  fill: rgba(255, 255, 255, 0.9);
+}
+
+.lp2-pm-ranges {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.lp2-pm-range {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+
+.lp2-pm-range[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+@media (hover: hover) {
+  .lp2-pm-range:hover {
+    border-color: rgba(255, 255, 255, 0.26);
+    color: rgba(255, 255, 255, 0.82);
+  }
+}
+
+.lp2-pm-range:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.72);
+  outline-offset: 2px;
+}
+
+/* A short fade and rise as a window replaces the last one; the reduced-motion
+   block at the end of this file zeroes every animation on the page. */
+.lp2-pm-in {
+  animation: lp2-pm-in 0.26s var(--ease-expo) both;
+}
+
+@keyframes lp2-pm-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .lp2-mk-head {
   display: flex;
   align-items: baseline;

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import DotHeadline from "@/components/landing/DotHeadline";
 import PaintPanel from "@/components/landing/PaintPanel";
+import ProgressMock from "@/components/landing/ProgressMock";
 import { Reveal } from "@/components/landing/Reveal";
 import LandingHeader from "@/components/landing/LandingHeader";
 import LandingMotion from "@/components/landing/LandingMotion";
@@ -182,19 +183,11 @@ const HEAT_WEEKS = [
 ];
 const HEAT_CELLS = HEAT_WEEKS.join("").split("");
 const HEAT_DAYS = HEAT_CELLS.filter((level) => level !== "0").length;
-/* The Progress card quotes the 90-day range its chips have selected. */
-const HEAT_DAYS_90 = HEAT_CELLS.slice(-90).filter(
-  (level) => level !== "0",
-).length;
-
-const COMPOSITION = [
-  { month: "May", kg: 70 },
-  { month: "Jun", kg: 72.5 },
-  { month: "Jul", kg: 75 },
-  { month: "Aug", kg: 75 },
-  { month: "Sep", kg: 80 },
-  { month: "Oct", kg: 82.5 },
-];
+/* The Progress card's windows, counted over the same grid: 7 days, 30 days and
+   the 90 it shows by default, so its figures cannot drift from the heatmap. */
+const TRAINED_WINDOWS = [7, 30, 90].map(
+  (days) => HEAT_CELLS.slice(-days).filter((level) => level !== "0").length,
+);
 
 const FAQ = [
   {
@@ -502,40 +495,6 @@ function WeightSpark({ tone = "ink" }) {
   );
 }
 
-function PRSpark() {
-  const min = 65;
-  const max = 85;
-  const points = COMPOSITION.map((entry, i) => {
-    const x = 4 + (i * 172) / (COMPOSITION.length - 1);
-    const y = 44 - ((entry.kg - min) / (max - min)) * 34;
-    return [x, y];
-  });
-  const d = points
-    .map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`)
-    .join(" ");
-  return (
-    <svg viewBox="0 0 180 48" className="lp2-spark" aria-hidden="true">
-      <path d={`${d} L176 48 L4 48 Z`} fill="rgba(255,255,255,.07)" />
-      <path
-        d={d}
-        fill="none"
-        stroke="rgba(255,255,255,.8)"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      {points.map(([x, y], i) => (
-        <circle
-          key={i}
-          cx={x}
-          cy={y}
-          r={i === points.length - 1 ? 2.4 : 1.4}
-          fill="rgba(255,255,255,.85)"
-        />
-      ))}
-    </svg>
-  );
-}
-
 /* ------------------------------------------------------------ the mockups */
 
 function Workspace() {
@@ -775,68 +734,6 @@ function SetMock() {
   );
 }
 
-function ProgressMock() {
-  return (
-    <div className="lp2-mk">
-      <div className="lp2-mk-head">
-        <span className="lp2-mk-title">Progress</span>
-        <span className="lp2-mk-meta">
-          <span className="lp2-badge">90 days</span>
-        </span>
-      </div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          gap: "0.5rem",
-          paddingBlock: "0.6rem",
-        }}
-      >
-        <span
-          style={{
-            fontSize: 22,
-            lineHeight: 1,
-            color: "#fff",
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          78.4
-        </span>
-        <span style={{ fontSize: 10.5, color: "rgba(255,255,255,.55)" }}>
-          kg · −1.2 this month
-        </span>
-      </div>
-      <PRSpark />
-      <div style={{ display: "flex", gap: "0.35rem", marginTop: "0.75rem" }}>
-        {["7 days", "30 days", "90 days"].map((label, i) => (
-          <span
-            key={label}
-            style={{
-              padding: "0.2rem 0.45rem",
-              borderRadius: 5,
-              border: "1px solid rgba(255,255,255,.14)",
-              background: i === 2 ? "rgba(255,255,255,.14)" : "transparent",
-              fontFamily: "var(--mono)",
-              fontSize: 9,
-              letterSpacing: "0.05em",
-              textTransform: "uppercase",
-              color: i === 2 ? "rgba(255,255,255,.9)" : "rgba(255,255,255,.45)",
-            }}
-          >
-            {label}
-          </span>
-        ))}
-      </div>
-      <div className="lp2-mk-foot">
-        <span>
-          <b>12-day</b> streak
-        </span>
-        <span>{HEAT_DAYS_90} days trained</span>
-      </div>
-    </div>
-  );
-}
-
 function DayMock() {
   return (
     <div className="lp2-mk">
@@ -924,7 +821,7 @@ const FEATURES = [
       </>
     ),
     tone: "indigo",
-    visual: <ProgressMock />,
+    visual: <ProgressMock trained={TRAINED_WINDOWS} />,
   },
   {
     title: "The day, tied together.",
