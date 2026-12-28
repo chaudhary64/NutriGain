@@ -35,7 +35,7 @@ export default function LandingHeader() {
     <header className="ng-bar" ref={header}>
       <div className="ng-wrap">
         <a className="ng-brand" href="#main" onClick={() => setOpen(false)}>
-          <Logo size={34} />
+          <Logo size={40} />
           NutriGain
         </a>
         <div className="ng-account" onClick={() => setOpen(false)}>

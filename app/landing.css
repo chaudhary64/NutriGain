@@ -155,11 +155,15 @@
   justify-content: space-between;
 }
 .ng-home .ng-brand {
-  gap: 9px;
+  flex-direction: column;
+  gap: 3px;
   font-weight: 670;
-  font-size: 26px;
+  font-size: 16px;
   letter-spacing: -0.045em;
   line-height: 1.1;
+}
+.ng-bar .ng-brand {
+  font-size: 14px;
 }
 .ng-bar nav,
 .ng-home footer nav {
@@ -350,9 +354,9 @@
   border-right: 1px solid #e9ebe5;
 }
 .ng-workspace .ng-brand {
-  font-size: 19px;
+  font-size: 13px;
   margin: 0 9px 30px;
-  gap: 8px;
+  gap: 3px;
 }
 .ng-workspace nav {
   display: grid;
@@ -1163,7 +1167,7 @@ body:has(.ng-dialog[open]) {
     padding-inline: 8px;
   }
   .ng-workspace .ng-brand {
-    font-size: 17px;
+    font-size: 13px;
   }
   .ng-grid {
     gap: 12px;
@@ -1217,8 +1221,8 @@ body:has(.ng-dialog[open]) {
   .ng-account {
     font-size: 14px;
   }
-  .ng-home .ng-brand {
-    font-size: 22px;
+  .ng-home footer .ng-brand {
+    font-size: 15px;
   }
   .ng-hero p {
     max-width: 46%;
@@ -1373,11 +1377,12 @@ body:has(.ng-dialog[open]) {
     font-size: 13px;
   }
   .ng-bar .ng-brand {
-    font-size: 21px;
-    gap: 6px;
+    font-size: 13px;
+    gap: 2px;
   }
   .ng-bar .ng-brand svg {
-    width: 28px;
+    width: 34px;
+    height: 34px;
   }
   .ng-bar .ng-wrap {
     gap: 6px;
@@ -1559,7 +1564,7 @@ body:has(.ng-dialog[open]) {
     font-size: 12px;
   }
   .ng-bar .ng-brand {
-    font-size: 18px;
+    font-size: 12px;
   }
   .ng-actions .ng-button {
     padding-inline: 13px;

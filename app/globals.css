@@ -727,8 +727,10 @@ a:focus-visible,
 .sb-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-size: 26px;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.1;
+  font-size: 16px;
   font-weight: 670;
   letter-spacing: -0.045em;
   color: var(--shell-ink);
@@ -955,7 +957,7 @@ html[data-theme="dark"] .sb-star {
   padding-inline: clamp(16px, 3vw, 32px);
 }
 :is(.sb-mbar, .sb-menu-head) .sb-brand {
-  font-size: 22px;
+  font-size: 15px;
 }
 :is(.sb-mbar, .sb-menu-head) .sb-brand svg {
   width: 30px;

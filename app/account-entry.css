@@ -20,19 +20,41 @@
 }
 
 .au-account .au-lock {
-  gap: 9px;
-  font-size: 26px;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.1;
+  font-size: 16px;
   font-weight: 670;
   letter-spacing: -0.045em;
 }
 
 .au-account .au-foot-link {
-  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid #133d2d40;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
   color: var(--pine);
-  padding-block: 12px;
+  transition: background-color 160ms, border-color 160ms;
 }
 
-.au-account .au-foot-link:hover,
+.au-account .au-foot-link:hover {
+  background-color: var(--au-lifted);
+  border-color: var(--pine);
+}
+
+@media (max-width: 350px) {
+  .au-account .au-foot-link {
+    padding: 0 9px;
+    gap: 4px;
+  }
+}
+
 .au-account .au-link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -182,7 +204,7 @@
     display: none;
   }
   .au-account .au-lock {
-    font-size: 22px;
+    font-size: 15px;
   }
   .au-account .au-pane {
     padding-bottom: 36px;
