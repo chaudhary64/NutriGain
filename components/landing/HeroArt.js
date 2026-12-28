@@ -1,11 +1,19 @@
 import Image from "next/image";
 
-export default function Art() {
+const illustrations = {
+  home: ["bowl", "gym"],
+  login: ["toast", "runner"],
+  register: ["groceries", "kettlebell"],
+  onboarding: ["kitchen-scale", "target"],
+};
+
+export default function Art({ variant = "home" }) {
+  const [food, fitness] = illustrations[variant];
   return (
     <div className="ng-art" aria-hidden="true">
       <Image
         className="ng-bowl"
-        src="/nutrigain/bowl.webp"
+        src={`/nutrigain/${food}.webp`}
         width={800}
         height={800}
         alt=""
@@ -14,9 +22,9 @@ export default function Art() {
       />
       <Image
         className="ng-gym"
-        src="/nutrigain/gym.webp"
+        src={`/nutrigain/${fitness}.webp`}
         width={800}
-        height={789}
+        height={variant === "home" ? 789 : 800}
         alt=""
         unoptimized
         priority

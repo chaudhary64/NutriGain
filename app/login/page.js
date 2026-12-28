@@ -65,7 +65,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell next={next}>
+    <AuthShell variant="login" next={next}>
       <AuthHeading accent="back.">Welcome</AuthHeading>
       <p className="au-sub">Sign in to log today’s meals and training.</p>
 

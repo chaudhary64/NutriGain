@@ -74,7 +74,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthShell>
+    <AuthShell variant="register">
       <AuthHeading accent="free.">Get started</AuthHeading>
       <p className="au-sub">Create an account to track your meals and lifts.</p>
 

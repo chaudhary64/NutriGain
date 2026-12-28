@@ -116,7 +116,7 @@ export function AuthHeading({ children, accent }) {
   );
 }
 
-export default function AuthShell({ next = "", children }) {
+export default function AuthShell({ next = "", variant, children }) {
   const { user, loading } = useAuth();
   const router = useRouter();
 
@@ -132,10 +132,10 @@ export default function AuthShell({ next = "", children }) {
     router.replace(next || fallback);
   }, [user, loading, next, router]);
 
-  return <AccountFrame>{children}</AccountFrame>;
+  return <AccountFrame variant={variant}>{children}</AccountFrame>;
 }
 
-export function AccountFrame({ children, onboarding = false }) {
+export function AccountFrame({ children, onboarding = false, variant }) {
   return (
     <div className={onboarding ? "au au-account au-setup" : "au au-account"}>
       <header className="au-bar">
@@ -155,7 +155,7 @@ export function AccountFrame({ children, onboarding = false }) {
         )}
       </header>
       <main className="au-pane">
-        <HeroArt />
+        <HeroArt variant={onboarding ? "onboarding" : variant} />
         <div className="au-col">{children}</div>
       </main>
     </div>

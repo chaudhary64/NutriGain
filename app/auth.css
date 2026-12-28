@@ -582,7 +582,7 @@
 }
 
 .au-setup .ng-art img {
-  width: 17%;
+  width: min(17%, calc(44% - 21rem));
 }
 
 .au-setup .ng-art .ng-bowl {
@@ -773,7 +773,16 @@
   opacity: 0.6;
 }
 
-@media (max-width: 1190px) {
+@media (960px <= width <= 1190px) {
+  .au-setup .ng-art .ng-berry {
+    left: 9%;
+  }
+  .au-setup .ng-rays {
+    right: 8%;
+  }
+}
+
+@media (width < 960px) {
   .au-setup .ng-art {
     display: none;
   }

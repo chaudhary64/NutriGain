@@ -199,6 +199,15 @@
   }
 }
 
+@media (831px <= width <= 940px) {
+  .au-account:not(.au-setup) .ng-art img {
+    max-width: 17%;
+  }
+  .au-account:not(.au-setup) .ng-art .ng-berry {
+    left: 16%;
+  }
+}
+
 @media (max-width: 830px) {
   .au-account .ng-art {
     display: none;
