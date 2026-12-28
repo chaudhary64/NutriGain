@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Underline } from "@/components/landing/HeroArt";
+import NavIcon from "@/components/ui/NavIcon";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { format, parseISO } from "date-fns";
@@ -825,10 +827,7 @@ export default function GymTrackingPage() {
   return (
     <>
       <ToastHost toasts={toasts} onDismiss={dismissToast} />
-      <div
-        className="gym brand-page ng-container"
-        style={{ padding: "32px var(--layout-gutter) 56px" }}
-      >
+      <div className="gym ng-container">
         {/* Masthead — the session is the page, so the date lives here instead
               of inside a plan card further down. */}
         <header className="gy-head m-in">
@@ -836,8 +835,12 @@ export default function GymTrackingPage() {
             <p className="gy-kicker">Training · Gym log</p>
             <h1 className="gy-title">
               {muscleGroups.includes("Rest Day")
-                ? "Rest & recovery"
-                : `${muscleGroups.join(" & ")} day`}
+                ? "Rest & "
+                : muscleGroups.join(" & ") + " "}
+              <em>
+                {muscleGroups.includes("Rest Day") ? "recovery" : "day"}
+                <Underline />
+              </em>
             </h1>
             <p className="gy-dek">
               {format(parseISO(currentDate), "EEEE d MMMM")}
@@ -847,12 +850,6 @@ export default function GymTrackingPage() {
             </p>
           </div>
           <div className="gy-head-tools">
-            <Link
-              href="/dashboard/account#acc-training"
-              className="gy-split-link"
-            >
-              Change your training split in Account →
-            </Link>
             <div className="gy-tools-row">
               {/* The day's own reading of its status: set from a menu, so the
                     board keeps one primary action instead of two. */}
@@ -944,26 +941,38 @@ export default function GymTrackingPage() {
         <section className="gy-session m-in" aria-labelledby="gy-session-lbl">
           <div className="gy-session-h">
             <div className="gy-session-meta">
-              <span className="gy-label" id="gy-session-lbl">
-                Session
-              </span>
+              <h2 id="gy-session-lbl">Session</h2>
               {isRestDay ? (
                 <span className="gy-progress">No lifts scheduled</span>
               ) : (
-                <span className="gy-progress">
-                  <b>{loggedCount}</b> of {totalExercises} logged
-                  {dayVolume > 0 && ` · ${dayVolume.toLocaleString()} kg`}
-                </span>
+                <>
+                  <span className="gy-progress">
+                    <b>{loggedCount}</b> of {totalExercises} logged
+                    {dayVolume > 0 && ` · ${dayVolume.toLocaleString()} kg`}
+                  </span>
+                  {totalExercises > 0 && (
+                    <progress
+                      aria-label="Exercises logged"
+                      value={loggedCount}
+                      max={totalExercises}
+                    />
+                  )}
+                </>
               )}
             </div>
+            <Link
+              href="/dashboard/account#acc-training"
+              className="gy-split-link"
+            >
+              Edit training split <span aria-hidden="true">→</span>
+            </Link>
           </div>
-
           {isRestDay ? (
             <div className="gy-rest">
               <p className="gy-rest-t">Recovery is part of the plan.</p>
               <p className="gy-rest-d">
-                Micro-tears build muscle, but rest repairs them. Fuel up today —
-                tomorrow&apos;s session is where the plan resumes.
+                Take the day to rest and refuel. Your next workout follows your
+                training split.
               </p>
             </div>
           ) : totalExercises === 0 ? (
@@ -972,8 +981,8 @@ export default function GymTrackingPage() {
                 No exercises for {muscleGroups.join(" & ")}
               </p>
               <p className="gy-rest-d">
-                This split day has no movements tagged yet. Pick another split
-                template to fill it.
+                Edit your training split in Account to choose exercises for this
+                day.
               </p>
             </div>
           ) : (
@@ -981,7 +990,7 @@ export default function GymTrackingPage() {
               {sections.map((section) => (
                 <div className="gy-group" key={section.group}>
                   <div className="gy-group-h">
-                    <span className="gy-group-name">{section.group}</span>
+                    <h3 className="gy-group-name">{section.group}</h3>
                     <span className="gy-group-count">
                       {section.exercises.length}
                     </span>
@@ -1013,18 +1022,23 @@ export default function GymTrackingPage() {
                             aria-expanded={open}
                             aria-controls={`gy-panel-${ex._id}`}
                           >
-                            {media && (
-                              <span className="gy-thumb" aria-hidden="true">
+                            <span className="gy-thumb" aria-hidden="true">
+                              {media && (
                                 <img
+                                  key={media.frames[0]}
                                   src={media.frames[0]}
+                                  onLoad={(event) => {
+                                    event.currentTarget.dataset.loaded = "true";
+                                  }}
                                   alt=""
                                   width="512"
                                   height="512"
                                   loading="lazy"
                                   decoding="async"
                                 />
-                              </span>
-                            )}
+                              )}
+                              <NavIcon name="gym" className="w-7 h-7" />
+                            </span>
                             <span className="gy-row-main">
                               <span className="gy-row-name">
                                 {toTitleCase(ex.name)}
@@ -1422,6 +1436,7 @@ export default function GymTrackingPage() {
                                           domain={[0, "dataMax + 5"]}
                                         />
                                         <Tooltip
+                                          isAnimationActive={false}
                                           contentStyle={{
                                             backgroundColor: "var(--card)",
                                             border: "1px solid var(--line)",
@@ -1439,6 +1454,7 @@ export default function GymTrackingPage() {
                                           ]}
                                         />
                                         <Line
+                                          isAnimationActive={false}
                                           type="monotone"
                                           dataKey="weight"
                                           stroke="var(--ac)"

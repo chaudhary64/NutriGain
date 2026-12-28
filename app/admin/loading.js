@@ -1,4 +1,8 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import AdminConsoleSkeleton from "@/components/skeletons/AdminSkeleton";
+import AdminOverviewSkeleton from "@/components/skeletons/AdminOverviewSkeleton";
 
 /**
  * Route-level loading UI for /admin.
@@ -12,5 +16,7 @@ import AdminConsoleSkeleton from "@/components/skeletons/AdminSkeleton";
  * link there does not draw the directory first.
  */
 export default function AdminLoading() {
+  const pathname = usePathname();
+  if (pathname === "/admin") return <AdminOverviewSkeleton />;
   return <AdminConsoleSkeleton />;
 }

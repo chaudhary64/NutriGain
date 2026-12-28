@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import AdminConsoleSkeleton from "@/components/skeletons/AdminSkeleton";
-import "./admin.css";
+import { Underline } from "@/components/landing/HeroArt";
+import AdminOverviewSkeleton from "@/components/skeletons/AdminOverviewSkeleton";
+import NavIcon from "@/components/ui/NavIcon";
+import "./overview.css";
 
 const num = new Intl.NumberFormat();
 
@@ -27,6 +29,21 @@ const joinedLabel = (value) => {
     year: "numeric",
   })}`;
 };
+
+function LibraryLink({ href, icon, title, count, action, children }) {
+  return (
+    <Link href={href} className="ov-card">
+      <span className="ov-card-h">
+        <NavIcon name={icon} className="ov-icon" />
+        {title}
+        <NavIcon name="arrow" className="ov-arrow" />
+      </span>
+      <span className="ov-num">{num.format(count)}</span>
+      <span className="ov-sub">{children}</span>
+      <span className="sr-only">{action}</span>
+    </Link>
+  );
+}
 
 /**
  * Admin overview (/admin).
@@ -131,7 +148,7 @@ export default function AdminOverviewPage() {
   }, [data]);
 
   if (!data) {
-    return <AdminConsoleSkeleton />;
+    return <AdminOverviewSkeleton />;
   }
 
   const { meals, users, exercises, templates } = data;
@@ -141,92 +158,105 @@ export default function AdminOverviewPage() {
   const needsAttention = missing > 0 || idle.length > 0;
 
   return (
-    <div className="adm brand-page ng-container py-8">
-      <div className="adm-head">
-        <p className="adm-crumb">Admin</p>
-        <h1 className="adm-h1">Overview</h1>
-        <p className="adm-sub">
-          What needs attention across the food, exercise and member libraries.
-        </p>
-      </div>
+    <div className="ov ng-container">
+      <header className="ov-mast">
+        <div>
+          <h1>
+            Admin{" "}
+            <em>
+              overview
+              <Underline />
+            </em>
+          </h1>
+          <p>
+            Review food and training libraries, member activity and sign-ups.
+          </p>
+        </div>
+        <div className="ov-art" aria-hidden="true" />
+      </header>
 
       {failed && (
-        <div className="adm-notice err" role="status">
-          <span>
-            Some figures could not be loaded. Refresh to try the libraries
-            again.
-          </span>
-        </div>
+        <p className="ov-notice" role="status">
+          Some figures could not be loaded. Refresh to try the libraries again.
+        </p>
       )}
 
       <div className="ov-stats">
-        <Link href="/admin/meals" className="ov-card">
-          <span className="ov-card-h">Foods</span>
-          <span className="ov-num">{num.format(meals.length)}</span>
-          <span className={missing > 0 ? "ov-sub warm" : "ov-sub"}>
-            {missing > 0
-              ? `${num.format(missing)} need a micro profile`
-              : "Every food has a micro profile"}
-          </span>
-          <span className="ov-go">Open meals →</span>
-        </Link>
-
-        <Link href="/admin/gym" className="ov-card">
-          <span className="ov-card-h">Exercises</span>
-          <span className="ov-num">{num.format(exercises.length)}</span>
-          <span className="ov-sub">
-            Across {num.format(groups)} muscle groups
-          </span>
-          <span className="ov-go">Open gym →</span>
-        </Link>
-
-        <Link href="/admin/gym#templates" className="ov-card">
-          <span className="ov-card-h">Split templates</span>
-          <span className="ov-num">{num.format(templates.length)}</span>
-          <span className="ov-sub">
-            {defaults > 0
-              ? `${num.format(defaults)} offered by default`
-              : "No default split yet"}
-          </span>
-          <span className="ov-go">Open templates →</span>
-        </Link>
-
-        <Link href="/admin/users" className="ov-card">
-          <span className="ov-card-h">Members</span>
-          <span className="ov-num">{num.format(users.length)}</span>
-          <span className="ov-sub">
-            {users.length === 0
-              ? "No members yet"
-              : `${num.format(active.length)} active in the last 7 days`}
-          </span>
-          <span className="ov-go">Open users →</span>
-        </Link>
+        <LibraryLink
+          href="/admin/meals"
+          icon="meal"
+          title="Foods"
+          count={meals.length}
+          action="Open meals"
+        >
+          {missing > 0 ? (
+            <span className="ov-warm">
+              {num.format(missing)} missing micro{" "}
+              {missing === 1 ? "profile" : "profiles"}
+            </span>
+          ) : data.coverage ? (
+            "No missing profiles"
+          ) : (
+            "Coverage unavailable"
+          )}
+        </LibraryLink>
+        <LibraryLink
+          href="/admin/gym"
+          icon="gym"
+          title="Exercises"
+          count={exercises.length}
+          action="Open gym"
+        >
+          {num.format(groups)} muscle {groups === 1 ? "group" : "groups"}
+        </LibraryLink>
+        <LibraryLink
+          href="/admin/gym#templates"
+          icon="overview"
+          title="Split templates"
+          count={templates.length}
+          action="Open templates"
+        >
+          {defaults > 0
+            ? `${num.format(defaults)} offered by default`
+            : "No default split yet"}
+        </LibraryLink>
+        <LibraryLink
+          href="/admin/users"
+          icon="users"
+          title="Members"
+          count={users.length}
+          action="Open users"
+        >
+          {users.length === 0
+            ? "No members yet"
+            : `${num.format(active.length)} active in the past 7 days`}
+        </LibraryLink>
       </div>
-
       <div className="ov-grid">
-        <section className="adm-card ov-panel" aria-labelledby="ov-attention">
+        <section className="ov-panel" aria-labelledby="ov-attention">
           <div className="ov-panel-h">
             <h2 id="ov-attention">Needs attention</h2>
             {needsAttention && (
-              <span className="adm-chip">
-                {num.format(missing + idle.length)} items
+              <span className="ov-count">
+                {num.format(missing + idle.length)}{" "}
+                {missing + idle.length === 1 ? "item" : "items"}
               </span>
             )}
           </div>
 
           {!needsAttention && (
-            <p className="ov-empty">
-              Nothing is missing. Every food has a micro profile and every
-              member has logged a day.
-            </p>
+            <p className="ov-empty">No items to review right now.</p>
           )}
 
           {missing > 0 && (
             <div className="ov-block">
-              <p className="ov-block-h">
-                Foods without micronutrients
-                <span>{num.format(affected)} entries affected</span>
-              </p>
+              <h3 className="ov-block-h">
+                Missing micronutrient profiles
+                <span>
+                  {num.format(affected)} {affected === 1 ? "entry" : "entries"}{" "}
+                  affected
+                </span>
+              </h3>
               <ul className="ov-list">
                 {queue.slice(0, 5).map((entry) => (
                   <li key={entry.meal._id}>
@@ -241,14 +271,17 @@ export default function AdminOverviewPage() {
                           {entry.entries === 1 ? "entry" : "entries"}
                         </small>
                       </span>
-                      <span className="ov-action">Add micros →</span>
+                      <span className="ov-action">
+                        Add micros <NavIcon name="arrow" />
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
               {queue.length > 5 && (
                 <Link href="/admin/meals" className="ov-more">
-                  View all {num.format(missing)} in Meals →
+                  View all {num.format(missing)} in Meals{" "}
+                  <NavIcon name="arrow" />
                 </Link>
               )}
             </div>
@@ -256,7 +289,7 @@ export default function AdminOverviewPage() {
 
           {idle.length > 0 && (
             <div className="ov-block">
-              <p className="ov-block-h">Members who have never logged</p>
+              <h3 className="ov-block-h">Members who have never logged</h3>
               <ul className="ov-list">
                 {idle.slice(0, 4).map((member) => (
                   <li key={member._id}>
@@ -265,26 +298,29 @@ export default function AdminOverviewPage() {
                         <b>{member.name}</b>
                         <small>{member.email}</small>
                       </span>
-                      <span className="ov-action">Open record →</span>
+                      <span className="ov-action">
+                        Open record <NavIcon name="arrow" />
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
               {idle.length > 4 && (
                 <Link href="/admin/users" className="ov-more">
-                  View all {num.format(idle.length)} in Users →
+                  View all {num.format(idle.length)} in Users{" "}
+                  <NavIcon name="arrow" />
                 </Link>
               )}
             </div>
           )}
         </section>
 
-        <section className="adm-card ov-panel" aria-labelledby="ov-newest">
+        <section className="ov-panel" aria-labelledby="ov-newest">
           <div className="ov-panel-h">
             <h2 id="ov-newest">Newest members</h2>
             {users.length > 0 && (
               <Link href="/admin/users" className="ov-more">
-                All users →
+                All users <NavIcon name="arrow" />
               </Link>
             )}
           </div>
@@ -304,11 +340,14 @@ export default function AdminOverviewPage() {
                       <small>
                         {joinedLabel(member.createdAt)}
                         {member.stats?.daysLogged
-                          ? ` · ${num.format(member.stats.daysLogged)} days logged`
+                          ? ` · ${num.format(member.stats.daysLogged)} ${member.stats.daysLogged === 1 ? "day" : "days"} logged`
                           : ""}
                       </small>
                     </span>
-                    <span className="ov-action">Record →</span>
+                    <span className="ov-action">
+                      <span className="sr-only">Record</span>
+                      <NavIcon name="arrow" />
+                    </span>
                   </Link>
                 </li>
               ))}

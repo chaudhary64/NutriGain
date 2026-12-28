@@ -1,798 +1,674 @@
-/* Progress (/dashboard/stats) — page-local rules, including the chart and
-   heatmap chrome. Shared primitives live in app/meridian.css. */
-
-.st {
+.app-shell .sb-main .st {
+  --paper: #fcf9f0;
+  --card: #fffef9;
+  --t1: #172c22;
+  --t2: #535e53;
+  --line: #dfe2d7;
+  --track: #e7ebdf;
+  --both: #205737;
+  --meals: #98bf86;
+  --session: #f88a38;
+  --target: #b85a1d;
+  --link: #28623e;
+  --ac: #133d2d;
+  --ach: #285c40;
+  --on-ac: #fffef9;
+  --sunken: #eef4e6;
+  --red: #ae3926;
+  --faint: var(--t2);
+  --t3: var(--t2);
+  --card-2: var(--paper);
+  --sk-bar: var(--track);
+  --red-soft: color-mix(in srgb, var(--red) 10%, var(--card));
+  --red-soft-b: color-mix(in srgb, var(--red) 40%, var(--card));
   color: var(--t1);
+  font:
+    400 0.938rem/1.5 var(--font-geist-sans),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
-.st .m-card-h {
+html[data-theme="dark"] .sb-main .st {
+  --paper: #101b16;
+  --card: #19271f;
+  --t1: #faf7ec;
+  --t2: #becabd;
+  --line: #37483d;
+  --track: #394c40;
+  --both: #c5f3ba;
+  --meals: #659968;
+  --session: #f88a38;
+  --target: #ffad6a;
+  --link: #a3d9aa;
+  --ac: #b8e5b6;
+  --ach: #d3f5c7;
+  --on-ac: #12291b;
+  --sunken: #243a2a;
+  --red: #ff9d87;
+}
+
+.sb-main:has(> .st) {
+  background: #fcf9f0;
+}
+html[data-theme="dark"] .sb-main:has(> .st) {
+  background: #101b16;
+}
+.st.ng-container {
+  padding: 36px clamp(16px, 3vw, 48px) 48px;
+  max-width: 1320px;
+  container-type: inline-size;
+  --pad: clamp(16px, 2vw, 28px);
+}
+.st :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.st button {
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 550;
+  border: none;
+  border-radius: 999px;
+  min-height: 38px;
+  padding: 0 15px;
+  color: var(--t2);
+  background: transparent;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+.st button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+.st-mast,
+.st .m-card-h,
+.st-side-h,
+.st-entry,
+.st-empty-row,
+.st-error {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--line);
-}
-.st .m-card-h h3 {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--t1);
-  margin: 0;
-}
-/* Page eyebrow — Geist Mono, spec-sheet voice */
-.st-kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-  margin: 0 0 8px;
-}
-/* Range segmented control — white rail, sunken active, ink label */
-.st-seg {
-  display: inline-flex;
-  gap: 2px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 2px;
-}
-.st-seg button {
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--t2);
-  padding: 5px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.st-seg button:hover {
-  color: var(--t1);
-}
-.st-seg button.on {
-  background: var(--sunken);
-  color: var(--t1);
-}
-.st-seg button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.2);
-}
-/* Masthead + window meta — the range is stated as a fact under the title. */
-.st-mast {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
   flex-wrap: wrap;
+}
+.st-mast {
   margin-bottom: 18px;
+}
+.st-kicker,
+.st-lbl2,
+.st .m-lbl {
+  font: 550 0.9rem/1.5 var(--font-geist-sans);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--t1);
+}
+.st h1 {
+  font: 460 clamp(3rem, 5vw, 4.25rem)/1.06 var(--brand-serif);
+  letter-spacing: -0.05em;
+  margin: 10px 0 0;
+}
+.st h1 em {
+  display: inline-block;
+  position: relative;
+  color: var(--link);
+}
+.st h1 svg {
+  position: absolute;
+  bottom: -0.17em;
+  left: 0;
+  width: 100%;
+  color: #f88a38;
+}
+.st-seg,
+.st-year-tabs {
+  display: flex;
+  padding: 4px;
+  gap: 2px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+}
+.st .st-year-tab {
+  padding-inline: 12px;
+  min-height: 34px;
+}
+.st button[aria-pressed="true"],
+.st .primary,
+.st-error button {
+  background: var(--ac);
+  color: var(--on-ac);
+}
+.st-meta,
+.st-note,
+.st-legend,
+.st-caps,
+.st-mfoot,
+.st .m-crumb,
+.st-weight-note,
+.st-fig span,
+.st-entry {
+  font-size: 0.875rem;
+  color: var(--t2);
 }
 .st-meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 5px 10px;
-  margin: 0 0 20px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--t3);
-  font-variant-numeric: tabular-nums;
-}
-.st-meta span + span::before {
-  content: "·";
-  margin-right: 10px;
-  color: var(--faint);
-}
-.st-meta .st-meta-r {
-  margin-left: auto;
-  color: var(--t2);
-}
-.st-meta .st-meta-r::before {
-  content: none;
-}
-
-/* Lead plate — one bordered band holding the page's three readings, split
-   by hairlines. This is the answer; the cards below are the evidence. */
-.st-lead {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  margin-bottom: 20px;
-  overflow: hidden;
-}
-.st-cell {
-  padding: 17px 20px 18px;
-  min-width: 0;
-  border-left: 1px solid var(--line);
-}
-.st-cell:first-child {
-  border-left: 0;
-}
-.st-lbl2 {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--t3);
-}
-.st-figure {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-top: 9px;
-  font-size: 33px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--t1);
-  font-variant-numeric: tabular-nums;
-}
-.st-figure small {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  color: var(--t3);
-}
-.st-note {
-  margin: 9px 0 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--t3);
-  font-variant-numeric: tabular-nums;
-}
-.st-note b {
-  font-weight: 500;
-  color: var(--t1);
-}
-.st-spark {
-  display: block;
-  width: 100%;
-  height: 26px;
-  margin-top: 12px;
-  overflow: visible;
-}
-.st-meter {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--track);
-  margin-top: 13px;
-  overflow: hidden;
-}
-.st-meter i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--ac);
-}
-.st-dots {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 2px;
-  margin-top: 13px;
-}
-.st-dots i {
-  display: block;
-  height: 12px;
-  border-radius: 1px;
-  background: var(--line);
-}
-.st-dots i.m {
-  background: var(--t3);
-}
-.st-dots i.s {
-  background: var(--brand-ember);
-}
-.st-dots i.b {
-  background: var(--ac);
-}
-@media (max-width: 860px) {
-  .st-lead {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .st-cell {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .st-cell:first-child {
-    border-top: 0;
-  }
-}
-
-/* Section index — the page reads as a numbered report, not a widget board. */
-.st-idx {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--faint);
-}
-
-/* Figure row — bare readings sitting on the rule, not boxed tiles. */
-.st-figs {
-  display: flex;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  gap: 4px 18px;
+  margin-bottom: 22px;
 }
-.st-fig {
-  padding: 0 16px;
-  border-left: 1px solid var(--line);
+.st-meta .m-num {
+  font-weight: 550;
+  color: var(--link);
+}
+.st-meta-r {
+  margin-left: auto;
+}
+.st-lead,
+.st .m-card {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 22px;
   min-width: 0;
 }
-.st-fig:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-.st-fig b {
-  display: block;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  color: var(--t1);
-}
-.st-fig span {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--t3);
-  margin-top: 5px;
-}
-@media (max-width: 520px) {
-  .st-figs {
-    gap: 14px 0;
-  }
-  .st-fig {
-    padding: 0 12px;
-  }
-  .st-fig b {
-    font-size: 19px;
-  }
-}
-
-/* Macro meters — the goal is the full track, so the gap is legible. */
+.st-lead,
+.st-figs,
 .st-macros {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
-  gap: 18px 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.st-macro {
+.st-lead {
+  margin-bottom: 20px;
+  background: var(--sunken);
+}
+.st-cell,
+.st-body,
+.st-wt-main,
+.st-wt-side {
+  padding: var(--pad);
   min-width: 0;
 }
+.st-cell,
+.st-wt-main,
+.st-wt-side {
+  display: flex;
+  flex-direction: column;
+}
+.st-cell + .st-cell,
+.st-fig + .st-fig,
+.st-wt-side {
+  border-left: 1px solid var(--line);
+}
+.st-figure,
 .st-macro b {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 5px;
-  margin-top: 7px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  color: var(--t1);
+  font-size: clamp(2rem, 4cqw, 2.8rem);
+  font-weight: 550;
+  margin: 8px 0;
 }
-.st-macro b small {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--t3);
-}
-.st-mbar {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--track);
-  margin-top: 8px;
-  overflow: hidden;
-}
-.st-mbar i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--ac);
-}
-.st-mbar i.over {
-  background: var(--car);
-}
-.st-mfoot {
-  margin-top: 7px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--t3);
-  font-variant-numeric: tabular-nums;
-}
-.st-caps {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-  font-variant-numeric: tabular-nums;
-}
-/* Weekly rows */
-.st-week {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
-}
-.st-week:last-child {
-  border-bottom: 0;
-}
-.st-week .st-wk-date {
-  width: 92px;
+.st-figure small,
+.st-macro small,
+.st-weight-unit,
+.st-entry b span {
+  letter-spacing: normal;
+  font-size: 0.875rem;
+  font-weight: 450;
   color: var(--t2);
-  font-weight: 400;
-  flex-shrink: 0;
 }
-.st-week .st-wk-bar {
-  flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
+.st-note {
+  margin-bottom: 15px;
 }
-.st-week .st-wk-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--ac);
+.st-note b {
+  color: var(--link);
+  font-weight: 600;
 }
-.st-week .st-wk-val {
-  width: 146px;
-  text-align: right;
-  color: var(--t1);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-/* Consistency legend */
-.st-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 12px;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--t3);
-}
-.st-legend i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  margin-right: 6px;
-  vertical-align: -1px;
-  border: 1px solid var(--line);
-}
-/* Empty states read as a note in the card, not a dashed placeholder. */
-.st-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 6px 0 2px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--t3);
-}
-/* A band with no data still spans the band: note left, action right. */
-.st-empty-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 4px 0 2px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--t3);
-}
-.st-empty-row a {
-  color: var(--t1);
-  font-weight: 500;
-  white-space: nowrap;
-}
-/* Year switcher — GitHub-profile model, shared with the gym card: one
-   calendar on screen; the chip row in the card header selects the year. */
-.gy-year-tabs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.gy-year-tab {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--t2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-  padding: 4px 11px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
-}
-.gy-year-tab:hover {
-  color: var(--t1);
-  border-color: var(--t2);
-}
-.gy-year-tab.is-active {
-  background: var(--ac);
-  border-color: var(--ac);
-  color: var(--on-ac);
-}
-.gy-year-map {
-  overflow-x: auto;
+.st-spark,
+.st-meter,
+.st-dots {
+  margin-top: auto;
   width: 100%;
-  max-width: 100%;
 }
-.gy-year-hd {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 14px 0 8px;
+.st-spark {
+  height: 28px;
+  overflow: visible;
 }
-/* Inline error state. The pending state is a skeleton of the bands, so the
-   old ring here was a second visual language for the same wait. */
-.st-error {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 20px;
-  border: 1px solid var(--red-soft-b);
-  background: var(--red-soft);
-  border-radius: 6px;
+.st-spark path {
+  fill: var(--meals);
+  opacity: 0.25;
 }
-.st-error p {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--red);
-  margin: 0;
+.st-meter,
+.st-mbar,
+.st-wk-bar {
+  height: 8px;
+  background: var(--track);
+  border-radius: 99px;
+  overflow: hidden;
 }
-.st-error button {
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--on-ac);
-  background: var(--red);
-  border: none;
-  border-radius: 6px;
-  padding: 8px 14px;
-  cursor: pointer;
-  transition: background 0.15s;
+.st-meter,
+.st-dots i {
+  background: color-mix(in srgb, var(--link) 14%, var(--sunken));
 }
-.st-error button:hover {
-  background: var(--red-deep);
+.st-meter i,
+.st-mbar i,
+.st-wk-bar i {
+  display: block;
+  background: var(--link);
+  height: 100%;
+  border-radius: inherit;
 }
-.st-error button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.2);
+.st-dots {
+  display: grid;
+  grid-template-columns: repeat(30, 1fr);
+  gap: 2px;
 }
-/* Full-width evidence bands. Side-by-side cards of unequal height leave a
-   dead column under the shorter one — a band per section never does. */
+.st-dots i {
+  height: 18px;
+  border-radius: 3px;
+}
+.st-dots .m {
+  background: var(--meals);
+}
+.st-dots .s {
+  background: var(--session);
+}
+.st-dots .b {
+  background: var(--both);
+}
+.st .m-card-h {
+  padding: 17px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.st h2 {
+  font: 480 clamp(1.6rem, 3cqw, 2rem)/1.12 var(--brand-serif);
+  letter-spacing: -0.035em;
+  margin: 4px 0 0;
+}
 .st-bands {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 20px;
   margin-bottom: 20px;
+  grid-template-columns: minmax(0, 1fr);
 }
-/* Weekly rows span the band edge to edge — a half-filled row would put the
-   void back, just horizontally. */
-.st-weeks {
-  margin-top: 10px;
-}
-/* Weight logging — sits under the chart it feeds. */
-.st-input {
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--card);
-  color: var(--t1);
-  font: inherit;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  min-width: 0;
-}
-.st-input::placeholder {
-  color: var(--t3);
-}
-.st-input:focus {
-  outline: none;
-  border-color: var(--t1);
-}
-.st-input:focus-visible {
-  outline: 2px solid var(--t1);
-  outline-offset: 2px;
-}
-.st-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--card);
-  color: var(--t1);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.st-btn:hover {
-  background: var(--sunken);
-}
-.st-btn.primary {
-  background: var(--ac);
-  border-color: var(--ac);
-  color: var(--on-ac);
-}
-.st-btn.primary:hover {
-  background: var(--ach);
-}
-.st-btn:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
-.st-btn:focus-visible {
-  outline: 2px solid var(--t1);
-  outline-offset: 2px;
-}
-.st-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 5px;
-  background: none;
-  color: var(--t3);
-  cursor: pointer;
-}
-.st-icon-btn:hover {
-  background: var(--sunken);
-  color: var(--t1);
-}
-.st-icon-btn:focus-visible {
-  outline: 2px solid var(--t1);
-  outline-offset: 1px;
-}
-/* Body split — the chart gets the width it needs; the weigh-in ledger sits
-   beside it so the card never becomes a chart floating in empty space. */
 .st-wt {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(258px, 0.85fr);
+  grid-template-columns: minmax(0, 1fr) minmax(282px, 34%);
 }
 .st-wt-main {
-  padding: 16px 18px;
+  justify-content: center;
+  gap: 14px;
+}
+.st-chart {
+  height: 290px;
   min-width: 0;
 }
 .st-wt-side {
-  padding: 16px 18px;
-  border-left: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
+  gap: 20px;
 }
-@media (max-width: 900px) {
-  .st-wt {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .st-wt-side {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-}
-.st-side-h {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 2px;
-}
-.st-weigh-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 9px;
-}
-.st-weigh-row .st-input {
-  width: 92px;
-  flex-shrink: 0;
-}
-.st-weigh-row .st-btn {
-  flex: 0 0 auto;
-  padding: 0 12px;
-}
-.st-wt-side .st-entries {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  margin-top: 0;
-}
-.st-wt-side .st-entry {
-  padding: 6px 0;
-  font-size: 12px;
-}
-.st-wt-side .st-entry b {
-  font-size: 13px;
-}
-.st-weight-unit {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-}
-.st-weight-target {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-/* The chip's label typography is shared by both states, so the target does
-   not change size or weight when its value arrives. */
-.st-target,
+.st-weigh-row,
+.st-entry-r,
+.st-target-edit,
+.st .st-target,
 .st-target-wait {
-  display: inline-flex;
-  gap: 6px;
-  padding: 0 0 2px;
-  color: var(--t2);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.st-target {
-  align-items: baseline;
-  border: 0;
-  border-bottom: 1px dashed var(--t3);
-  background: none;
-  cursor: pointer;
+.st-weigh-row,
+.st-weight-note {
+  margin-top: 8px;
+}
+.st-input {
+  border: 1px solid var(--t2);
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--t1);
+  height: 44px;
+  width: 94px;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 1rem;
+}
+.st-weigh-row input {
+  flex: 1;
+}
+.st .primary {
+  height: 44px;
+  padding: 0 22px;
+}
+.st .st-target {
+  background: var(--sunken);
+  color: var(--link);
+  min-height: 40px;
 }
 .st-target b {
-  color: var(--t1);
-  font-family: inherit;
-  font-size: 11px;
+  font-weight: 600;
 }
-.st-target:hover {
-  color: var(--t1);
-  border-color: var(--t1);
+.st .st-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
 }
-/* Holds a bar until /api/weight answers: an unloaded target is unknown, not
-   "Not set", and the dashed underline would promise an edit that cannot open.
-   Centred rather than baseline-aligned, because the bar has no text baseline. */
-.st-target-wait {
-  align-items: center;
+.st-icon-btn svg,
+.st-target svg {
+  width: 16px;
+  height: 16px;
 }
-.st-target-edit {
-  display: flex;
-  align-items: center;
+.st-side-h {
+  margin-bottom: 6px;
+}
+.st-entry {
+  padding: 3px 0;
   gap: 4px;
 }
-.st-target-edit .st-input {
-  width: 66px;
-  height: 30px;
-  padding: 0 8px;
+.st-entry + .st-entry {
+  border-top: 1px solid var(--line);
 }
-.st-weight-note {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: var(--t3);
+.st-entry b {
+  color: var(--t1);
+  font-weight: 550;
+}
+.st-entry b span {
+  margin-left: 3px;
 }
 .st-weight-note.err {
   color: var(--red);
 }
-.st-entries {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 28px;
-  margin-top: 12px;
+.st-error {
+  border: 1px solid var(--red-soft-b);
+  background: var(--red-soft);
+  color: var(--red);
+  border-radius: 16px;
+  padding: 16px;
 }
-.st-entry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
+.st-empty,
+.st-empty-row {
   color: var(--t2);
 }
-.st-entry b {
-  font-size: 14px;
+.st-empty {
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--sunken);
+  text-align: center;
+}
+.st-empty-row a.m-crumb {
+  color: var(--link);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--t1);
-  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.st-entry b span {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--t3);
-  margin-left: 3px;
+
+.st-macros {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
 }
-.st-entry-r {
+.st-macro b,
+.st-fig b {
+  font-size: 1.6rem;
+  font-weight: 550;
+  letter-spacing: -0.035em;
+}
+.st-mfoot {
+  margin-top: 6px;
+}
+.st-mbar .over {
+  background: var(--red);
+}
+.st-macro[data-macro="carbs"] i:not(.over) {
+  background: var(--session);
+}
+.st-macro[data-macro="fats"] i:not(.over) {
+  background: var(--meals);
+}
+.st-week {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 14px;
+  font-size: 0.875rem;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
 }
-@media (max-width: 640px) {
-  .st-entries {
-    grid-template-columns: 1fr;
-  }
-  .st-weight-target {
+.st-week:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.st-wk-date {
+  width: 100px;
+  color: var(--t2);
+}
+.st-wk-bar {
+  flex: 1;
+}
+.st-wk-val {
+  min-width: 200px;
+  text-align: right;
+}
+.st-figs {
+  margin-bottom: 18px;
+}
+.st-fig {
+  padding-inline: var(--pad);
+}
+.st-fig:first-child {
+  padding-left: 0;
+}
+.st-fig span {
+  display: block;
+}
+/* Keep the calendar's horizontal scroll on the keyboard-focusable region. */
+.st-year-map > * {
+  min-width: 690px;
+}
+.st-year-map {
+  overflow-x: auto;
+  margin: 14px 0;
+}
+.st-legend {
+  display: flex;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+}
+.st-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+.st #st-tooltip {
+  background: var(--t1);
+  color: var(--paper);
+  border-radius: 12px;
+  opacity: 1;
+  max-width: calc(100vw - 24px);
+  z-index: 5;
+}
+.st .m-sk-region {
+  --sk-bar: var(--track);
+}
+.st .m-sk {
+  max-width: 100%;
+}
+.st-loading {
+  display: grid;
+  gap: 14px;
+}
+@container (max-width:760px) {
+  .st-meta-r {
     margin-left: 0;
   }
+  .st-wt,
+  .st-lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-cell + .st-cell,
+  .st-wt-side {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .st-cell {
+    display: grid;
+    grid-template-columns: 1fr 35%;
+    align-items: center;
+    column-gap: 10px;
+  }
+  .st-lbl2,
+  .st-note {
+    grid-column: 1/-1;
+  }
+  .st-note {
+    grid-row: 3;
+    margin: 0;
+  }
+  .st-spark,
+  .st-meter,
+  .st-dots {
+    margin: auto 0;
+  }
+  .st-dots {
+    grid-template-columns: repeat(15, 1fr);
+  }
+  .st-dots i {
+    height: 9px;
+  }
+  .st-macros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-chart {
+    height: 235px;
+  }
+  .st-weigh-row input {
+    max-width: 180px;
+  }
 }
-
-/* ==========================================================================
-   Brand pass — Progress on the shared .brand-page skin (app/meridian.css).
-   ========================================================================== */
-
-/* Meridian's shared header is 13px; the brand's serif needs a touch more
-   room to keep its counters and descenders clean. */
-.st .m-card-h :is(h2, h3) {
-  font-size: 1.0625rem;
-  font-weight: 500;
+@container (max-width:550px) {
+  .st-seg {
+    width: 100%;
+  }
+  .st .st-seg button {
+    flex: 1;
+    padding: 0 2px;
+  }
+  .st-meta {
+    gap: 4px 12px;
+  }
+  .st-meta .m-num {
+    width: 100%;
+  }
+  .st-week {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+  .st-wk-date {
+    width: auto;
+  }
+  .st-wk-bar {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .st-wk-val {
+    min-width: 0;
+  }
+  .st-figs {
+    grid-template-columns: 1fr;
+  }
+  .st-fig {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-direction: row-reverse;
+    padding: 4px 0;
+  }
+  .st-fig + .st-fig {
+    border: 0;
+  }
+  .st-fig b {
+    font-size: 1.25rem;
+  }
+  .st-macro b {
+    font-size: 1.3rem;
+  }
+  .st-macros {
+    gap: 18px 12px;
+  }
+  .st-macro small {
+    width: 100%;
+  }
+  .st h1 {
+    font-size: clamp(2.6rem, 14cqw, 3rem);
+  }
 }
-
-.st .st-kicker {
-  color: var(--brand-muted);
+@media (max-width: 600px) {
+  .st.ng-container {
+    padding-top: 22px;
+  }
 }
-
-/* Active range — soft ember instead of a grey pill, so the control carries
-   the brand's one accent the way the primary action does elsewhere. */
-.st .st-seg button.on {
-  background: var(--brand-ember-soft);
-  color: var(--brand-ember-strong);
+@media (hover: hover) {
+  .st button:not(:disabled, [aria-pressed="true"]):hover {
+    background: var(--track);
+    color: var(--t1);
+  }
+  .st .st-entry button:hover {
+    background: var(--red-soft);
+    color: var(--red);
+  }
+  .st button.primary:not(:disabled):hover,
+  .st .st-error button:hover {
+    background: var(--ach);
+    color: var(--on-ac);
+    transform: translateY(-2px);
+  }
 }
-
-.st .st-seg button:focus-visible {
-  box-shadow: 0 0 0 3px var(--brand-ember-soft);
+@media (prefers-reduced-motion: no-preference) {
+  .st-mast,
+  .st-meta,
+  .st-lead,
+  .st .m-card {
+    animation: st-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .st-meta,
+  .st-lead {
+    animation-delay: 0.08s;
+  }
+  .st .m-card {
+    animation-delay: 0.14s;
+  }
+  .st h1 svg {
+    animation: st-draw 0.46s ease-in-out 0.24s backwards;
+  }
+}
+@keyframes st-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes st-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-main .st * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .st button:hover {
+    transform: none !important;
+  }
 }

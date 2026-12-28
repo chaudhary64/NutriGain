@@ -1,0 +1,71 @@
+/* Shared by the Gym log, its loading boundary, Account and the split editor. */
+.app-shell .sb-main :is(.gym, .gy-placeholder, .acc, .splitmgr) {
+  --paper: #fcf9f0;
+  --card: #fffef9;
+  --t1: #172c22;
+  --t2: #535e53;
+  --line: #dfe2d7;
+  --track: #d6e2d0;
+  --link: #28623e;
+  --ac: #133d2d;
+  --ach: #285c40;
+  --on-ac: #fffef9;
+  --sunken: #eef4e6;
+  --red: #ae3926;
+  --faint: var(--t2);
+  --t3: var(--t2);
+  --card-2: var(--paper);
+  --sk-bar: var(--track);
+  --red-soft: color-mix(in srgb, var(--red) 10%, var(--card));
+  --red-soft-b: color-mix(in srgb, var(--red) 40%, var(--card));
+  color: var(--t1);
+  font:
+    400 0.938rem/1.5 var(--font-geist-sans),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+html[data-theme="dark"] .sb-main :is(.gym, .gy-placeholder, .acc, .splitmgr) {
+  --paper: #101b16;
+  --card: #19271f;
+  --t1: #faf7ec;
+  --t2: #becabd;
+  --line: #37483d;
+  --track: #394c40;
+  --link: #a3d9aa;
+  --ac: #b8e5b6;
+  --ach: #d3f5c7;
+  --on-ac: #12291b;
+  --sunken: #243a2a;
+  --red: #ff9d87;
+}
+:is(.gym, .splitmgr) :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+:is(.gy-split-link, .gy-log-btn, .gy-save-btn, .sm-btn) {
+  transition:
+    transform 0.18s,
+    background-color 0.18s;
+}
+@media (hover: hover) {
+  :is(.gym, .splitmgr)
+    :is(.gy-split-link, .gy-log-btn, .gy-save-btn, .sm-btn):not(
+      :disabled
+    ):hover {
+    transform: translateY(-2px);
+    background: var(--ach);
+    color: var(--on-ac);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-main :is(.gym, .splitmgr, .gy-placeholder) * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sb-main
+    :is(.gym, .splitmgr)
+    :is(.gy-split-link, .gy-log-btn, .gy-save-btn, .sm-btn):hover {
+    transform: none;
+  }
+}

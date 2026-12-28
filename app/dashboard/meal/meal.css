@@ -2,40 +2,110 @@
    the entry grid, micro columns and the label. Shared primitives live in
    app/meridian.css. */
 
-.mrd {
+.sb-main:has(> .meal, > .m-sk-page .ml-placeholder) {
+  --ml-paper: #fcf9f0;
+  --ml-panel: #fffef9;
+  --ml-ink: #172c22;
+  --ml-muted: #535e53;
+  --ml-line: #dfe2d7;
+  --ml-track: #e7ebdf;
+  --ml-green: #28623e;
+  --ml-pine: #133d2d;
+  --ml-hover: #285c40;
+  --ml-on: #fffef9;
+  --ml-soft: #eef4e6;
+  --ml-danger: #ae3926;
+  background: var(--ml-paper);
+}
+html[data-theme="dark"] .sb-main:has(> .meal, > .m-sk-page .ml-placeholder) {
+  --ml-paper: #101b16;
+  --ml-panel: #19271f;
+  --ml-ink: #faf7ec;
+  --ml-muted: #becabd;
+  --ml-line: #37483d;
+  --ml-track: #394c40;
+  --ml-green: #a3d9aa;
+  --ml-pine: #b8e5b6;
+  --ml-hover: #d3f5c7;
+  --ml-on: #12291b;
+  --ml-soft: #243a2a;
+  --ml-danger: #ff9d87;
+}
+.meal.ng-container,
+.m-sk-page:has(.ml-placeholder) {
+  padding: 36px clamp(16px, 3vw, 48px) 48px;
+  max-width: 1320px;
+  background: var(--ml-paper);
+}
+.sb-main .meal.mrd,
+.sb-main:has(> .meal) > .mrd-toast,
+.ml-placeholder {
+  --paper: var(--ml-paper);
+  --card: var(--ml-panel);
+  --sunken: var(--ml-soft);
+  --track: var(--ml-track);
+  --line: var(--ml-line);
+  --t1: var(--ml-ink);
+  --t2: var(--ml-muted);
+  --t3: var(--ml-muted);
+  --faint: var(--ml-muted);
+  --ac: var(--ml-pine);
+  --ach: var(--ml-hover);
+  --on-ac: var(--ml-on);
+  --ac-soft-b: var(--ml-track);
+  --link: var(--ml-green);
+  --red: var(--ml-danger);
+  --red-soft: color-mix(in srgb, var(--red) 10%, var(--card));
+  --red-soft-b: color-mix(in srgb, var(--red) 40%, var(--card));
+  --pro: var(--ml-green);
+  --car: #f88a38;
+  --green: #869c42;
+  --font-mono: var(--font-geist-sans), sans-serif;
+  --sk-bar: var(--ml-track);
+  --art: 52px;
+  --ml-focus: color-mix(in srgb, var(--ml-green) 22%, transparent);
+  --ml-field: color-mix(in srgb, var(--t3) 72%, var(--card));
+  font:
+    400 0.938rem/1.5 var(--font-geist-sans),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
   color: var(--t1);
-  background: var(--paper);
+}
+.sb-main:has(> .meal) > .mrd-toast p {
+  overflow-wrap: anywhere;
+}
+.sb-main:has(> .meal) .mrd-toast-act {
+  border-radius: 999px;
 }
 /* ---- page head ---- */
 .ml-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
   gap: 20px;
   flex-wrap: wrap;
+  align-items: center;
 }
 .ml-kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-  margin: 0 0 10px;
+  font-size: 0.875rem;
+  font-weight: 550;
 }
-.ml-title {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0;
-  color: var(--t1);
+.meal h1.ml-title {
+  position: relative;
+  width: fit-content;
+  font: italic 460 clamp(3.4rem, 5vw, 4.25rem)/1 var(--brand-serif);
+  color: var(--ml-green);
+  letter-spacing: -0.05em;
+  margin: 10px 0 14px;
+}
+.ml-title svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  color: var(--car);
 }
 .ml-sub {
-  font-size: 13px;
-  font-weight: 400;
   color: var(--t3);
-  margin: 8px 0 0;
 }
 .ml-sub b {
   font-weight: 500;
@@ -49,13 +119,10 @@
   gap: 4px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
   padding: 5px;
+  border-radius: 999px;
 }
 .ml-nav-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,6 +131,9 @@
   border: 0;
   cursor: pointer;
   transition: 0.15s;
+  border-radius: 999px;
+  width: 38px;
+  height: 38px;
 }
 .ml-nav-btn:hover {
   background: var(--sunken);
@@ -87,11 +157,11 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t3);
+  font-size: 12px;
+  letter-spacing: normal;
+  text-transform: none;
 }
 .ml-status i {
   width: 6px;
@@ -131,9 +201,9 @@
   color: var(--t1);
   background: var(--sunken);
   border: 0;
-  border-radius: 6px;
   padding: 8px 11px;
   cursor: pointer;
+  border-radius: 999px;
 }
 .ml-nav-today:hover {
   background: var(--ac-soft-b);
@@ -143,8 +213,8 @@
   margin-top: 22px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
   overflow: hidden;
+  border-radius: 22px;
 }
 .ml-targets-h {
   display: flex;
@@ -155,39 +225,36 @@
   border-bottom: 1px solid var(--line);
 }
 .ml-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
+  font: 500 1.75rem/1.15 var(--brand-serif);
+  letter-spacing: -0.035em;
+  color: var(--t1);
 }
 .ml-seg {
   display: inline-flex;
   gap: 2px;
   background: var(--sunken);
   border: 1px solid var(--line);
-  border-radius: 6px;
   padding: 2px;
+  border-radius: 999px;
 }
 .ml-seg button {
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 11px;
   font-weight: 500;
   color: var(--t3);
-  padding: 4px 11px;
-  border-radius: 4px;
   cursor: pointer;
   transition: 0.15s;
+  border-radius: 999px;
+  font-size: 14px;
+  padding: 6px 14px;
 }
 .ml-seg button:hover {
   color: var(--t1);
 }
 .ml-seg button.on {
-  background: var(--card);
-  color: var(--t1);
+  background: var(--ac);
+  color: var(--on-ac);
 }
 .ml-seg button:focus-visible {
   outline: 2px solid var(--t1);
@@ -209,9 +276,9 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
   font-weight: 500;
   color: var(--t2);
+  font-size: 14px;
 }
 .ml-col-lbl svg {
   width: 14px;
@@ -219,7 +286,7 @@
   flex: none;
 }
 .ml-val {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -228,7 +295,7 @@
   color: var(--t1);
 }
 .ml-col.is-cal .ml-val {
-  font-size: 30px;
+  font-size: 28px;
   letter-spacing: -0.04em;
 }
 .ml-val small {
@@ -239,12 +306,12 @@
   margin-left: 5px;
 }
 .ml-bar {
-  height: 4px;
   border-radius: 999px;
   background: var(--track);
   margin-top: 12px;
   overflow: hidden;
   position: relative;
+  height: 7px;
 }
 .ml-bar i {
   display: block;
@@ -252,7 +319,6 @@
   border-radius: 999px;
   background: var(--ac);
   transform-origin: left center;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ml-bar i.is-ghost {
   position: absolute;
@@ -275,11 +341,11 @@
   background: var(--red) !important;
 }
 .ml-note {
-  font-size: 11.5px;
   font-weight: 400;
   color: var(--t3);
   margin-top: 9px;
   font-variant-numeric: tabular-nums;
+  font-size: 13px;
 }
 .ml-note.is-over {
   color: var(--red);
@@ -302,8 +368,8 @@
   margin-top: 16px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
   overflow: hidden;
+  border-radius: 22px;
 }
 /* A one-line summary that opens into the board: coverage is a fact to check
    occasionally, not a number to steer the next meal by. */
@@ -468,8 +534,8 @@
   margin-top: 16px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
   padding: 16px 18px 18px;
+  border-radius: 22px;
 }
 .ml-log.m-dd-open {
   position: relative;
@@ -484,11 +550,7 @@
   flex-wrap: wrap;
 }
 .ml-hint {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--t3);
 }
 .ml-form {
@@ -516,24 +578,25 @@
 }
 .ml-search input {
   width: 100%;
-  height: 42px;
   border: 1px solid var(--line);
-  border-radius: 6px;
   background: var(--card);
   padding: 0 40px 0 34px;
-  font-size: 13px;
   color: var(--t1);
   outline: none;
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
+  height: 48px;
+  border-radius: 13px;
+  border-color: var(--ml-field);
+  font-size: 16px;
 }
 .ml-search input::placeholder {
   color: var(--faint);
 }
 .ml-search input:focus {
   border-color: var(--t1);
-  box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.16);
+  box-shadow: 0 0 0 3px var(--ml-focus);
 }
 .ml-kbd {
   position: absolute;
@@ -554,11 +617,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 42px;
   border: 1px solid var(--line);
-  border-radius: 6px;
   background: var(--card);
   padding: 0 1px;
+  height: 48px;
+  border-radius: 13px;
+  border-color: var(--ml-field);
 }
 .ml-qty button {
   width: 28px;
@@ -604,12 +668,9 @@
 }
 .ml-slotwrap select {
   width: 100%;
-  height: 42px;
   border: 1px solid var(--line);
-  border-radius: 6px;
   background: var(--card);
   padding: 0 calc(var(--sel-chev) + 24px) 0 11px;
-  font-size: 12.5px;
   font-weight: 500;
   color: var(--t1);
   appearance: none;
@@ -620,6 +681,10 @@
     border-color 0.15s ease-out,
     box-shadow 0.15s ease-out,
     background-color 0.15s ease-out;
+  height: 48px;
+  border-radius: 13px;
+  border-color: var(--ml-field);
+  font-size: 14px;
 }
 
 /* A native select is still a pointer target: it answers the pointer and takes
@@ -631,7 +696,7 @@
 }
 .ml-slotwrap select:focus-visible {
   border-color: var(--t1);
-  box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.16);
+  box-shadow: 0 0 0 3px var(--ml-focus);
 }
 .ml-selchev {
   position: absolute;
@@ -664,9 +729,11 @@
   display: flex;
 }
 .ml-addwrap .m-btn {
-  height: 42px;
-  padding: 0 18px;
   white-space: nowrap;
+  height: 50px;
+  border-radius: 999px;
+  font-size: 15px;
+  padding: 0 22px;
 }
 .ml-chips {
   display: flex;
@@ -786,6 +853,10 @@
 }
 .ml-nut-h > div {
   min-width: 0;
+  max-height: 28dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
 }
 .ml-nut-title {
   margin: 3px 0 0;
@@ -832,7 +903,8 @@
   outline-offset: 1px;
 }
 .ml-nut-body {
-  flex: 1;
+  flex: auto;
+  overscroll-behavior: contain;
   min-height: 0;
   overflow: auto;
   padding: 16px 18px 18px;
@@ -843,7 +915,7 @@
   gap: 5px;
 }
 .ml-nut-kcal b {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1;
@@ -1041,7 +1113,7 @@ body:has(.ml-nut[open]) {
   position: absolute;
   z-index: var(--pop-z-dropdown, 70);
   width: 100%;
-  min-width: 300px;
+  min-width: min(360px, 100vw - 82px);
   max-width: 560px;
   margin-top: 6px;
   background: var(--card);
@@ -1275,8 +1347,8 @@ body:has(.ml-nut[open]) {
   margin-top: 22px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
   overflow: hidden;
+  border-radius: 22px;
 }
 .ml-ledger-h {
   display: flex;
@@ -1310,7 +1382,7 @@ body:has(.ml-nut[open]) {
 .ml-slot-toggle {
   flex: 1;
   display: grid;
-  grid-template-columns: 16px 26px minmax(0, 1fr) auto;
+  grid-template-columns: 16px var(--art) minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 8px 2px;
@@ -1341,25 +1413,24 @@ body:has(.ml-nut[open]) {
 .ml-slot-add.is-labeled {
   width: auto;
   gap: 6px;
-  padding: 0 10px 0 8px;
   font-family: inherit;
-  font-size: 11.5px;
   font-weight: 500;
-  color: var(--t2);
+  padding: 0 16px;
+  font-size: 14px;
 }
 .ml-slot-ico {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background: var(--sunken);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--t2);
+  width: var(--art);
+  aspect-ratio: 1;
+  background: url(/nutrigain/spots.webp) 0 0 / 200% 200% no-repeat;
 }
-.ml-slot-ico svg {
-  width: 14px;
-  height: 14px;
+.ml-art-breakfast {
+  background-position: 0 100%;
+}
+.ml-art-lunch {
+  background: url(/nutrigain/bowl.webp) center/contain no-repeat;
+}
+.ml-art-snacks {
+  background-position: 100% 0;
 }
 .ml-slot-id {
   display: flex;
@@ -1368,12 +1439,12 @@ body:has(.ml-nut[open]) {
   min-width: 0;
 }
 .ml-slot-name {
-  font-size: 13.5px;
-  font-weight: 500;
   color: var(--t1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 16px;
+  font-weight: 550;
 }
 .ml-slot-count {
   flex: none;
@@ -1471,18 +1542,18 @@ body:has(.ml-nut[open]) {
 }
 
 .ml-slot-add {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
   border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--t2);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: 0.15s;
   flex: none;
+  border-radius: 999px;
+  width: 40px;
+  height: 40px;
+  background: var(--sunken);
+  color: var(--ml-green);
 }
 .ml-slot-add svg {
   width: 14px;
@@ -1503,7 +1574,7 @@ body:has(.ml-nut[open]) {
   grid-template-columns: minmax(0, 1fr) 140px 58px 80px 90px 30px;
   align-items: center;
   gap: 14px;
-  padding: 10px 18px 10px 74px;
+  padding: 10px 18px 10px 100px;
   border-top: 1px solid var(--line);
   font-size: 13px;
   transition: background 0.12s;
@@ -1810,9 +1881,7 @@ body:has(.ml-nut[open]) {
     margin: 4px 0 0;
     font-size: 11.5px;
   }
-  .ml-col.is-cal .ml-val {
-    font-size: 26px;
-  }
+
   /* The shortcut hint needs the full row; the board stays legible without it. */
   .ml-hint {
     display: none;
@@ -1820,7 +1889,7 @@ body:has(.ml-nut[open]) {
   /* Slot rows: chevron, glyph, name, kcal. The spacer and the macros are
      hidden so nothing can push the row wider than the card. */
   .ml-slot-toggle {
-    grid-template-columns: 16px 24px minmax(0, 1fr) auto;
+    grid-template-columns: 16px var(--art) minmax(0, 1fr) auto;
     gap: 8px;
   }
   .ml-slot-count {
@@ -1845,7 +1914,7 @@ body:has(.ml-nut[open]) {
     display: none;
   }
   .ml-entry {
-    padding-left: 68px;
+    padding-left: 18px;
   }
   /* Two micros per row: the lightest arrangement that keeps a 6-cell board
      readable without a horizontal squeeze. */
@@ -1867,9 +1936,7 @@ body:has(.ml-nut[open]) {
   .ml-micro-cell:nth-child(3n) {
     border-right: 1px solid var(--line);
   }
-  .ml-title {
-    font-size: 24px;
-  }
+
   .ml-date {
     min-width: 0;
   }
@@ -1881,78 +1948,212 @@ body:has(.ml-nut[open]) {
     margin-left: 2px;
   }
 }
-/* Below ~380px the empty-state label has no room beside the add button; the
-   button's label already says what it does. */
-@media (max-width: 380px) {
-  .ml-slot-toggle {
-    grid-template-columns: 16px 24px minmax(0, 1fr) auto;
+
+.ml-datewrap:focus-within,
+.ml-qty:focus-within,
+.meal .ml-addwrap button:focus-visible {
+  outline: 3px solid var(--ml-green);
+  outline-offset: 3px;
+}
+.meal .m-dd,
+.meal .m-dd.is-up {
+  border-radius: 17px;
+}
+.meal .m-dd-item,
+.meal .m-dd-act {
+  border-radius: 11px;
+  font-size: 14px;
+}
+.meal .m-dd-sub {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.meal .m-dd-item.is-active,
+.meal .m-dd-act.is-active {
+  box-shadow: inset 3px 0 var(--ml-green);
+}
+.meal .ml-nut-title {
+  font: 500 1.65rem/1.15 var(--brand-serif);
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 641px) {
+  .ml-nut {
+    border-radius: 22px;
+  }
+}
+@media (max-width: 640px) {
+  .sb-main .meal.mrd,
+  .ml-placeholder {
+    --art: 40px;
+  }
+  .ml-eyebrow {
+    font-size: 1.425rem;
+  }
+  .ml-head {
+    gap: 14px;
+  }
+  .ml-seg button {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  .ml-targets-h,
+  .ml-ledger-h,
+  .ml-col {
+    padding-inline: 14px;
+  }
+  .ml-ledger-meta {
+    text-align: right;
   }
   .ml-slot-head {
     padding: 0 10px 0 8px;
   }
+  .ml-slot-toggle {
+    padding-block: 12px;
+  }
+  .ml-slot-add.is-labeled {
+    padding: 0 12px;
+  }
+  .ml-val,
+  .ml-col.is-cal .ml-val {
+    font-size: 24px;
+  }
+  .ml-slotwrap select {
+    padding-left: 8px;
+  }
+  .ml-date {
+    padding: 0 8px;
+  }
+  .ml-nav:has(.ml-nav-today) .ml-status {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .sb-main .meal.mrd,
+  .ml-placeholder {
+    --art: 34px;
+  }
+  .ml-seg button {
+    padding: 6px 8px;
+  }
+  .ml-targets-h {
+    gap: 4px;
+  }
+  .ml-slot-add.is-labeled {
+    width: 40px;
+    padding: 0;
+  }
+  .ml-slot-add span {
+    display: none;
+  }
+  .ml-slot-toggle {
+    gap: 5px;
+  }
+  .ml-slot-name {
+    font-size: 14px;
+  }
+  .ml-slot-kcal {
+    flex-direction: column;
+    align-items: end;
+    gap: 0;
+  }
+  .ml-log {
+    padding-inline: 12px;
+  }
+  .ml-col {
+    padding-inline: 10px;
+  }
+  .ml-note {
+    font-size: 12px;
+  }
+  .ml-micros-h {
+    padding-inline: 12px;
+  }
+}
+.meal .ml-addwrap button,
+.meal .ml-slot-add,
+.meal .ml-fs-btn {
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+@media (hover: hover) {
+  .meal
+    :is(.ml-addwrap button, .ml-fs-btn.is-primary, .ml-slot-add):enabled:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .meal.mrd > .m-in {
+    animation: ml-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .meal .ml-targets.m-in {
+    animation-delay: 0.06s;
+  }
+  .meal .ml-micros.m-in {
+    animation-delay: 0.1s;
+  }
+  .meal .ml-log.m-in {
+    animation-delay: 0.14s;
+  }
+  .meal .ml-ledger.m-in {
+    animation-delay: 0.2s;
+  }
+  .ml-title svg {
+    animation: ml-draw 0.46s ease-in-out 0.24s backwards;
+  }
+}
+@keyframes ml-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ml-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mrd * {
+  .meal *,
+  .sb-main:has(> .meal) .mrd-toast *,
+  .ml-placeholder * {
     animation: none !important;
     transition: none !important;
   }
 }
-
-/* ==========================================================================
-   Brand pass — Meal on the shared .brand-page skin (app/meridian.css).
-   Only what this page owns: the masthead voice and its macro semantics.
-   ========================================================================== */
-
-/* The meal page's three semantic colours were blue / amber / olive already;
-   they are re-pointed at the brand triplet so the log, the target bars, the
-   icons and the micro board all agree with Today and the landing preview. */
-.meal {
-  --pro: var(--brand-protein);
-  --car: var(--brand-carbs);
-  --green: var(--brand-fat);
+.ml-placeholder .ml-head {
+  min-height: 136px;
 }
-
-.meal .ml-title {
-  font-family: var(--brand-serif);
-  font-weight: 400;
-  font-size: clamp(2.5rem, 4vw, 3.3rem);
-  letter-spacing: -0.022em;
-  line-height: 1.02;
+.ml-placeholder .ml-col {
+  display: grid;
+  gap: 14px;
 }
-
-.meal .ml-kicker {
-  color: var(--brand-muted);
+.ml-placeholder .ml-slot-head {
+  padding-block: 8px;
+  gap: 14px;
+  padding-left: 38px;
 }
-
-.meal .ml-sub {
-  color: var(--brand-muted);
+.ml-placeholder .ml-slot-head > :last-child {
+  margin-left: auto;
 }
-
-.meal .ml-sub b {
-  color: var(--brand-ink);
+@media (max-width: 640px) {
+  .ml-placeholder .ml-head {
+    min-height: 186px;
+    flex-direction: column;
+    align-items: start;
+  }
+  .ml-placeholder .ml-col {
+    gap: 18px;
+  }
+  .ml-placeholder .ml-slot-head {
+    padding-block: 10px;
+  }
 }
-
-/* "Today" in the day navigator — the second ember note after the action. */
-.meal .ml-status.is-today {
-  color: var(--brand-ember-strong);
-}
-
-.meal .ml-status.is-today i {
-  background: var(--brand-ember);
-}
-
-.meal .ml-seg button.on {
-  background: var(--brand-ember-soft);
-  color: var(--brand-ember-strong);
-}
-
-/* The day's totals read as a ledger; the calorie figure stays ink and the
-   three macros keep their own fills. */
-.meal .ml-bar i.b-cal {
-  background: var(--brand-ink);
-}
-
-.meal .ml-seg button:focus-visible,
-.meal .ml-addwrap .m-btn:focus-visible {
-  outline-color: var(--brand-ember);
+.ml-placeholder .ml-addwrap {
+  min-width: 136px;
 }

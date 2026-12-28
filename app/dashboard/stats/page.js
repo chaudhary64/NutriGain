@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, cloneElement } from "react";
+import { Underline } from "@/components/landing/HeroArt";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { StatsBandsSkeleton } from "@/components/skeletons/StatsSkeleton";
@@ -56,9 +57,8 @@ const RANGES = [7, 30, 90];
 
 const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/* Ink scale — the calendar reads as a print density ramp, not a colour key. */
-const LIGHT_RAMP = ["#f2f2f2", "#d4d4d4", "#a1a1a1", "#6b6b6b", "#171717"];
-const DARK_RAMP = ["#1f1f1f", "#333333", "#666666", "#a1a1a1", "#ededed"];
+const LIGHT_RAMP = ["#e7ebdf", "#98bf86", "#68a26b", "#438253", "#205737"];
+const DARK_RAMP = ["#394c40", "#659968", "#85b47f", "#a3d9aa", "#c5f3ba"];
 
 /**
  * Build the selected year's Jan 1 → Dec 31 day list from the sparse
@@ -400,16 +400,12 @@ export default function StatsPage() {
     return years;
   })();
 
-  // Activity-state fills keep the strip's semantic families (accent for
-  // meals+session, soft accent for meals, violet "pro" for session) in
-  // both themes — solid enough to read on the calendar's grid.
   const dark = theme === "dark";
   const yearFill = {
-    both: dark ? "#ededed" : "#171717",
-    meals: dark ? "#8f8f8f" : "#a1a1a1",
-    session: "var(--brand-ember)",
+    both: "var(--both)",
+    meals: "var(--meals)",
+    session: "var(--session)",
   };
-
   const renderYearHeatmap = () => {
     const yearData = buildYearCalendarData(consistency?.yearMap, heatmapYear);
     const yearSessions = yearData.filter((d) => d.session).length;
@@ -421,14 +417,20 @@ export default function StatsPage() {
       : 10;
     return (
       <>
-        <div className="gy-year-hd">
+        <div className="st-year-hd">
           <span className="m-crumb m-num">
             {heatmapYear} · {yearActive} active{" "}
             {yearActive === 1 ? "day" : "days"} · {yearSessions}{" "}
             {yearSessions === 1 ? "session" : "sessions"}
           </span>
         </div>
-        <div className="gy-year-map" ref={heatRef}>
+        <div
+          className="st-year-map"
+          ref={heatRef}
+          tabIndex={0}
+          role="region"
+          aria-label="Annual activity calendar"
+        >
           <ActivityCalendar
             data={yearData}
             theme={{ light: LIGHT_RAMP, dark: DARK_RAMP }}
@@ -439,7 +441,7 @@ export default function StatsPage() {
             showColorLegend={false}
             showMonthLabels="if-needed"
             showWeekdayLabels={WEEKDAY_LABELS}
-            style={{ width: "100%", minWidth: "800px" }}
+            style={{ width: "100%" }}
             renderBlock={(block, activity) =>
               cloneElement(block, {
                 ...(activity.meals || activity.session
@@ -466,47 +468,44 @@ export default function StatsPage() {
             }
           />
         </div>
-        <ReactTooltip id="st-tooltip" />
+        <ReactTooltip id="st-tooltip" className="st-tip" />
       </>
     );
   };
 
   return (
     <>
-      <div
-        className="st brand-page ng-container"
-        style={{ padding: "32px var(--layout-gutter) 56px" }}
-      >
-        {/* Header + range selector */}
-        <div className="st-mast">
+      <div className="st ng-container">
+        <header className="st-mast">
           <div>
             <p className="st-kicker">Insights · Trends</p>
-            <div className="m-h1">Progress</div>
-            <div className="m-sub">
-              Nutrition, training, and consistency — one window at a time.
-            </div>
+            <h1>
+              Your{" "}
+              <em>
+                progress
+                <Underline />
+              </em>
+            </h1>
           </div>
-          <div className="st-seg" role="radiogroup" aria-label="Stats window">
+          <div className="st-seg" role="group" aria-label="Stats window">
             {RANGES.map((r) => (
               <button
                 key={r}
                 type="button"
-                role="radio"
-                aria-checked={days === r}
+                aria-pressed={days === r}
                 className={days === r ? "on" : ""}
                 onClick={() => setDays(r)}
               >
-                {r}d
+                {r} days
               </button>
             ))}
           </div>
-        </div>
-
+        </header>
         {stats && (
           <div className="st-meta">
             <span className="m-num">
               {fmtDate(stats.range.from)} –{" "}
-              {format(parseISO(`${stats.range.to}T00:00:00`), "d MMM yyyy")}
+              {format(parseISO(`${stats.range.to}T00:00:00`), "MMM d, yyyy")}
             </span>
             <span>{stats.range.days}-day window</span>
             <span>
@@ -519,7 +518,7 @@ export default function StatsPage() {
             </span>
             {days > 7 && (
               <span className="st-meta-r">
-                {nutrition.daysLoggedLast7} logged in last 7
+                {nutrition.daysLoggedLast7} logged in the last 7 days
               </span>
             )}
           </div>
@@ -555,10 +554,7 @@ export default function StatsPage() {
 
         {/* ---------------------- The window, answered ---------------------- */}
         {stats && (
-          <section
-            className="st-lead m-in"
-            aria-label="This window at a glance"
-          >
+          <section className="st-lead" aria-label="This window at a glance">
             <div className="st-cell">
               <span className="st-lbl2">Weight</span>
               <div className="st-figure">
@@ -610,20 +606,18 @@ export default function StatsPage() {
                   <polyline
                     points={weightSpark.line}
                     fill="none"
-                    stroke="var(--t2)"
-                    strokeWidth="1.25"
+                    stroke="var(--link)"
+                    strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"
                   />
                 </svg>
-              ) : (
-                <div className="st-spark" />
-              )}
+              ) : null}
             </div>
 
             <div className="st-cell">
-              <span className="st-lbl2">Intake · daily avg</span>
+              <span className="st-lbl2">Average daily intake</span>
               <div className="st-figure">
                 {nutrition.daysLogged > 0 ? (
                   <>
@@ -633,13 +627,6 @@ export default function StatsPage() {
                 ) : (
                   <small>nothing logged</small>
                 )}
-              </div>
-              <div className="st-meter" aria-hidden="true">
-                <i
-                  style={{
-                    width: `${goalPct(avg?.calories || 0, goals.calories)}%`,
-                  }}
-                />
               </div>
               <p className="st-note">
                 {nutrition.daysLogged > 0 ? (
@@ -652,10 +639,17 @@ export default function StatsPage() {
                   "Log a meal to start this reading."
                 )}
               </p>
+              <div className="st-meter" aria-hidden="true">
+                <i
+                  style={{
+                    width: `${goalPct(avg?.calories || 0, goals.calories)}%`,
+                  }}
+                />
+              </div>
             </div>
 
             <div className="st-cell">
-              <span className="st-lbl2">Rhythm · last 30 days</span>
+              <span className="st-lbl2">Activity · last 30 days</span>
               <div className="st-figure">
                 {consistency.currentStreak}
                 <small>day streak</small>
@@ -676,7 +670,8 @@ export default function StatsPage() {
                     className={
                       d.both ? "b" : d.meals ? "m" : d.session ? "s" : ""
                     }
-                    title={`${format(parseISO(`${d.key}T00:00:00`), "d MMM")} — ${d.both ? "meals + session" : d.meals ? "meals" : d.session ? "session" : "no activity"}`}
+                    data-tooltip-id="st-tooltip"
+                    data-tooltip-content={`${format(parseISO(`${d.key}T00:00:00`), "d MMM")} — ${d.both ? "meals + session" : d.meals ? "meals" : d.session ? "session" : "no activity"}`}
                   />
                 ))}
               </div>
@@ -687,12 +682,9 @@ export default function StatsPage() {
         {stats && (
           <>
             {/* ---------------------- Weight trend + logging ---------------------- */}
-            <div className="m-card m-in" style={{ marginBottom: 20 }}>
+            <div className="m-card" style={{ marginBottom: 20 }}>
               <div className="m-card-h">
-                <h3 style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span className="st-idx">01</span>
-                  Weight trend
-                </h3>
+                <h2>Weight trend</h2>
                 <span className="st-weight-target">
                   {editingTarget ? (
                     <span className="st-target-edit">
@@ -799,8 +791,8 @@ export default function StatsPage() {
                         : "One entry so far — log another day to draw the trend."}
                     </div>
                   ) : (
-                    <div style={{ height: 236 }}>
-                      <ResponsiveContainer width="100%" height={236}>
+                    <div className="st-chart">
+                      <ResponsiveContainer width="100%" height="100%">
                         <AreaChart
                           data={weightRows}
                           margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
@@ -832,7 +824,7 @@ export default function StatsPage() {
                           />
                           <XAxis
                             dataKey="date"
-                            tick={{ fontSize: 10, fill: "var(--t3)" }}
+                            tick={{ fontSize: 12, fill: "var(--t3)" }}
                             axisLine={{ stroke: "var(--line)" }}
                             tickLine={false}
                             tickFormatter={fmtDate}
@@ -857,17 +849,22 @@ export default function StatsPage() {
                                   (weight.targetWeight ?? max) + 1,
                                 ),
                             ]}
-                            tick={{ fontSize: 10, fill: "var(--t3)" }}
+                            tick={{ fontSize: 12, fill: "var(--t3)" }}
                             axisLine={false}
                             tickLine={false}
-                            width={34}
+                            width={44}
                           />
                           <Tooltip
+                            isAnimationActive={false}
+                            cursor={{
+                              stroke: "var(--link)",
+                              strokeDasharray: "3 3",
+                            }}
                             contentStyle={{
                               backgroundColor: "var(--card)",
                               border: "1px solid var(--line)",
-                              borderRadius: "6px",
-                              fontSize: 12,
+                              borderRadius: "13px",
+                              fontSize: 14,
                               boxShadow: "var(--ng-shadow-2)",
                             }}
                             itemStyle={{ color: "var(--t1)", fontWeight: 500 }}
@@ -884,19 +881,21 @@ export default function StatsPage() {
                           {weight.targetWeight != null && (
                             <ReferenceLine
                               y={weight.targetWeight}
-                              stroke="var(--t3)"
+                              stroke="var(--target)"
                               strokeDasharray="4 4"
                               label={{
-                                value: `target ${weight.targetWeight} kg`,
+                                value: `Target ${weight.targetWeight} kg`,
                                 position: "insideTopRight",
                                 fill: "var(--t3)",
-                                fontSize: 10,
+                                fontSize: 12,
                               }}
                             />
                           )}
                           <Area
                             type="monotone"
                             dataKey="weight"
+                            name="Weight"
+                            unit=" kg"
                             stroke="var(--ac)"
                             strokeWidth={2}
                             fill="url(#st-wt-fill)"
@@ -909,16 +908,23 @@ export default function StatsPage() {
                               strokeWidth: 2,
                               r: 3,
                             }}
-                            activeDot={{ r: 4 }}
+                            activeDot={{
+                              r: 5,
+                              fill: "var(--link)",
+                              stroke: "var(--card)",
+                            }}
                           />
                         </AreaChart>
                       </ResponsiveContainer>
                     </div>
                   )}
-                  <p className="st-caps" style={{ marginTop: 12 }}>
-                    Dashed rule marks target · {weightRows.length} weigh-ins
-                    plotted
-                  </p>
+                  {weightRows.length >= 2 && (
+                    <p className="st-caps">
+                      {weightRows.length} weigh-ins
+                      {weight.targetWeight != null &&
+                        " · Dashed line shows your target"}
+                    </p>
+                  )}
                 </div>
 
                 <aside className="st-wt-side">
@@ -1012,20 +1018,15 @@ export default function StatsPage() {
 
             <div className="st-bands">
               {/* ---------------------- Weekly macros vs goals ---------------------- */}
-              <div className="m-card m-in">
+              <div className="m-card">
                 <div className="m-card-h">
-                  <h3
-                    style={{ display: "flex", alignItems: "center", gap: 10 }}
-                  >
-                    <span className="st-idx">02</span>
-                    Nutrition
-                  </h3>
+                  <h2>Nutrition</h2>
                   <span className="m-crumb m-num">
                     avg of {nutrition.daysLogged} logged{" "}
                     {nutrition.daysLogged === 1 ? "day" : "days"}
                   </span>
                 </div>
-                <div style={{ padding: 18 }}>
+                <div className="st-body">
                   {nutrition.daysLogged === 0 ? (
                     <div className="st-empty-row">
                       <span>No meals logged in this window yet.</span>
@@ -1066,7 +1067,11 @@ export default function StatsPage() {
                             goal: goals.fats,
                           },
                         ].map((m) => (
-                          <div className="st-macro" key={m.key}>
+                          <div
+                            className="st-macro"
+                            data-macro={m.key}
+                            key={m.key}
+                          >
                             <span className="st-lbl2">{m.label}</span>
                             <b className="m-num">
                               {m.value.toLocaleString()}
@@ -1126,21 +1131,16 @@ export default function StatsPage() {
               </div>
 
               {/* ---------------------- Training frequency & volume ---------------------- */}
-              <div className="m-card m-in">
+              <div className="m-card">
                 <div className="m-card-h">
-                  <h3
-                    style={{ display: "flex", alignItems: "center", gap: 10 }}
-                  >
-                    <span className="st-idx">03</span>
-                    Training
-                  </h3>
+                  <h2>Training</h2>
                   <span className="m-crumb m-num">
                     {training.sessionsInRange}{" "}
                     {training.sessionsInRange === 1 ? "session" : "sessions"} in
                     window
                   </span>
                 </div>
-                <div style={{ padding: 18 }}>
+                <div className="st-body">
                   <div className="st-figs">
                     <div className="st-fig">
                       <b className="m-num">{training.sessionsLast7}</b>
@@ -1201,24 +1201,20 @@ export default function StatsPage() {
             </div>
 
             {/* ---------------------- Consistency (full width — the year map needs the canvas) ---------------------- */}
-            <div className="m-card m-in">
+            <div className="m-card">
               <div className="m-card-h">
-                <h3 style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span className="st-idx">04</span>
-                  Consistency
-                </h3>
+                <h2>Consistency</h2>
                 <div
-                  className="gy-year-tabs"
-                  role="tablist"
+                  className="st-year-tabs"
+                  role="group"
                   aria-label="Heatmap year"
                 >
                   {heatmapYears.map((year) => (
                     <button
                       key={year}
                       type="button"
-                      role="tab"
-                      aria-selected={heatmapYear === year}
-                      className={`gy-year-tab${heatmapYear === year ? " is-active" : ""}`}
+                      aria-pressed={heatmapYear === year}
+                      className={`st-year-tab${heatmapYear === year ? " is-active" : ""}`}
                       onClick={() => setHeatmapYear(year)}
                     >
                       {year}
@@ -1226,7 +1222,7 @@ export default function StatsPage() {
                   ))}
                 </div>
               </div>
-              <div style={{ padding: 18 }}>
+              <div className="st-body">
                 <div className="st-figs">
                   <div className="st-fig">
                     <b className="m-num">{consistency.currentStreak}</b>
@@ -1261,7 +1257,7 @@ export default function StatsPage() {
                     session
                   </span>
                   <span>
-                    <i style={{ background: "var(--sunken)" }} />
+                    <i style={{ background: "var(--track)" }} />
                     none
                   </span>
                 </div>

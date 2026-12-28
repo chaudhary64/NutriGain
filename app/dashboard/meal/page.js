@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { format, isToday } from "date-fns";
+import { Underline } from "@/components/landing/HeroArt";
 import FoodSheet from "@/components/features/food/FoodSheet";
 import MealSkeleton from "@/components/skeletons/MealSkeleton";
 import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
@@ -801,46 +802,6 @@ function EntryRow({ entry, onUpdateQuantity, onDelete }) {
 /* LedgerSection — one collapsible meal slot of the day log.          */
 /* ------------------------------------------------------------------ */
 
-/* A glyph per slot, drawn as the food the slot is for rather than the hour it
-   happens at: a sun and a moon say when you ate, not what, and they collapse
-   into near-identical dots at the 14px this renders at. A cup, a bowl, an
-   apple and cutlery stay distinguishable at that size. Keyed in MEAL_TYPES
-   order so the object reads the way a day does. */
-const SLOT_ICONS = {
-  /* Cup with steam — the morning cup. */
-  breakfast: (
-    <>
-      <path d="M17 8h1a3 3 0 0 1 0 6h-1" />
-      <path d="M3 8h14v6a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" />
-      <path d="M6 2v2M10 2v2M14 2v2" />
-    </>
-  ),
-  /* A filled bowl: rim, body, and the mound of food above it. */
-  lunch: (
-    <>
-      <path d="M3.6 10.8h16.8" />
-      <path d="M4.2 10.8a7.8 7.8 0 0 0 15.6 0" />
-      <path d="M8.2 8.2c.9-1.4 2.3-2.2 3.8-2.2s2.9.8 3.8 2.2" />
-    </>
-  ),
-  /* An apple — the one slot that is a snack by nature, not a sitting. */
-  snacks: (
-    <>
-      <path d="M12 8.4c-1.1-1.1-3.1-1.3-4.4-.2-1.5 1.2-1.2 3.8.1 5.9 1.2 2 2.8 3.6 4.3 4.2 1.5-.6 3.1-2.2 4.3-4.2 1.3-2.1 1.6-4.7.1-5.9-1.3-1.1-3.3-.9-4.4.2z" />
-      <path d="M12 8.4V4.8" />
-      <path d="M12.2 5.8c.9-1.5 2.3-2.1 3.8-1.9-.3 1.5-1.6 2.5-3.8 2.3" />
-    </>
-  ),
-  /* Fork and knife: the one slot that is a meal at a table. */
-  dinner: (
-    <>
-      <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
-      <path d="M7 2v20" />
-      <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7" />
-    </>
-  ),
-};
-
 function LedgerSection({
   slot,
   label,
@@ -896,9 +857,7 @@ function LedgerSection({
           <span className="ml-chev" aria-hidden="true">
             <Icon d={ICONS.chevR} />
           </span>
-          <span className="ml-slot-ico" aria-hidden="true">
-            <Icon d={SLOT_ICONS[slot]} />
-          </span>
+          <span className={`ml-slot-ico ml-art-${slot}`} aria-hidden="true" />
           <span className="ml-slot-id">
             <span className="ml-slot-name">{label}</span>
             {has && (
@@ -1529,15 +1488,15 @@ export default function MealTrackingPage() {
   return (
     <>
       <ToastHost toasts={toasts} onDismiss={dismissToast} />
-      <div
-        className="mrd meal brand-page ng-container"
-        style={{ padding: "32px var(--layout-gutter) 56px" }}
-      >
+      <div className="mrd meal ng-container">
         {/* Page head — title block left, day navigator right */}
         <div className="ml-head m-in">
           <div style={{ minWidth: 0 }}>
             <p className="ml-kicker">Nutrition · Meal log</p>
-            <h1 className="ml-title">Meals</h1>
+            <h1 className="ml-title">
+              Meals
+              <Underline />
+            </h1>
             <p className="ml-sub">
               {selectedIsToday ? "Today" : format(selDate, "EEEE, MMMM d")} ·{" "}
               <b>{daySummary}</b>

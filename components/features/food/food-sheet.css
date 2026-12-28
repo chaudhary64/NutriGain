@@ -370,3 +370,87 @@
 body:has(.ml-fs[open]) {
   overflow: hidden;
 }
+
+/* Meal uses the dashboard palette. Account retains its own sheet styling. */
+.meal .ml-fs {
+  border-radius: 22px;
+  max-height: min(90dvh, 760px);
+}
+.meal .ml-fs-body {
+  overscroll-behavior: contain;
+}
+.meal .ml-fs-title {
+  font: 500 1.75rem/1.15 var(--brand-serif);
+  letter-spacing: -0.035em;
+  margin-top: 6px;
+}
+.meal .ml-fs-eyebrow {
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ml-green);
+}
+.meal :is(.ml-fs-sub, .ml-fs-lbl, .ml-fs-toggle, .ml-fs-err) {
+  font-size: 14px;
+}
+.meal .ml-fs-note {
+  font-size: 13px;
+}
+.meal .ml-fs-in {
+  height: 48px;
+  border-radius: 13px;
+  border-color: var(--ml-field);
+  font-size: 16px;
+}
+.meal .ml-fs-in:focus {
+  border-color: var(--ml-green);
+  box-shadow: 0 0 0 3px var(--ml-focus);
+}
+.meal .ml-fs-x {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.meal .ml-fs-btn {
+  height: 50px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+.meal .ml-fs-slot {
+  height: 42px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.meal .ml-fs-slot.on {
+  background: var(--ac);
+  color: var(--on-ac);
+  border-color: var(--ac);
+}
+@media (max-width: 640px) {
+  .meal .ml-fs {
+    border-radius: 22px 22px 0 0;
+  }
+}
+@media (max-width: 400px) {
+  .meal .ml-fs-slots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .meal .ml-fs-foot {
+    padding-inline: 10px;
+  }
+  .meal .ml-fs-btn {
+    padding-inline: 9px;
+  }
+}
+
+.meal .ml-fs-grid > :only-child {
+  grid-column: 1/-1;
+}
+.meal .ml-fs-suffix input[id*="calories"] {
+  padding-right: 34px;
+}
+.meal .ml-fs-body {
+  flex: auto;
+}

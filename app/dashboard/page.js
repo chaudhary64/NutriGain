@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Underline } from "@/components/landing/HeroArt";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
@@ -28,8 +29,7 @@ const SLOTS = [
   { key: "dinner", label: "Dinner" },
 ];
 
-/* One ink, not a three-colour legend: the label carries the identity and the
-   bar carries the proportion. Only an overshoot is allowed a colour. */
+/* Each bar shows the share consumed. */
 const MACROS = [
   { key: "protein", label: "Protein", unit: "g" },
   { key: "carbs", label: "Carbs", unit: "g" },
@@ -68,7 +68,7 @@ function Macro({ label, remaining, goal, unit, pending, tone }) {
       {pending ? (
         <span className="td-pend" aria-hidden="true" />
       ) : (
-        <div className="td-figure td-macro">
+        <div className={over ? "td-figure over" : "td-figure"}>
           {over ? `+${fmt(-remaining)}` : fmt(remaining)}
           <small>
             {unit} {over ? "over" : "left"}
@@ -258,7 +258,7 @@ export default function TodayPage() {
       ? Math.min(100, ((totals.calories || 0) / goals.calories) * 100)
       : 0;
   const overDay = remaining.calories < 0;
-  /* The bar stops at the track's end; the caption still tells the truth
+  /* The ring stops at the track's end; the caption still tells the truth
      when the day runs past its goal. */
   const goalPct =
     goals.calories > 0
@@ -266,58 +266,73 @@ export default function TodayPage() {
       : 0;
 
   return (
-    <>
-      <main
-        className="mrd today brand-page ng-container"
-        style={{ padding: "32px var(--layout-gutter) 56px" }}
-        aria-busy={loading || undefined}
-      >
-        <header className="td-mast">
-          <div>
-            <p className="td-kicker">{format(new Date(), "EEEE, d MMMM")}</p>
-            <div className="m-h1">Today</div>
-            <p className="td-sub">{sub}</p>
-          </div>
-          <div className="td-acts">
-            {/* The slot travels with the action, so the logger opens on the
+    <main
+      className="today brand-page ng-container"
+      aria-busy={loading || undefined}
+    >
+      <header className="td-mast">
+        <div>
+          <p className="td-kicker">{format(new Date(), "EEEE, d MMMM")}</p>
+          <h1>
+            Today
+            <Underline />
+          </h1>
+          <p className="td-sub">{sub}</p>
+        </div>
+        <div className="td-acts">
+          {/* The slot travels with the action, so the logger opens on the
                 meal the button named. */}
-            <Link
-              href={
-                nextSlot
-                  ? `/dashboard/meal?slot=${nextSlot.key}`
-                  : "/dashboard/meal"
-              }
-              className="m-btn m-btn-primary"
-            >
-              {nextSlot ? `Log ${nextSlot.label.toLowerCase()}` : "Add food"}
-            </Link>
-          </div>
-        </header>
+          <Link
+            href={
+              nextSlot
+                ? `/dashboard/meal?slot=${nextSlot.key}`
+                : "/dashboard/meal"
+            }
+            className="td-button td-primary"
+          >
+            <span aria-hidden="true">+</span>
+            {nextSlot ? `Log ${nextSlot.label.toLowerCase()}` : "Add food"}
+          </Link>
+        </div>
+      </header>
 
-        {/* ---------- What is left ---------- */}
-        <section
-          className="m-card"
-          style={{ marginBottom: 20 }}
-          aria-label="Left today"
-        >
-          <div className="m-card-h">
-            <h2>Left today</h2>
-            <span className="m-crumb m-num">
+      {/* ---------- What is left ---------- */}
+      <section className="td-panel" aria-label="Left today">
+        <div className="td-head">
+          <h2>Left today</h2>
+          {!failed.log && (
+            <span className="td-total">
               {loading
                 ? "Loading"
                 : `${loggedKcal} of ${fmt(goals.calories)} kcal logged`}
             </span>
-          </div>
+          )}
+        </div>
 
-          {failed.log ? (
-            <Stale
-              label="today's log"
-              message={failed.log}
-              retrying={retrying.log}
-              onRetry={() => retry("log")}
-            />
-          ) : (
-            <div className="td-budget">
+        {failed.log ? (
+          <Stale
+            label="today's log"
+            message={failed.log}
+            retrying={retrying.log}
+            onRetry={() => retry("log")}
+          />
+        ) : (
+          <div className="td-budget">
+            <div className="td-energy">
+              <div className="td-ring" aria-hidden="true">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45" />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    pathLength="100"
+                    className={overDay ? "over" : ""}
+                    strokeDasharray={(loading ? 0 : spentPct) + " 100"}
+                  />
+                </svg>
+                {!loading && <strong>{goalPct}%</strong>}
+              </div>
               <div className="td-cell">
                 <span className="td-cell-k">Calories</span>
                 {loading ? (
@@ -330,46 +345,38 @@ export default function TodayPage() {
                     <small>{overDay ? "over" : "kcal left"}</small>
                   </div>
                 )}
-                <div className="td-day" aria-hidden="true">
-                  <i
-                    style={{
-                      width: `${loading ? 0 : spentPct}%`,
-                      background: overDay ? "var(--red)" : undefined,
-                    }}
-                  />
-                </div>
+
                 {!loading && (
                   <p className="td-note">
-                    <b>{goalPct}%</b> of the day’s goal
-                    {entries.length > 0 &&
-                      ` · ${entries.length} ${entries.length === 1 ? "entry" : "entries"}`}
+                    <span className="sr-only">
+                      {goalPct}% of the daily goal.{" "}
+                    </span>
+                    {entries.length}{" "}
+                    {entries.length === 1 ? "entry" : "entries"}
                   </p>
                 )}
               </div>
-              {MACROS.map((m) => (
-                <Macro
-                  key={m.key}
-                  tone={m.key}
-                  label={m.label}
-                  remaining={remaining[m.key]}
-                  goal={goals[m.key] || 0}
-                  unit={m.unit}
-                  pending={loading}
-                />
-              ))}
             </div>
-          )}
-        </section>
+            {MACROS.map((m) => (
+              <Macro
+                key={m.key}
+                tone={m.key}
+                label={m.label}
+                remaining={remaining[m.key]}
+                goal={goals[m.key] || 0}
+                unit={m.unit}
+                pending={loading}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
-        {/* ---------- Every slot ---------- */}
-        <section
-          className="m-card"
-          style={{ marginBottom: 20 }}
-          aria-label="Today's meals"
-        >
-          <div className="m-card-h">
+      <div className="td-details">
+        <section className="td-panel" aria-label="Today's meals">
+          <div className="td-head">
             <h2>Meals</h2>
-            <Link href="/dashboard/meal" className="m-crumb td-open">
+            <Link href="/dashboard/meal" className="td-open">
               Open food log →
             </Link>
           </div>
@@ -383,10 +390,11 @@ export default function TodayPage() {
                 className={`td-slot${nextSlot?.key === slot.key && !loading ? " next" : ""}`}
                 key={slot.key}
               >
+                <span className={"td-art td-" + slot.key} aria-hidden="true" />
                 <span className="td-slot-k">
                   {slot.label}
                   {nextSlot?.key === slot.key && !loading && (
-                    <span className="td-sr"> — next open slot</span>
+                    <span className="td-next">Next</span>
                   )}
                 </span>
                 <div className="td-slot-list">
@@ -431,10 +439,10 @@ export default function TodayPage() {
         </section>
 
         {/* ---------- Today's session ---------- */}
-        <section className="m-card" aria-label="Today's training">
-          <div className="m-card-h">
+        <section className="td-panel td-training" aria-label="Today's training">
+          <div className="td-head">
             <h2>Training</h2>
-            <Link href="/dashboard/gym" className="m-crumb td-open">
+            <Link href="/dashboard/gym" className="td-open">
               Open gym →
             </Link>
           </div>
@@ -447,6 +455,7 @@ export default function TodayPage() {
             />
           ) : (
             <div className="td-train">
+              <div className="td-gym-art" aria-hidden="true" />
               <div className="td-train-plan">
                 {loading ? (
                   <span className="td-train-note">Loading…</span>
@@ -468,7 +477,7 @@ export default function TodayPage() {
                     <span className="td-train-note">
                       No split set for {weekday}.
                     </span>
-                    <Link href="/dashboard/account" className="m-crumb td-open">
+                    <Link href="/dashboard/account" className="td-open">
                       Set your split →
                     </Link>
                   </>
@@ -485,7 +494,10 @@ export default function TodayPage() {
                       ? "Status unavailable"
                       : GYM_LABEL[gymStatus] || GYM_LABEL["not-completed"]}
                   </span>
-                  <Link href="/dashboard/gym" className="m-btn m-btn-ghost">
+                  <Link
+                    href="/dashboard/gym"
+                    className="td-button td-secondary"
+                  >
                     {gymStatus === "completed" ? "View session" : "Log workout"}
                   </Link>
                 </div>
@@ -493,12 +505,11 @@ export default function TodayPage() {
             </div>
           )}
         </section>
-
-        <p className="td-foot">
-          Weight, streaks, and 30-day trends live in{" "}
-          <Link href="/dashboard/stats">Progress</Link>.
-        </p>
-      </main>
-    </>
+      </div>
+      <p className="td-foot">
+        Weight, streaks, and 30-day trends live in{" "}
+        <Link href="/dashboard/stats">Progress</Link>.
+      </p>
+    </main>
   );
 }

@@ -1,12 +1,10 @@
-/* SplitManager — the training-split editor on the Account page. */
-
-/* Sizes read the Account page's type scale when it is in scope, with the same
-   values as fallbacks so the component survives being placed elsewhere. */
-
-.splitmgr {
-  color: var(--t1);
+@import "./training.css";
+.sb-main .splitmgr {
+  container-type: inline-size;
+  --acc-body: 0.938rem;
+  --acc-small: 0.875rem;
+  --acc-micro: 0.813rem;
 }
-/* Section header — same rhythm as every other section on the page. */
 .sm-h {
   display: flex;
   align-items: flex-start;
@@ -15,10 +13,8 @@
   margin-bottom: 18px;
 }
 .sm-h h2 {
-  font-size: var(--acc-h2, 18px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  font: 480 2rem/1.1 var(--brand-serif);
+  letter-spacing: -0.035em;
   color: var(--t1);
   margin: 0;
 }
@@ -33,7 +29,7 @@
 .sm-acts {
   display: flex;
   gap: 8px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
 }
 .sm-btn {
   appearance: none;
@@ -47,18 +43,22 @@
   letter-spacing: -0.01em;
   line-height: 20px;
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: 999px;
+  min-height: 42px;
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--t1);
   cursor: pointer;
   transition:
-    background 0.15s,
+    transform 0.18s,
+    background 0.18s,
     color 0.15s,
     border-color 0.15s;
 }
-.sm-btn:hover:not(:disabled) {
-  background: var(--sunken);
+@media (hover: hover) {
+  .sm-btn:hover:not(:disabled) {
+    background: var(--sunken);
+  }
 }
 .sm-btn:disabled {
   opacity: 0.5;
@@ -69,9 +69,11 @@
   border-color: var(--ac);
   color: var(--on-ac);
 }
-.sm-btn-primary:hover:not(:disabled) {
-  background: var(--ach);
-  border-color: var(--ach);
+@media (hover: hover) {
+  .sm-btn-primary:hover:not(:disabled) {
+    background: var(--ach);
+    border-color: var(--ach);
+  }
 }
 .sm-btn:focus-visible {
   outline: 2px solid var(--link);
@@ -81,7 +83,7 @@
 .sm-sheet {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 20px;
   overflow: hidden;
 }
 /* --- Week strip --------------------------------------------------------- */
@@ -109,18 +111,18 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-family: var(--font-mono);
+
   font-size: var(--acc-micro, 10.5px);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+
   color: var(--t3);
 }
 .sm-day b i {
   display: none;
-  width: 4px;
-  height: 4px;
-  background: var(--t1);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f88a38;
   flex-shrink: 0;
 }
 .sm-day span {
@@ -147,15 +149,18 @@
 button.sm-day {
   cursor: pointer;
   transition:
-    background 0.15s,
+    transform 0.18s,
+    background 0.18s,
     box-shadow 0.15s;
 }
-button.sm-day:hover {
-  background: var(--sunken);
+@media (hover: hover) {
+  button.sm-day:hover {
+    background: var(--sunken);
+  }
 }
 button.sm-day[aria-pressed="true"] {
   background: var(--sunken);
-  box-shadow: inset 0 0 0 1px var(--t1);
+  box-shadow: inset 0 0 0 2px var(--link);
 }
 button.sm-day:focus-visible {
   outline: 2px solid var(--link);
@@ -189,11 +194,9 @@ button.sm-day:focus-visible {
   margin-bottom: 10px;
 }
 .sm-editor-k {
-  font-family: var(--font-mono);
   font-size: var(--acc-micro, 10.5px);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+
   color: var(--t1);
 }
 .sm-editor-n {
@@ -212,19 +215,23 @@ button.sm-day:focus-visible {
   font-weight: 500;
   letter-spacing: -0.01em;
   padding: 6px 11px;
-  border-radius: 6px;
+  border-radius: 999px;
+  min-height: 42px;
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--t2);
   cursor: pointer;
   transition:
-    background 0.15s,
+    transform 0.18s,
+    background 0.18s,
     color 0.15s,
     border-color 0.15s;
 }
-.sm-chip:hover {
-  border-color: var(--t1);
-  color: var(--t1);
+@media (hover: hover) {
+  .sm-chip:hover {
+    border-color: var(--t1);
+    color: var(--t1);
+  }
 }
 .sm-chip[aria-pressed="true"] {
   background: var(--ac);
@@ -267,11 +274,10 @@ button.sm-day:focus-visible {
 .sm-ex-g {
   margin-left: auto;
   flex-shrink: 0;
-  font-family: var(--font-mono);
+
   font-size: var(--acc-micro, 10.5px);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+
   color: var(--t3);
 }
 .sm-ex-x {
@@ -280,8 +286,8 @@ button.sm-day:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--line);
   border-radius: 5px;
   background: var(--card);
@@ -294,9 +300,11 @@ button.sm-day:focus-visible {
     color 0.15s,
     border-color 0.15s;
 }
-.sm-ex-x:hover {
-  color: var(--red);
-  border-color: var(--red-soft-b);
+@media (hover: hover) {
+  .sm-ex-x:hover {
+    color: var(--red);
+    border-color: var(--red-soft-b);
+  }
 }
 .sm-ex-x:focus-visible {
   outline: 2px solid var(--link);
@@ -327,7 +335,7 @@ button.sm-day:focus-visible {
 .sm-pick {
   margin-top: 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 14px;
   background: var(--card);
   overflow: hidden;
 }
@@ -338,6 +346,7 @@ button.sm-day:focus-visible {
   border-bottom: 1px solid var(--line);
   background: transparent;
   padding: 9px 12px;
+  min-height: 48px;
   font: inherit;
   font-size: var(--acc-body, 13px);
   font-weight: 400;
@@ -348,11 +357,13 @@ button.sm-day:focus-visible {
   color: var(--faint);
 }
 .sm-pick-in:focus {
-  border-bottom-color: var(--t1);
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
 }
 .sm-pick-list {
   max-height: 220px;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 .sm-pick-row {
   display: flex;
@@ -370,8 +381,10 @@ button.sm-day:focus-visible {
 .sm-pick-row:last-child {
   border-bottom: 0;
 }
-.sm-pick-row:hover {
-  background: var(--sunken);
+@media (hover: hover) {
+  .sm-pick-row:hover {
+    background: var(--sunken);
+  }
 }
 .sm-pick-row:focus-visible {
   outline: 2px solid var(--link);
@@ -379,15 +392,16 @@ button.sm-day:focus-visible {
 }
 .sm-pick-add {
   flex-shrink: 0;
-  font-family: var(--font-mono);
+
   font-size: var(--acc-micro, 10.5px);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+
   color: var(--t2);
 }
-.sm-pick-row:hover .sm-pick-add {
-  color: var(--t1);
+@media (hover: hover) {
+  .sm-pick-row:hover .sm-pick-add {
+    color: var(--t1);
+  }
 }
 .sm-pick-empty {
   margin: 0;
@@ -403,11 +417,10 @@ button.sm-day:focus-visible {
 .sm-tpls-k {
   margin: 0;
   padding: 12px 18px 10px;
-  font-family: var(--font-mono);
+
   font-size: var(--acc-micro, 10.5px);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+
   color: var(--t3);
   border-bottom: 1px solid var(--line);
 }
@@ -435,11 +448,9 @@ button.sm-day:focus-visible {
   color: var(--t1);
 }
 .sm-tag {
-  font-family: var(--font-mono);
   font-size: var(--acc-micro, 10.5px);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+
   color: var(--t2);
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -459,14 +470,14 @@ button.sm-day:focus-visible {
   font-size: var(--acc-small, 12px);
   color: var(--t3);
 }
-@media (max-width: 760px) {
+@container (max-width: 730px) {
   .sm-h {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
   }
   .sm-acts {
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
   .sm-week {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -482,5 +493,59 @@ button.sm-day:focus-visible {
   }
   .sm-editor {
     padding: 12px 18px 14px;
+  }
+}
+
+.sm-editor-h,
+.sm-ex-h,
+.sm-tpl,
+.sm-h {
+  flex-wrap: wrap;
+}
+.sm-tpl-t {
+  min-width: 0;
+}
+.sm-ex-g {
+  max-width: 35%;
+}
+.sm-pick-in {
+  font-size: 1rem;
+}
+.sm-btn[aria-expanded="true"] {
+  background: var(--sunken);
+  border-color: var(--link);
+}
+@container (max-width:420px) {
+  .sm-week {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sm-day:nth-child(odd) {
+    border-left: 0;
+  }
+  .sm-day:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .sm-editor {
+    padding: 14px 12px;
+  }
+  .sm-ex-row,
+  .sm-pick-row {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sm-sheet {
+    animation: sm-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.06s backwards;
+  }
+  .sm-editor,
+  .sm-pick,
+  .sm-tpls {
+    animation: sm-rise 0.22s ease backwards;
+  }
+}
+@keyframes sm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }

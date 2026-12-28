@@ -14,79 +14,97 @@ html:has(.acc-layout) {
     scroll-behavior: auto;
   }
 }
-/* Type scale — one step per job, declared once and used everywhere on the
-   page. Nothing here is a one-off size: a value either is the hero metric,
-   a section heading, the account name, measured data, a control, supporting
-   copy, or a mono micro-label. */
-.acc-layout {
-  --acc-hero: 34px; /* the single largest number on the page */ /* weight readings, goal tiles, suggestions */
-  --acc-h2: 18px; /* section headings */
-  --acc-name: 16px; /* account name, monogram */
-  --acc-data: 15px; /* body-detail values */
-  --acc-body: 13px; /* controls, row labels, descriptions */
-  --acc-small: 12px; /* notes, hints, units, footnotes */
-  --acc-micro: 10.5px; /* mono labels and eyebrows */
+
+.sb-main:has(> .acc) {
+  background: #fcf9f0;
 }
-/* Two-pane shell — same rail/column-rule convention as the gym page. */
+html[data-theme="dark"] .sb-main:has(> .acc) {
+  background: #101b16;
+}
+.acc.ng-container {
+  padding: 36px clamp(16px, 3vw, 48px) 56px;
+  max-width: 1320px;
+}
+.acc-mast {
+  margin-bottom: 36px;
+}
+.acc-mast p {
+  font-size: 0.9rem;
+  font-weight: 550;
+  margin: 0;
+}
+.acc-mast h1 {
+  font: 460 clamp(3rem, 5vw, 4.25rem)/1.06 var(--brand-serif);
+  letter-spacing: -0.05em;
+  margin: 10px 0 0;
+}
+.acc-mast em {
+  display: inline-block;
+  position: relative;
+  color: var(--link);
+}
+.acc-mast svg {
+  position: absolute;
+  bottom: -0.17em;
+  left: 0;
+  width: 100%;
+  color: #f88a38;
+}
 .acc-layout {
+  --acc-hero: 2.25rem;
+  --acc-name: 1.2rem;
+  --acc-data: 1rem;
+  --acc-body: 0.938rem;
+  --acc-small: 0.875rem;
+
   display: grid;
-  grid-template-columns: min(216px, 100%) minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: 182px minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 44px);
   align-items: start;
 }
 .acc-rail {
   position: sticky;
-  top: 24px;
-  align-self: start;
+  top: 28px;
 }
 .acc-rail-lbl {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-  margin: 0 0 10px;
+  margin: 0 0 12px 14px;
+  font-weight: 550;
 }
 .acc-rail-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 2px;
+  gap: 5px;
 }
 .acc-rail-link {
-  display: block;
-  font-size: var(--acc-body);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: var(--t2);
-  text-decoration: none;
-  padding: 7px 10px 7px 12px;
-  border-left: 2px solid transparent;
-  border-radius: 0 6px 6px 0;
-  transition:
-    color 0.15s,
-    background 0.15s,
-    border-color 0.15s;
-}
-.acc-rail-link:hover {
-  color: var(--t1);
-  background: var(--sunken);
-}
-.acc-rail-link.on {
-  color: var(--t1);
   font-weight: 500;
-  border-left-color: var(--t1);
-  background: var(--sunken);
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 999px;
+  transition:
+    background 0.18s,
+    color 0.18s;
 }
-.acc-rail-link:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
+.acc-rail-link.on,
+.acc-seg button.on {
+  background: var(--ac);
+  color: var(--on-ac);
+}
+.acc .acc-rail-link svg,
+.acc .acc-seg svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 1.8;
 }
 .acc-body {
   min-width: 0;
-  max-width: 860px;
+  container-type: inline-size;
 }
 /* Sections — hierarchy from type and spacing, not five borders. */
 .acc-sec {
@@ -112,11 +130,8 @@ html:has(.acc-layout) {
   margin-bottom: 0;
 }
 .acc-sec-h h2 {
-  font-size: var(--acc-h2);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-  color: var(--t1);
+  font: 480 2rem/1.1 var(--brand-serif);
+  letter-spacing: -0.035em;
   margin: 0;
 }
 .acc-sec-sub {
@@ -132,24 +147,79 @@ html:has(.acc-layout) {
   gap: 8px;
   flex-shrink: 0;
 }
-.acc-btn {
-  border: 1px solid var(--line);
+
+.acc .m-card {
+  border-radius: 22px;
+}
+.acc .m-btn {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: var(--acc-body);
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+.acc .m-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.acc .acc-btn {
   background: var(--card);
+  border-color: var(--line);
   color: var(--t1);
 }
-.acc-btn:hover:not(:disabled) {
-  background: var(--sunken);
-}
-.acc-btn-danger {
-  border: 1px solid var(--red-soft-b);
+.acc .acc-btn-danger {
   background: var(--card);
+  border-color: var(--red-soft-b);
   color: var(--red);
 }
-.acc-btn-danger:hover {
-  background: var(--red-soft);
+.acc .m-chip {
+  font: 500 var(--acc-small)/1.5 var(--font-geist-sans);
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--link);
+  padding: 5px 12px;
+  border-radius: 999px;
 }
-.acc-card-b {
-  padding: 18px;
+.acc .m-lbl {
+  font: 500 var(--acc-small)/1.5 var(--font-geist-sans);
+  color: var(--t1);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.acc .m-field,
+.acc-led-in input {
+  min-height: 48px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--t2) 75%, var(--card));
+  background: var(--card);
+  font-size: 1rem;
+}
+.acc .m-field:focus {
+  box-shadow: none;
+  border-color: var(--link);
+}
+.acc-layout :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .acc .m-btn:enabled:hover {
+    transform: translateY(-2px);
+  }
+  .acc .acc-btn:hover,
+  .acc-rail-link:not(.on):hover {
+    background: var(--sunken);
+  }
+  .acc .acc-btn-danger:hover {
+    background: var(--red-soft);
+  }
+  .acc-led-show:hover,
+  .acc-seg button:not(.on):hover {
+    color: var(--t1);
+  }
 }
 /* Profile — identity, then the five body measurements as boxed cells in the
    same divided-cell language as the training week, then weight as one bar.
@@ -163,19 +233,20 @@ html:has(.acc-layout) {
   align-items: center;
   gap: 8px 12px;
   min-width: 0;
-  padding: 10px 20px;
-  background: var(--card-2);
+  padding: 20px 22px;
+  background: var(--sunken);
   border-bottom: 1px solid var(--line);
 }
 .acc-idtext {
+  flex: 1 1 150px;
   min-width: 0;
 }
 .acc-avatar {
-  width: 34px;
-  height: 34px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: var(--sunken);
-  color: var(--t1);
+  background: var(--ac);
+  color: var(--on-ac);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -195,8 +266,7 @@ html:has(.acc-layout) {
   overflow-wrap: anywhere;
 }
 .acc-email {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--t3);
@@ -217,81 +287,51 @@ html:has(.acc-layout) {
   flex-shrink: 0;
 }
 .acc-eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t3);
 }
-/* Body details — one cell per measurement, hairline between, key above value:
-   each number gets its own box instead of running together in a line. */
+
 .acc-facts {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: 0.8fr 0.8fr 1fr 1.4fr 1.2fr;
+  gap: 16px;
+  padding: 22px;
 }
 .acc-fact {
   min-width: 0;
-  padding: 11px 12px 13px;
-  border-left: 1px solid var(--line);
-}
-.acc-fact:first-child {
-  border-left: 0;
-  padding-left: 20px;
-}
-.acc-fact:last-child {
-  padding-right: 20px;
 }
 .acc-k {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-  white-space: nowrap;
-}
-.acc-fact .acc-k {
   display: block;
+  color: var(--t2);
+  font-size: var(--acc-small);
 }
 .acc-fact-v {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   font-size: var(--acc-data);
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: -0.02em;
-  color: var(--t1);
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
 }
-/* Weight — a second band of the same cells: the reading, the target it is
-   heading for, and when it was logged. Four columns rather than the profile
-   band's five, so the reading can span two and the two beside it still fill
-   the band now that no action closes it. */
 .acc-facts-w {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
 }
-.acc-fact-wide {
-  grid-column: span 2;
+.acc-facts-w .acc-fact-v {
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+.acc-facts-w .acc-fact-wide .acc-fact-v {
+  color: var(--link);
 }
 .acc-fact-v small {
   margin-left: 4px;
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--t3);
-}
-.acc-fact-v.quiet {
-  font-weight: 500;
+  font-size: var(--acc-body);
   color: var(--t2);
 }
-.acc-fact-v.none {
-  color: var(--t3);
-  font-weight: 500;
+.acc-fact .acc-fact-v.none {
+  color: var(--t2);
+  font-size: var(--acc-body);
+  font-weight: 400;
 }
 /* Pending readings. The frame-level --sk-* set only exists on a page-shaped
    placeholder, so a bar inside a cell borrows the page's own sunken step, and
@@ -326,7 +366,7 @@ html:has(.acc-layout) {
   padding: 11px 14px;
   background: var(--sunken);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 15px;
 }
 .acc-suggest-stat b {
   display: block;
@@ -339,11 +379,8 @@ html:has(.acc-layout) {
 .acc-suggest-stat span {
   display: block;
   margin-top: 1px;
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t3);
 }
 .acc-suggest-note {
@@ -378,7 +415,7 @@ html:has(.acc-layout) {
 /* Body form — two columns on desktop, stacked on phones. */
 .acc-form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .acc-form-grid .acc-field-wide {
@@ -393,7 +430,7 @@ html:has(.acc-layout) {
    goal, so the four numbers read as one system instead of four equal tiles. */
 .acc-goals {
   display: grid;
-  grid-template-columns: min(224px, 100%) minmax(0, 1fr);
+  grid-template-columns: min(36%, 260px) minmax(0, 1fr);
   overflow: hidden;
 }
 .acc-energy {
@@ -402,19 +439,17 @@ html:has(.acc-layout) {
   justify-content: center;
   gap: 7px;
   padding: 16px 20px 18px;
-  background: var(--card-2);
+  background: var(--sunken);
   border-right: 1px solid var(--line);
 }
 .acc-energy-k {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t3);
 }
 .acc-energy-v {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 7px;
   margin: 0;
@@ -427,35 +462,27 @@ html:has(.acc-layout) {
 }
 .acc-energy-v small,
 .acc-energy-u {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--t3);
 }
 .acc-energy-in {
   display: flex;
-  align-items: baseline;
-  gap: 7px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 5px;
-  transition: border-color 0.15s;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
 }
-.acc-energy-in:focus-within {
-  border-bottom-color: var(--t1);
-}
-.acc-energy-u {
-  white-space: nowrap;
-  flex-shrink: 0;
+.acc-energy-in .acc-num,
+.acc-macro-in input {
+  border: 1px solid color-mix(in srgb, var(--t2) 75%, var(--card));
+  border-radius: 13px;
+  background: var(--card);
+  padding: 6px 10px;
 }
 .acc-num {
-  flex: 1 1 0;
-  width: auto;
+  width: 100%;
   min-width: 0;
-  border: 0;
-  background: transparent;
-  padding: 0;
   font-family: inherit;
   font-size: var(--acc-hero);
   font-weight: 600;
@@ -463,7 +490,6 @@ html:has(.acc-layout) {
   line-height: 1;
   color: var(--t1);
   font-variant-numeric: tabular-nums;
-  outline: none;
   -webkit-appearance: none;
   appearance: textfield;
 }
@@ -499,16 +525,13 @@ html:has(.acc-layout) {
   align-items: center;
   gap: 7px;
   min-width: 0;
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t2);
 }
 .acc-macro-k i {
-  width: 5px;
-  height: 5px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -524,8 +547,7 @@ html:has(.acc-layout) {
   font-variant-numeric: tabular-nums;
 }
 .acc-macro-v small {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
   color: var(--t3);
 }
@@ -535,11 +557,8 @@ html:has(.acc-layout) {
   gap: 4px;
 }
 .acc-macro-in input {
-  width: 64px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  padding: 1px 0;
+  width: 80px;
+  appearance: textfield;
   text-align: right;
   font: inherit;
   font-size: var(--acc-data);
@@ -547,20 +566,17 @@ html:has(.acc-layout) {
   letter-spacing: -0.02em;
   color: var(--t1);
   font-variant-numeric: tabular-nums;
-  outline: none;
   transition: border-color 0.15s;
 }
-.acc-macro-in input:focus {
-  border-bottom-color: var(--t1);
+.acc-macro-in input::-webkit-inner-spin-button {
+  appearance: none;
 }
 .acc-macro-in span {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   color: var(--t3);
 }
 .acc-pct {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--t3);
@@ -570,7 +586,7 @@ html:has(.acc-layout) {
 .acc-share {
   display: flex;
   gap: 2px;
-  height: 6px;
+  height: 10px;
   margin: 11px 20px 0;
   border-radius: 3px;
   overflow: hidden;
@@ -579,7 +595,6 @@ html:has(.acc-layout) {
 .acc-share i {
   display: block;
   height: 100%;
-  transition: width 0.2s ease;
 }
 .acc-share-note {
   margin: 8px 20px 0;
@@ -599,7 +614,7 @@ html:has(.acc-layout) {
   padding: 9px 14px;
   background: var(--sunken);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 15px;
 }
 .acc-tip p {
   margin: 0;
@@ -629,45 +644,32 @@ html:has(.acc-layout) {
   color: var(--red);
 }
 /* Theme segmented control */
+
 .acc-seg {
   display: inline-flex;
-  gap: 2px;
   background: var(--sunken);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 3px;
-  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 4px;
 }
 .acc-seg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: var(--acc-body);
   font-weight: 500;
   color: var(--t2);
-  padding: 6px 14px;
-  border-radius: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background 0.18s,
+    color 0.18s;
 }
-.acc-seg button:hover {
-  color: var(--t1);
-}
-.acc-seg button.on {
-  background: var(--card);
-  color: var(--t1);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
-}
-.acc-seg button:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
-}
-/* Security — a credential sheet. Three ruled lines you write on, each rule
-   verified in the margin beside the field it governs, then the session as a
-   ruled footer on the same sheet. No boxes: the rule under a line is the
-   field's own edge, and the whole line darkens while you are in it. */
 .acc-sheet {
   overflow: hidden;
 }
@@ -680,16 +682,13 @@ html:has(.acc-layout) {
   justify-content: space-between;
   gap: 4px 20px;
   flex-wrap: wrap;
-  padding: 11px 0 10px;
+  padding: 22px 0 14px;
   border-bottom: 1px solid var(--line);
 }
 .acc-creds-h h3 {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t1);
 }
 .acc-creds-note {
@@ -710,18 +709,10 @@ html:has(.acc-layout) {
   align-items: center;
   gap: 0 16px;
   padding: 9px 0;
-  border-bottom: 1px solid var(--line);
-  transition: border-color 0.15s;
-}
-.acc-led-row:focus-within {
-  border-bottom-color: var(--t1);
 }
 .acc-led-k {
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t2);
   cursor: pointer;
   transition: color 0.15s;
@@ -738,15 +729,10 @@ html:has(.acc-layout) {
 .acc-led-in input {
   width: 100%;
   min-width: 0;
-  border: 0;
-  background: transparent;
-  padding: 2px 54px 2px 0;
-  font-family: var(--font-mono);
-  font-size: var(--acc-body);
+  padding: 2px 66px 2px 12px;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--t1);
-  outline: none;
   -webkit-appearance: none;
 }
 .acc-led-in input[type="password"] {
@@ -759,42 +745,29 @@ html:has(.acc-layout) {
 }
 .acc-led-show {
   position: absolute;
-  right: 0;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   border: 0;
   background: none;
   padding: 6px 2px;
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t3);
   cursor: pointer;
   border-radius: 3px;
 }
-.acc-led-show:hover {
-  color: var(--t1);
-}
-.acc-led-show:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
-}
-/* The margin rule: one annotation per field, its state carried by the dot. */
+
 .acc-led-note {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t3);
   text-align: right;
   line-height: 1.4;
 }
 .acc-led-note.ok {
-  color: var(--green);
+  color: var(--link);
 }
 .acc-led-note.bad {
   color: var(--red);
@@ -829,17 +802,14 @@ html:has(.acc-layout) {
   align-items: center;
   gap: 6px 16px;
   flex-wrap: wrap;
-  padding: 10px 22px;
-  background: var(--card-2);
+  padding: 18px 22px;
+  background: var(--sunken);
   border-top: 1px solid var(--line);
 }
 .acc-session-k {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t3);
 }
 .acc-session-state {
@@ -847,18 +817,15 @@ html:has(.acc-layout) {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--acc-micro);
+  font-size: var(--acc-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--t1);
 }
 .acc-session-state i {
-  width: 5px;
-  height: 5px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--green);
+  background: var(--link);
   flex-shrink: 0;
 }
 .acc-session-note {
@@ -873,15 +840,17 @@ html:has(.acc-layout) {
   margin-left: auto;
   flex-shrink: 0;
 }
-/* Mobile — the rail becomes a chip row above the body. */
-@media (max-width: 1024px) {
+
+@media (max-width: 1160px) {
   .acc-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
   .acc-rail {
     position: static;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 16px;
+  }
+  .acc-rail-lbl {
+    display: none;
   }
   .acc-rail-list {
     display: flex;
@@ -889,39 +858,34 @@ html:has(.acc-layout) {
     gap: 8px;
   }
   .acc-rail-link {
-    border: 1px solid var(--line);
-    border-left: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 6px 12px;
     background: var(--card);
-  }
-  .acc-rail-link.on {
-    border-color: var(--t1);
-  }
-  .acc-sec {
-    scroll-margin-top: 76px;
+    border: 1px solid var(--line);
+    padding: 9px 13px;
   }
 }
-@media (min-width: 1025px) {
-  .acc-layout {
-    column-gap: 36px;
+@media (max-width: 640px) {
+  .acc.ng-container {
+    padding-top: 24px;
   }
-  .acc-rail {
-    border-right: 1px solid var(--line);
-    padding-right: 32px;
+  .acc-mast {
+    margin-bottom: 24px;
+  }
+  .acc .acc-rail-link svg {
+    display: none;
+  }
+  .acc-rail-link {
+    font-size: 0.875rem;
+    padding: 9px 10px;
   }
 }
-@media (max-width: 900px) {
+@container (max-width:660px) {
   .acc-creds-note {
     text-align: left;
   }
-  /* Stacked rows keep the margin rule on the label line instead of adding a
-     third line under the field — same information, 20px less height. */
   .acc-led-row {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "lab note" "in in";
-    gap: 4px 14px;
-    padding: 9px 0;
+    gap: 6px;
   }
   .acc-led-k {
     grid-area: lab;
@@ -936,145 +900,136 @@ html:has(.acc-layout) {
   .acc-led-row > span {
     display: none;
   }
-}
-@media (max-width: 760px) {
-  .acc-dossier-id,
-  .acc-dossier-fine,
-  .acc-weight-err {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-  /* Two boxes per row; Goal takes the full width rather than leaving a hole. */
-  .acc-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .acc-fact {
-    padding: 10px 12px 12px;
-    border-left: 1px solid var(--line);
-  }
-  .acc-fact:first-child,
-  .acc-fact:nth-child(odd) {
-    border-left: 0;
-    padding-left: 16px;
-  }
-  .acc-fact:nth-child(even) {
-    padding-right: 16px;
-  }
-  .acc-fact:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
-  }
-  .acc-fact:nth-child(5) {
-    grid-column: 1/-1;
-  }
-  /* Weight band: the reading owns the full width, target and date share the
-     next row beside each other. */
-  .acc-facts-w .acc-fact {
-    border-left: 1px solid var(--line);
-    /* The band's own rows are divided by the reading's rule above them, so the
-       shared rule that separates the profile band's second row does not apply
-       here. */
-    border-top: 0;
-    padding: 10px 12px 12px;
-  }
-  .acc-facts-w .acc-fact-wide {
-    grid-column: 1/-1;
-    border-left: 0;
-    border-bottom: 1px solid var(--line);
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-  .acc-facts-w .acc-fact:nth-child(2) {
-    border-left: 0;
-    padding-left: 16px;
-  }
-  .acc-facts-w .acc-fact:nth-child(3) {
-    padding-right: 16px;
-  }
-  .acc-dossier-b .acc-card-b {
-    padding: 18px;
-  }
-  .acc-form-grid {
-    grid-template-columns: 1fr;
-  }
   .acc-goals {
     grid-template-columns: minmax(0, 1fr);
   }
   .acc-energy {
     border-right: 0;
     border-bottom: 1px solid var(--line);
-    padding: 14px 18px 16px;
   }
-  .acc-macros {
-    padding: 6px 0 10px;
+  .acc-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 18px;
+    gap: 16px 10px;
   }
-  .acc-macros-h,
-  .acc-macro {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-  .acc-share,
-  .acc-share-note {
-    margin-left: 18px;
-    margin-right: 18px;
+  .acc-sec-h {
+    flex-wrap: wrap;
   }
 }
-@media (max-width: 640px) {
-  .acc-sec-h {
-    flex-direction: column;
-    align-items: stretch;
+@container (max-width:520px) {
+  .acc-suggest {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
-  .acc-creds,
+  .acc-suggest-note {
+    grid-column: 1/-1;
+  }
+  .acc-form-grid select {
+    text-overflow: ellipsis;
+  }
+
+  .acc-dossier-id {
+    padding: 16px;
+  }
+  .acc-idact {
+    width: 100%;
+  }
+  .acc-idact .m-btn,
+  .acc-seg {
+    width: 100%;
+  }
+  .acc-seg button {
+    flex: 1;
+  }
+  .acc-facts:not(.acc-facts-w) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .acc-facts:not(.acc-facts-w) .acc-fact {
+    grid-column: span 2;
+  }
+  .acc-facts:not(.acc-facts-w) .acc-fact:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .acc-facts-w .acc-fact-v {
+    font-size: 1.125rem;
+  }
+  .acc-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acc-dossier-b .acc-card-b,
   .acc-session {
-    padding-left: 18px;
-    padding-right: 18px;
+    padding: 16px;
   }
-  .acc-creds-foot {
-    padding: 8px 0 10px;
-    min-height: 44px;
+  .acc-creds {
+    padding: 0 16px;
   }
   .acc-creds-foot .m-btn {
     width: 100%;
-    justify-content: center;
-    margin-left: 0;
-  }
-  .acc-session {
-    padding-top: 9px;
-    padding-bottom: 9px;
+    margin: 0;
   }
   .acc-session .m-btn {
     margin-left: 0;
   }
+  .acc-sec-h {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .acc-sec-acts {
+    flex-wrap: wrap;
+  }
+  .acc-macro {
+    padding-inline: 12px;
+    gap: 5px;
+  }
 }
-
-/* ==========================================================================
-   Brand pass — Account on the shared .brand-page skin (app/meridian.css).
-   ========================================================================== */
-
-/* Section titles are the page's chapters; the serif carries them the way it
-   carries the page title and Today's card headings. */
-.acc .acc-sec-h h2 {
-  font-family: var(--brand-serif);
-  font-weight: 500;
-  font-size: 1.3125rem;
-  letter-spacing: -0.018em;
+@container (max-width:360px) {
+  .acc-facts-w {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .acc-fact-wide {
+    grid-column: 1/-1;
+  }
 }
-
-.acc .acc-eyebrow {
-  color: var(--brand-muted);
+@media (prefers-reduced-motion: no-preference) {
+  .acc-mast,
+  .acc-rail,
+  .acc-sec {
+    animation: acc-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .acc-rail {
+    animation-delay: 0.08s;
+  }
+  .acc-sec {
+    animation-delay: 0.14s;
+  }
+  .acc-sec + .acc-sec {
+    animation-delay: 0.2s;
+  }
+  .acc-mast svg {
+    animation: acc-draw 0.46s ease-in-out 0.24s backwards;
+  }
 }
-
-/* The rail is the page map; the current section takes the ember edge. */
-.acc .acc-rail-link.on {
-  border-left-color: var(--brand-ember);
+@keyframes acc-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
-
-.acc .acc-rail-link:focus-visible,
-.acc .acc-btn:focus-visible {
-  outline-color: var(--brand-ember);
+@keyframes acc-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
-
-/* The session mark uses the brand's lime, matching "logged" on Today and the
-   Gym status dot rather than the shared blue success token. */
-.acc .acc-session-state i {
-  background: var(--brand-lime);
+@media (prefers-reduced-motion: reduce) {
+  .sb-main .acc * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .acc .m-btn:enabled:hover {
+    transform: none;
+  }
 }

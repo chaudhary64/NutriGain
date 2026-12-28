@@ -6,15 +6,22 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import NavIcon from "@/components/ui/NavIcon";
+import { Underline } from "@/components/landing/HeroArt";
 import Logo from "@/components/ui/Logo";
+
+// The browser keeps focus in the menu and restores it on dismissal.
+function showMenu(dialog) {
+  dialog.showModal();
+  return () => dialog.close();
+}
 
 /**
  * Shared application shell.
  *
  * Two chromes, one source of truth:
  *
- *  - "dashboard" / "admin" — a fixed left sidebar: brand at the top, a page
- *    filter, the vertical nav, and identity + appearance + logout pinned to
+ *  - "dashboard" / "admin" — a fixed left sidebar: brand at the top, the
+ *    vertical nav, and identity + appearance + logout pinned to
  *    the foot. The content column scrolls beside it. Below 1024px the
  *    sidebar collapses into a sticky top bar plus a full-screen menu, so no
  *    destination is lost on small screens.
@@ -34,7 +41,7 @@ export default function AppShell({
   children,
 }) {
   const { user, logout } = useAuth();
-  const { theme, setTheme, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -113,28 +120,18 @@ export default function AppShell({
 
   const homeHref = isAdmin ? "/admin" : "/dashboard";
 
-  // The app mark beside the wide-tracked NUTRIGAIN. wordmark, with the
-  // surface name under it — the same two-line lockup the landing page draws.
-  // The admin console keeps a single line: "daily log" is not its job.
   const brand = (
     <Link
       href={homeHref}
-      className="flex items-center gap-2.5 min-w-0 hover:opacity-80 transition-opacity"
+      className="sb-brand"
+      onClick={mobileMenuOpen ? () => setMobileMenuOpen(false) : undefined}
     >
-      <Logo size={24} className="shrink-0" />
-      <span className="sb-brand-txt">
-        <span className="sb-brand-word">
-          NUTRIGAIN<span className="sb-brand-dot">.</span>
-        </span>
-        {!isAdmin && <i className="sb-brand-sub">Daily log</i>}
-      </span>
-      {isAdmin && (
-        <span className="hidden lg:inline-flex items-center font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-[var(--shell-muted-ink)] bg-[var(--shell-sunken)] border border-[var(--shell-line)] rounded-[4px] px-1.5 py-[2px] whitespace-nowrap">
-          Admin
-        </span>
-      )}
+      <Logo size={34} variant={theme === "dark" ? "night" : "solid"} />
+      NutriGain
     </Link>
   );
+
+  const section = isAdmin ? "Admin" : "Daily log";
 
   /* Both glyphs are drawn so the icon can morph between them rather than snap.
      The visible one is the action, not the state: a sun in dark mode, a moon in
@@ -143,11 +140,11 @@ export default function AppShell({
      A button whose name is the action it performs, not a switch: APG requires a
      switch's label to stay the same as its state flips, and this one is named
      for what pressing it will do. */
-  const themeToggle = ({ className = "sb-icon" } = {}) => (
+  const themeToggle = (showLabel = false) => (
     <button
       type="button"
       onClick={toggleTheme}
-      className={className}
+      className="sb-icon"
       aria-label={
         theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
       }
@@ -160,6 +157,7 @@ export default function AppShell({
         <NavIcon name="sun" className="sb-theme-sun" />
         <NavIcon name="moon" className="sb-theme-moon" />
       </span>
+      {showLabel && (theme === "dark" ? "Light mode" : "Dark mode")}
     </button>
   );
 
@@ -171,16 +169,17 @@ export default function AppShell({
       title="Log out"
     >
       <NavIcon name="logout" />
+      Log out
     </button>
   );
 
   // Nav rows — icon + label, accent-tinted when current.
   const navList = (items, onPick) => (
     <ul className="sb-list">
-      {items.map((item) => {
+      {items.map((item, index) => {
         const active = isActive(item);
         return (
-          <li key={item.href}>
+          <li key={item.href} style={{ "--sb-index": index }}>
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
@@ -190,7 +189,12 @@ export default function AppShell({
               <span className="sb-ico" aria-hidden="true">
                 <NavIcon name={item.icon} />
               </span>
-              <span className="sb-lbl">{item.label}</span>
+              <span>{item.label}</span>
+              {active && (
+                <svg className="sb-star" viewBox="0 0 42 46" aria-hidden="true">
+                  <path d="M20 0Q24 20 42 22Q22 25 20 46Q17 25 0 24Q17 21 20 0Z" />
+                </svg>
+              )}
             </Link>
           </li>
         );
@@ -201,32 +205,32 @@ export default function AppShell({
   // ------------------------------------------------------------------
   // Sidebar — dashboard + admin chrome
   // ------------------------------------------------------------------
+  const identity = (
+    <div className="sb-user">
+      <span className="sb-ava" aria-hidden="true">
+        {initials}
+      </span>
+      <span className="sb-user-txt">
+        <b title={user?.name}>{user?.name || "Guest"}</b>
+        <span>{isAdmin ? "Admin" : "Signed in"}</span>
+      </span>
+    </div>
+  );
+
   const sidebar = (
     <aside className="sb" aria-label="Primary">
       <div className="sb-head">{brand}</div>
 
       <nav className="sb-nav" aria-label="Sections">
+        <p className="sb-section">{section}</p>
         {navList(navItems)}
       </nav>
 
-      {/* Foot — one identity row: who you are, then the controls. The theme
-          toggle sits with the way out rather than on a row of its own — its
-          label and title carry the meaning. */}
       <div className="sb-foot">
-        <div className="sb-user">
-          <span className="sb-ava" aria-hidden="true">
-            {initials}
-          </span>
-          <span className="sb-user-txt">
-            <b>{user?.name || "Guest"}</b>
-            <i className={isAdmin ? undefined : "sb-status-on"}>
-              {isAdmin ? "Admin" : "Signed in"}
-            </i>
-          </span>
-          <div className="sb-acts">
-            {themeToggle()}
-            {logoutButton}
-          </div>
+        {identity}
+        <div className="sb-acts">
+          {themeToggle(true)}
+          {logoutButton}
         </div>
       </div>
     </aside>
@@ -242,7 +246,7 @@ export default function AppShell({
         {themeToggle()}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="sb-icon"
+          className="sb-icon sb-menu-toggle"
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-menu"
@@ -284,11 +288,11 @@ export default function AppShell({
       {/* Full-screen mobile menu — outside the bar so backdrop-filter can't
           become its containing block and clip it. */}
       {mobileMenuOpen && (
-        <div
+        <dialog
+          ref={showMenu}
+          onCancel={() => setMobileMenuOpen(false)}
           id="mobile-menu"
           className="sb-menu"
-          role="dialog"
-          aria-modal="true"
           aria-label="Menu"
         >
           <div className="sb-menu-head ng-container">
@@ -297,7 +301,7 @@ export default function AppShell({
               {themeToggle()}
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="sb-icon"
+                className="sb-icon sb-menu-toggle"
                 aria-label="Close menu"
               >
                 <NavIcon name="close" />
@@ -306,23 +310,19 @@ export default function AppShell({
           </div>
 
           <nav className="sb-menu-body ng-container" aria-label="Mobile">
+            <p className="sb-section">
+              {section}
+              <Underline />
+            </p>
             {mobileSlot && <div className="sb-menu-slot">{mobileSlot}</div>}
             {navList(navItems, () => setMobileMenuOpen(false))}
           </nav>
 
           <div className="sb-menu-foot ng-container">
-            <span className="sb-ava" aria-hidden="true">
-              {initials}
-            </span>
-            <span className="sb-user-txt">
-              <b>{user?.name || "Guest"}</b>
-              <i className={isAdmin ? undefined : "sb-status-on"}>
-                {isAdmin ? "Admin" : "Signed in"}
-              </i>
-            </span>
+            {identity}
             {logoutButton}
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

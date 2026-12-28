@@ -1,285 +1,445 @@
-/* Admin · member record (/admin/user/[id]) — page-local rules.
-
-   Deliberately not folded into admin.css: this page sets a smaller heading and
-   a larger avatar than the console, so those few rules are its own. */
-
-.adm {
-  color: var(--t1);
-  font-family: inherit;
+.app-shell .sb-main:has(> .admin-member) {
+  background: var(--shell-bg);
 }
-.adm-h1 {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--t1);
-  margin: 0;
-}
-.adm-ava {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--ng-r-md, 12px);
-  background: var(--sunken);
-  border: 1px solid var(--line);
-  color: var(--t1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-.adm-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
-@media (min-width: 768px) {
-  .adm-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (min-width: 1024px) {
-  .adm-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-.adm-stat {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--ng-r-md, 12px);
-  padding: 18px;
-}
-.adm-stat-lbl {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-}
-.adm-stat-lbl svg {
-  color: var(--t3);
-  stroke-width: 1.5;
-}
-.adm-stat b {
-  display: block;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--t1);
-  margin-top: 10px;
-  font-variant-numeric: tabular-nums;
-}
-.adm-stat small {
-  display: block;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--t3);
-  margin-top: 4px;
-}
-.adm-sec {
-  padding: 20px;
-}
-.adm-sec h3 {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--t1);
-  margin: 0 0 16px;
-}
-.adm-m4 {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-@media (min-width: 768px) {
-  .adm-m4 {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-.adm-metric {
-  text-align: center;
-  padding: 16px 12px;
-  background: var(--sunken);
-  border-radius: var(--ng-r-sm, 6px);
-}
-.adm-metric span {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-}
-.adm-metric b {
-  display: block;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--t1);
-  margin-top: 5px;
+.admin-member {
+  container-type: inline-size;
+  color: var(--shell-ink);
+  font:
+    400 0.938rem/1.5 var(--font-geist-sans),
+    sans-serif;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+  --cols: repeat(4, minmax(0, 1fr));
+  --charts: repeat(2, minmax(0, 1fr));
+  --header: minmax(0, 1fr) 340px;
+  --pad: clamp(16px, 2vw, 26px);
+  .member-page,
+  .m-sk-page.brand-page {
+    display: grid;
+    grid-template-columns: var(--header);
+    gap: 20px;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: 36px clamp(16px, 3vw, 48px) 48px;
+    background: var(--shell-bg);
+  }
+  .member-page > *,
+  .m-sk-page > :nth-child(n + 3) {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  header {
+    display: grid;
+    grid-template-columns: var(--header);
+    align-items: center;
+    gap: 20px;
+  }
+  .member-id,
+  .adm-stat-lbl,
+  .adm-empty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .member-id {
+    gap: 18px;
+  }
+  .adm-ava {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 72px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--shell-sunken);
+    color: var(--shell-green);
+    font: 500 2.4rem/1 var(--brand-serif);
+  }
+  h1,
+  h2,
+  h3,
+  .adm-stat b,
+  .adm-metric b {
+    font: 500 1.8rem/1.12 var(--brand-serif);
+    letter-spacing: -0.035em;
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+    font-weight: 460;
+    letter-spacing: -0.05em;
+  }
+  h2 {
+    margin-bottom: 20px;
+  }
+  h2 em {
+    position: relative;
+    color: var(--shell-green);
+  }
+  h2 em::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.13em;
+    aspect-ratio: 245/18;
+    background: var(--shell-orange);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 18'%3E%3Cpath d='M2 15Q84 -6 229 5L244 10Q126 2 6 18Z'/%3E%3C/svg%3E")
+      center/100% 100%;
+  }
+  .adm-sub,
+  .adm-log-sub,
+  .adm-meal p,
+  .adm-empty,
+  small,
+  .adm-metric span,
+  .adm-log-grid span {
+    color: var(--shell-muted);
+  }
+  .adm-log-sub,
+  .adm-meal p,
+  .adm-metric span,
+  .adm-stat-lbl,
+  .adm-log-grid span {
+    font-size: 0.875rem;
+  }
+  .member-activity,
+  .m-sk-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 22px;
+    background: var(--shell-sunken);
+    padding: 16px 0;
+    gap: 0;
+    margin: 0;
+  }
+  .adm-stat {
+    text-align: center;
+  }
+  .adm-stat + .adm-stat {
+    border-left: 1px solid var(--shell-line);
+  }
+  .adm-stat-lbl {
+    justify-content: center;
+    font-weight: 500;
+  }
+  .adm-stat svg {
+    color: var(--shell-green);
+  }
+  .adm-stat:last-child svg {
+    fill: var(--shell-orange);
+    stroke: var(--shell-ink);
+  }
+  .adm-stat b {
+    display: block;
+    font-size: 2.2rem;
+    margin-top: 7px;
+  }
+  .member-panel {
+    background: var(--shell-raised);
+    border: 1px solid var(--shell-line);
+    border-radius: 22px;
+    padding: var(--pad);
+    min-width: 0;
+  }
+  .adm-m4,
+  .m-sk-macros,
+  .adm-log-grid,
+  .adm-meal-v {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: 16px;
+  }
+  .adm-metric b,
+  .adm-log-grid b {
+    display: block;
+    margin-top: 4px;
+  }
+  .adm-metric b {
+    font-size: 1.6rem;
+  }
+  .adm-metric:first-child b:not(.cal) {
+    font-size: 1.35rem;
+  }
+  .pro,
+  .adm-metric:has(.pro) {
+    --dot: var(--shell-green);
+  }
+  .car,
+  .adm-metric:has(.car) {
+    --dot: var(--shell-orange);
+  }
+  .fat,
+  .adm-metric:has(.fat) {
+    --dot: #869c42;
+  }
+  .cal,
+  .adm-metric:has(.cal) {
+    --dot: var(--shell-ink);
+  }
+  .adm-metric:has(.cal, .pro, .car, .fat) span::before,
+  .adm-meal-v span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    vertical-align: 2px;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+  .member-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: var(--shell-sunken);
+    padding: 16px 0;
+    border-radius: 14px;
+    margin-top: 20px;
+    font-size: 0.875rem;
+  }
+  .member-week li {
+    padding-inline: 12px;
+  }
+  .member-week li + li {
+    border-left: 1px solid var(--shell-line);
+  }
+  .member-week strong {
+    display: block;
+    color: var(--shell-green);
+    font-weight: 600;
+    text-transform: capitalize;
+    margin-bottom: 4px;
+  }
+  .member-charts,
+  .m-sk-split {
+    display: grid;
+    grid-template-columns: var(--charts);
+    gap: 20px;
+  }
+  .member-charts .recharts-surface {
+    max-width: 100%;
+  }
+  .member-charts h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  h2 small {
+    font: 500 0.8125rem var(--font-geist-sans);
+    letter-spacing: 0;
+  }
+  .recharts-legend-item-text {
+    color: var(--shell-ink) !important;
+    text-transform: capitalize;
+  }
+  .adm-empty {
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .adm-log {
+    padding: 16px 12px;
+    cursor: pointer;
+    border-radius: 14px;
+  }
+  .adm-log + .adm-log {
+    margin-top: 6px;
+  }
+  .adm-log[aria-expanded="true"] {
+    background: var(--shell-sunken);
+  }
+  :focus-visible {
+    outline: 3px solid var(--shell-green);
+    outline-offset: 2px;
+  }
+  .member-summary,
+  .adm-meal {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .member-summary {
+    position: relative;
+    padding-right: 30px;
+  }
+  .member-summary::after {
+    content: "";
+    position: absolute;
+    right: 4px;
+    top: calc(50% - 6px);
+    width: 10px;
+    height: 10px;
+    border: solid var(--shell-green);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  [aria-expanded="true"] .member-summary::after {
+    transform: rotate(225deg);
+  }
+  .adm-log-date,
+  .adm-log b {
+    font-weight: 600;
+  }
+  .member-breakdown {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--shell-line);
+  }
+  h3 {
+    font-size: 1.4rem;
+  }
+  .adm-meal {
+    padding: 14px 30px 0 0;
+    font-size: 0.875rem;
+  }
+  .m-sk-page.brand-page {
+    --sk-card: var(--shell-raised);
+    --sk-line: var(--shell-line);
+    --sk-bar: var(--shell-line);
+    --sk-bg: var(--shell-sunken);
+    align-content: start;
+    > * {
+      margin-bottom: 0 !important;
+      min-width: 0;
+    }
+    .m-sk-card {
+      border-radius: 22px;
+      min-width: 0;
+    }
+    > .m-sk-card:first-child,
+    .m-sk-stats .m-sk-card {
+      background: none;
+      border: none;
+    }
+    .m-sk-stats .m-sk-card {
+      justify-items: center;
+      padding: 3px;
+    }
+    .m-sk-stats > :nth-child(n + 3) {
+      display: none;
+    }
+    .m-sk-body,
+    .m-sk-line,
+    .m-sk-head-l,
+    .m-sk-head-l > *,
+    .m-sk-line > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .m-sk-id > :first-child {
+      border-radius: 50% !important;
+    }
+    .m-sk-line {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    }
+  }
 }
-/* Macro colour lives in the charts, not the numbers — keep the metric ink. */
-.adm-metric b.cal,
-.adm-metric b.pro,
-.adm-metric b.car,
-.adm-metric b.fat {
-  color: var(--t1);
+@container (max-width:920px) {
+  .admin-member :is(.member-page, .m-sk-page.brand-page) {
+    --charts: minmax(0, 1fr);
+  }
+  .admin-member .member-week {
+    grid-template-columns: 1fr;
+    padding: 6px 14px;
+  }
+  .admin-member .member-week li {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    padding: 8px 0;
+    gap: 6px;
+  }
+  .admin-member .member-week li + li {
+    border-left: none;
+    border-top: 1px solid var(--shell-line);
+  }
+  .admin-member .member-week strong {
+    margin: 0;
+  }
 }
-.adm-logs {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+@container (max-width:760px) {
+  .admin-member :is(.member-page, .m-sk-page.brand-page) {
+    --header: minmax(0, 1fr);
+    padding-top: 24px;
+    gap: 14px;
+  }
+  .admin-member :is(.member-summary, .adm-meal) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 0;
+    gap: 10px;
+  }
+  .admin-member .member-summary::after {
+    top: 6px;
+  }
+  .admin-member .member-summary > :first-child {
+    padding-right: 24px;
+  }
 }
-.adm-log {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--ng-r-md, 12px);
-  padding: 16px;
-  cursor: pointer;
-  transition: border-color 0.15s ease;
+@container (max-width:560px) {
+  .admin-member :is(.member-page, .m-sk-page.brand-page) {
+    --cols: repeat(2, minmax(0, 1fr));
+  }
+  .admin-member .adm-ava {
+    width: 48px;
+    font-size: 1.6rem;
+  }
+  .admin-member .member-id {
+    gap: 12px;
+  }
+  .admin-member h1 {
+    font-size: 2.125rem;
+  }
+  .admin-member h2 {
+    font-size: 1.55rem;
+  }
+  .admin-member .adm-stat-lbl {
+    font-size: 0.8125rem;
+    gap: 4px;
+  }
+  .admin-member .adm-log {
+    padding: 12px 8px;
+  }
 }
-.adm-log:hover {
-  border-color: var(--faint);
+@media (hover: hover) {
+  .admin-member .adm-log:hover {
+    background: var(--shell-sunken);
+  }
 }
-.adm-log-date {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--t1);
-  margin: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .admin-member .member-page > * {
+    animation: member-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .admin-member .member-page > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .admin-member .member-page > :nth-child(n + 3) {
+    animation-delay: 0.14s;
+  }
+  .admin-member h2 em::after {
+    animation: member-draw 0.46s ease-in-out 0.24s backwards;
+  }
+  .admin-member .adm-log {
+    transition: background-color 0.18s;
+  }
+  .admin-member .member-summary::after {
+    transition: transform 0.18s;
+  }
 }
-.adm-log-sub {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-  margin-top: 3px;
+@media (prefers-reduced-motion: reduce) {
+  .admin-member .m-sk-page * {
+    animation: none;
+  }
 }
-.adm-log-grid {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 22px;
+@keyframes member-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
-.adm-log-grid span {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-}
-.adm-log-grid b {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--t1);
-  font-variant-numeric: tabular-nums;
-  margin-top: 2px;
-}
-.adm-log-grid b.cal,
-.adm-log-grid b.pro,
-.adm-log-grid b.car,
-.adm-log-grid b.fat {
-  color: var(--t1);
-}
-.adm-meal {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  background: var(--sunken);
-  padding: 13px 15px;
-  border-radius: var(--ng-r-sm, 6px);
-  margin-bottom: 8px;
-}
-.adm-meal b {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--t1);
-}
-.adm-meal p {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--t3);
-  margin: 2px 0 0;
-}
-.adm-meal-v {
-  display: flex;
-  gap: 14px;
-  font-size: 11px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--t2);
-}
-.adm-meal-v .cal,
-.adm-meal-v .pro,
-.adm-meal-v .car,
-.adm-meal-v .fat {
-  color: var(--t2);
-}
-.adm-empty {
-  padding: 34px 16px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--t3);
-  background: var(--sunken);
-  border-radius: var(--ng-r-md, 12px);
-}
-.adm .adm-sub {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--t2);
-  margin-top: 2px;
-}
-
-/* ==========================================================================
-   Brand pass — member record on the shared .brand-page skin.
-   ========================================================================== */
-
-.adm .adm-h1 {
-  font-family: var(--brand-serif);
-  font-weight: 400;
-  letter-spacing: -0.022em;
-}
-
-.adm .adm-sec h3 {
-  font-family: var(--brand-serif);
-  font-size: 1.0625rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-
-/* The record's monogram is a letter, so it takes the display face like the
-   initial in the sidebar. */
-.adm .adm-ava {
-  font-family: var(--brand-serif);
-  font-weight: 500;
-  border-radius: 10px;
-}
-
-.adm .adm-btn {
-  background: var(--brand-ember-fill);
-  color: var(--brand-on-ember);
-}
-
-.adm .adm-btn:hover,
-.adm .adm-btn:active {
-  background: var(--brand-ember-hover);
-  color: var(--brand-on-ember);
-}
-
-.adm .adm-btn:focus-visible,
-.adm .adm-ghost:focus-visible {
-  outline-color: var(--brand-ember);
+@keyframes member-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }

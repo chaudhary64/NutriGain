@@ -1,0 +1,462 @@
+/* Theme only the Gym instance of AdminWorkspace and AdminConsoleSkeleton. */
+.app-shell .sb-main:has(> .admin-gym) {
+  background: var(--shell-bg);
+}
+.admin-gym {
+  container-type: inline-size;
+}
+.admin-gym .adm.ng-container,
+.admin-gym .m-sk-page.brand-page {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 36px clamp(16px, 3vw, 48px) 48px;
+  background: var(--shell-bg);
+}
+.admin-gym .adm.brand-page {
+  --t1: var(--shell-ink);
+  --t2: var(--shell-muted);
+  --t3: var(--shell-muted);
+  --faint: var(--shell-muted);
+  --card: var(--shell-raised);
+  --line: var(--shell-line);
+  --sunken: var(--shell-sunken);
+  --red: var(--shell-danger);
+  --red-soft: var(--shell-danger-soft);
+  --red-soft-b: var(--shell-danger-soft);
+  --brand-card: var(--card);
+  --brand-ink: var(--t1);
+  --brand-ink-2: var(--t2);
+  --brand-ember-fill: var(--shell-accent);
+  --brand-on-ember: var(--shell-on-accent);
+  --brand-ember-hover: color-mix(
+    in srgb,
+    var(--shell-accent) 78%,
+    var(--shell-green)
+  );
+  color: var(--t1);
+  font:
+    400 0.938rem/1.5 var(--font-geist-sans),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  .adm-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    align-content: center;
+    column-gap: 0.22em;
+    min-height: 115px;
+    margin-bottom: 24px;
+    padding-right: 145px;
+    background: url(/nutrigain/gym.webp) right 2% center / auto 110px no-repeat;
+    font: 460 clamp(3rem, 5vw, 4.25rem)/1.06 var(--brand-serif);
+    letter-spacing: -0.05em;
+  }
+  .adm-crumb,
+  .adm-h1 {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-transform: none;
+    margin: 0;
+  }
+  .adm-h1 {
+    position: relative;
+    font-style: italic;
+    color: var(--shell-green);
+  }
+  /* The HeroArt underline, sized to the existing workspace title. */
+  .adm-h1::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.13em;
+    aspect-ratio: 245/18;
+    background: var(--shell-orange);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 18'%3E%3Cpath d='M2 15Q84 -6 229 5L244 10Q126 2 6 18Z'/%3E%3C/svg%3E")
+      center/100% 100%;
+  }
+  .adm-sub {
+    flex-basis: 100%;
+    margin-top: 16px;
+    font:
+      400 0.938rem/1.5 var(--font-geist-sans),
+      sans-serif;
+    letter-spacing: normal;
+  }
+  .adm-toolbar {
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .adm-search {
+    max-width: 480px;
+  }
+  .adm-search input,
+  .adm-in {
+    height: 48px;
+    border-radius: 13px;
+    font-size: 1rem;
+    background: var(--card);
+  }
+  .adm-search input {
+    padding-inline: 40px;
+  }
+  .adm-search > svg {
+    left: 14px;
+  }
+  .adm-search-x {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+  }
+  .adm-search input:focus,
+  .adm-in:focus {
+    border-color: var(--shell-green);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--shell-green) 16%, transparent);
+  }
+  .adm-toolbar-count,
+  .adm-lbl,
+  th,
+  .adm-day-h span {
+    font:
+      500 0.875rem/1.4 var(--font-geist-sans),
+      sans-serif;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .adm-btn,
+  .adm-ghost,
+  .adm-icon,
+  .adm-check {
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 550;
+  }
+  .adm-btn,
+  .adm-form .adm-ghost {
+    height: 50px;
+    padding-inline: 22px;
+  }
+  .adm-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .adm-icon.danger {
+    color: var(--red);
+  }
+  button:focus-visible,
+  .adm-check:has(:focus-visible) {
+    outline: 2px solid var(--shell-green);
+    outline-offset: 2px;
+  }
+  --gym-tint: color-mix(in srgb, var(--shell-green) 12%, var(--card));
+  .adm-sec {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .adm-sec > div {
+    flex: 1 1 340px;
+  }
+  .adm-sec h2 {
+    font: 500 2rem/1.1 var(--brand-serif);
+    letter-spacing: -0.04em;
+  }
+  .adm-sec p {
+    font-size: 0.9rem;
+    margin-top: 6px;
+    max-width: 64ch;
+  }
+  .adm-card,
+  .adm-eg,
+  .adm-empty {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+  }
+  .adm-card {
+    padding: clamp(14px, 2.1cqi, 26px) !important;
+    min-width: 0;
+  }
+  .adm-form h3,
+  .adm-eg-h h4,
+  .adm-card:not(.adm-form) h3 {
+    font: 500 1.55rem/1.15 var(--brand-serif) !important;
+    letter-spacing: -0.03em !important;
+  }
+  /* Template metadata is styled inline in the shared workspace. */
+  .adm-card h3 + span {
+    color: var(--shell-green) !important;
+    background: var(--gym-tint) !important;
+    font: 550 0.8rem/1.4 var(--font-geist-sans) !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    border-radius: 99px !important;
+  }
+  .adm-card p {
+    font-size: 0.9rem !important;
+  }
+  .adm-days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .adm-day {
+    padding: 8px;
+    background: var(--shell-bg);
+  }
+  .adm-day-h span {
+    color: var(--t2);
+    font-weight: 600;
+  }
+  .adm-day-chip,
+  .adm-day-rest {
+    font-size: 0.8125rem;
+    padding: 5px 7px;
+  }
+  .adm-day-chip,
+  .adm-check.on,
+  .adm-type.compound {
+    background: var(--gym-tint);
+    color: var(--shell-green);
+  }
+  .adm-day-chip:last-child {
+    margin: 0;
+  }
+  .adm-check {
+    border-radius: 10px;
+    gap: 6px;
+  }
+  .adm-day .adm-check {
+    padding: 8px 5px !important;
+    font-size: 0.8125rem !important;
+  }
+  .adm-check input {
+    accent-color: var(--shell-green);
+    flex: none;
+  }
+  .adm-dd {
+    overscroll-behavior: contain;
+  }
+  .adm-dd button:focus-visible {
+    outline-offset: -3px;
+  }
+  .adm-toolbar ~ .grid {
+    align-items: start;
+  }
+  .adm-eg-h {
+    padding: 16px 18px;
+  }
+  .adm-eg-h .count,
+  .adm-type {
+    font: 550 0.75rem/1.5 var(--font-geist-sans);
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+  .adm-type.compound i {
+    background: currentColor;
+  }
+  .adm-eg h5 {
+    font-size: 0.9375rem !important;
+  }
+  table {
+    font-size: 0.9rem;
+  }
+  th,
+  td {
+    padding: 11px clamp(10px, 1.35cqi, 18px);
+  }
+  td:not(:first-child) {
+    width: 1%;
+    white-space: nowrap;
+  }
+  .adm-empty {
+    padding: 36px 16px;
+    text-align: center;
+  }
+  .adm-form {
+    scroll-margin: 24px;
+  }
+  .adm-lbl {
+    color: var(--t1);
+  }
+  select.adm-in {
+    appearance: auto;
+  }
+  .adm-check.on {
+    border-color: var(--shell-green);
+  }
+  .adm-notice {
+    border-radius: 13px;
+    font-size: 0.9375rem;
+  }
+  .adm-notice.ok {
+    background: var(--sunken);
+    border-color: var(--line);
+  }
+}
+
+.admin-gym .m-sk-page.brand-page {
+  --sk-card: var(--shell-raised);
+  --sk-line: var(--shell-line);
+  --sk-bar: var(--shell-line);
+  --sk-bg: var(--shell-sunken);
+  .m-sk-head {
+    min-height: 115px;
+    border: 0;
+  }
+  .m-sk-head-l {
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-sk-head-l > * {
+    max-width: 100%;
+  }
+  .m-sk-card {
+    border-radius: 22px;
+  }
+  .m-sk-card,
+  .m-sk-tbl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-sk {
+    max-width: 100%;
+  }
+  /* Use the first two summary blocks for template previews. */
+  > .grid {
+    grid-template-columns: minmax(0, 1fr);
+    .m-sk-card {
+      gap: 0;
+    }
+    .m-sk-card:nth-child(n + 3) {
+      display: none;
+    }
+    .m-sk:last-child {
+      height: 72px !important;
+      width: 100% !important;
+      border-radius: 12px !important;
+    }
+  }
+  .m-sk-trow {
+    min-height: 58px;
+  }
+}
+/* Keep all seven days in order when the sidebar narrows the workspace. */
+@container (max-width: 1150px) {
+  .admin-gym .adm.brand-page .adm-form {
+    .adm-days {
+      grid-template-columns: 1fr;
+    }
+    .adm-day > div:last-child {
+      flex-flow: row wrap !important;
+    }
+    .adm-day .adm-check {
+      padding-inline: 10px !important;
+    }
+  }
+}
+@container (max-width: 950px) {
+  .admin-gym .adm.brand-page {
+    .adm-toolbar ~ .grid,
+    .adm-days {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .adm-card:not(.adm-form) .adm-day {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .adm-day-h {
+      min-width: 42px;
+    }
+    .adm-card:not(.adm-form) :is(.adm-day-h, .adm-day-chip) {
+      margin: 0;
+    }
+  }
+}
+@container (max-width: 660px) {
+  .admin-gym .adm.brand-page {
+    padding-top: 22px;
+    .adm-head {
+      background: none;
+      padding-right: 0;
+      min-height: 0;
+    }
+    .adm-toolbar {
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .adm-search {
+      flex-basis: 100%;
+      max-width: none;
+    }
+    .adm-toolbar-count {
+      font-size: 0.8125rem;
+    }
+    .adm-sec .adm-btn {
+      width: 100%;
+    }
+    .adm-form > .mt-6 {
+      flex-direction: column-reverse;
+    }
+  }
+  .admin-gym .m-sk-page.brand-page {
+    padding-top: 22px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-gym .adm {
+    .adm-head,
+    #templates,
+    #templates + div,
+    .adm-sec + .adm-toolbar,
+    .adm-sec:has(+ .adm-toolbar) {
+      animation: gym-admin-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    #templates {
+      animation-delay: 0.08s;
+    }
+    #templates + div {
+      animation-delay: 0.14s;
+    }
+    .adm-sec + .adm-toolbar,
+    .adm-sec:has(+ .adm-toolbar) {
+      animation-delay: 0.2s;
+    }
+    .adm-h1::after {
+      animation: gym-admin-draw 0.46s ease-in-out 0.24s backwards;
+    }
+    button {
+      transition:
+        translate 0.18s,
+        background-color 0.18s,
+        color 0.18s;
+    }
+    @media (hover: hover) {
+      button:enabled:hover {
+        translate: 0 -2px;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-gym :is(.adm, .m-sk-page) * {
+    transition: none;
+    animation: none;
+  }
+}
+@keyframes gym-admin-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes gym-admin-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

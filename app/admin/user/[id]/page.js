@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { AdminUserSkeleton } from "@/components/skeletons/AdminSkeleton";
+import AdminUserLoading from "./loading";
 import { useRouter, useParams } from "next/navigation";
 
 import {
@@ -19,7 +19,7 @@ import {
 } from "recharts";
 import "./member.css";
 
-/* Meridian stroke icons */
+/* stroke icons */
 const I = {
   calendar: (
     <svg
@@ -56,55 +56,6 @@ const I = {
       <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
     </svg>
   ),
-  bolt: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
-    </svg>
-  ),
-  dumbbell: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-    </svg>
-  ),
-  arrow: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m12 19-7-7 7-7" />
-      <path d="M19 12H5" />
-    </svg>
-  ),
   note: (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -124,7 +75,7 @@ const I = {
   ),
 };
 
-/* Meridian theme-aware chart chrome (resolved client-side only) */
+/* theme-aware chart chrome (resolved client-side only) */
 const useChartChrome = () => {
   const [dark, setDark] = useState(false);
   useEffect(() => {
@@ -139,17 +90,16 @@ const useChartChrome = () => {
     return () => mo.disconnect();
   }, []);
   return {
-    grid: dark ? "#262626" : "#ebebeb",
-    axis: dark ? "#333333" : "#d4d4d4",
-    tick: dark ? "#8f8f8f" : "#8f8f8f",
-    tooltipBg: dark ? "#111111" : "#ffffff",
-    tooltipBorder: dark ? "#262626" : "#ebebeb",
-    tooltipText: dark ? "#ededed" : "#171717",
-    /* Data illustration only: ink primary line, then the accent family. */
-    cal: dark ? "#ededed" : "#171717",
-    pro: dark ? "#a78bfa" : "#7928ca",
-    car: dark ? "#f5a623" : "#f5a623",
-    fat: dark ? "#3291ff" : "#0070f3",
+    grid: dark ? "#37483d" : "#dfe2d7",
+    axis: dark ? "#37483d" : "#dfe2d7",
+    tick: dark ? "#becabd" : "#535e53",
+    tooltipBg: dark ? "#19271f" : "#fffef9",
+    tooltipBorder: dark ? "#37483d" : "#dfe2d7",
+    tooltipText: dark ? "#faf7ec" : "#172c22",
+    cal: dark ? "#b8e5b6" : "#133d2d",
+    pro: dark ? "#a3d9aa" : "#28623e",
+    car: "#f88a38",
+    fat: dark ? "#c7d975" : "#869c42",
   };
 };
 
@@ -214,7 +164,7 @@ export default function UserDetailPage() {
   };
 
   if (loading) {
-    return <AdminUserSkeleton />;
+    return <AdminUserLoading />;
   }
 
   if (!userData) {
@@ -222,52 +172,38 @@ export default function UserDetailPage() {
   }
 
   return (
-    <>
-      <div className="adm brand-page ng-container py-8">
-        {/* User info card */}
-        <div className="adm-card adm-form" style={{ marginBottom: 28 }}>
-          <div className="flex items-center gap-5">
-            <div className="adm-ava">
+    <div className="admin-member">
+      <div className="member-page">
+        <header>
+          <div className="member-id">
+            <div className="adm-ava" aria-hidden="true">
               {userData.name.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <h1 className="adm-h1" style={{ fontSize: 22 }}>
-                {userData.name}
-              </h1>
+              <h1>{userData.name}</h1>
               <p className="adm-sub">{userData.email}</p>
-              <p className="adm-log-sub" style={{ marginTop: 6 }}>
+              <p className="adm-log-sub">
                 Member since {new Date(userData.createdAt).toLocaleDateString()}
               </p>
             </div>
           </div>
-        </div>
+          <div className="member-activity">
+            <div className="adm-stat">
+              <div className="adm-stat-lbl">{I.calendar} Days logged</div>
+              <b>{stats.totalDaysLogged}</b>
+            </div>
+            <div className="adm-stat">
+              <div className="adm-stat-lbl">{I.flame} Current streak</div>
+              <b>{stats.currentStreak}</b>
+              <small>Longest: {stats.longestStreak} days</small>
+            </div>
+          </div>
+        </header>
 
-        {/* Statistics grid */}
-        <div className="adm-grid" style={{ marginBottom: 28 }}>
-          <div className="adm-stat">
-            <div className="adm-stat-lbl">{I.calendar} Days logged</div>
-            <b>{stats.totalDaysLogged}</b>
-          </div>
-          <div className="adm-stat">
-            <div className="adm-stat-lbl">{I.flame} Current streak</div>
-            <b>{stats.currentStreak}</b>
-            <small>Longest: {stats.longestStreak} days</small>
-          </div>
-          <div className="adm-stat">
-            <div className="adm-stat-lbl">{I.bolt} Avg calories</div>
-            <b>{stats.averageCalories}</b>
-            <small>per day</small>
-          </div>
-          <div className="adm-stat">
-            <div className="adm-stat-lbl">{I.dumbbell} Avg protein</div>
-            <b>{stats.averageProtein}g</b>
-            <small>per day</small>
-          </div>
-        </div>
-
-        {/* Average daily macros */}
-        <div className="adm-card adm-sec" style={{ marginBottom: 28 }}>
-          <h3>Average daily macros</h3>
+        <section className="member-panel">
+          <h2>
+            Average daily <em>macros</em>
+          </h2>
           <div className="adm-m4">
             <div className="adm-metric">
               <span>Calories</span>
@@ -286,11 +222,10 @@ export default function UserDetailPage() {
               <b className="fat">{stats.averageFats}g</b>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Training split & goals */}
-        <div className="adm-card adm-sec" style={{ marginBottom: 28 }}>
-          <h3>Training split &amp; goals</h3>
+        <section className="member-panel">
+          <h2>Training split &amp; goals</h2>
           <div className="adm-m4">
             <div className="adm-metric">
               <span>Active split</span>
@@ -321,26 +256,26 @@ export default function UserDetailPage() {
             </div>
           </div>
           {activeSplit && (
-            <p className="adm-sub" style={{ marginTop: 10 }}>
-              {Object.entries(activeSplit.days)
-                .map(
-                  ([day, groups]) =>
-                    `${day}: ${groups.length === 1 && groups[0] === "Rest Day" ? "Rest" : groups.join(" / ")}`,
-                )
-                .join(" · ")}
-            </p>
+            <ul className="member-week">
+              {Object.entries(activeSplit.days).map(([day, groups]) => (
+                <li key={day}>
+                  <strong>{day}</strong>
+                  {groups.length === 1 && groups[0] === "Rest Day"
+                    ? "Rest"
+                    : groups.join(" / ")}
+                </li>
+              ))}
+            </ul>
           )}
-        </div>
+        </section>
 
-        {/* Charts */}
         {dailyLogs.length > 0 && (
-          <div
-            className="grid grid-cols-1 lg:grid-cols-2 gap-6"
-            style={{ marginBottom: 28 }}
-          >
+          <div className="member-charts">
             {/* Calories chart */}
-            <div className="adm-card adm-sec">
-              <h3>Calorie trend (30 days)</h3>
+            <div className="member-panel">
+              <h2>
+                Calorie trend <small>30 days</small>
+              </h2>
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={getChartData()}>
                   <CartesianGrid
@@ -350,28 +285,35 @@ export default function UserDetailPage() {
                   />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 10, fill: chrome.tick }}
+                    tick={{ fontSize: 11, fill: chrome.tick }}
                     stroke={chrome.axis}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: chrome.tick }}
+                    tick={{ fontSize: 11, fill: chrome.tick }}
                     stroke={chrome.axis}
                     tickLine={false}
                     axisLine={false}
                     width={40}
                   />
                   <Tooltip
+                    cursor={{
+                      stroke: chrome.grid,
+                      fill: chrome.grid,
+                      fillOpacity: 0.45,
+                    }}
+                    itemStyle={{ color: chrome.tooltipText }}
                     contentStyle={{
                       backgroundColor: chrome.tooltipBg,
                       borderColor: chrome.tooltipBorder,
                       color: chrome.tooltipText,
-                      borderRadius: 6,
+                      borderRadius: 12,
                       fontSize: 12,
                       fontWeight: 400,
                     }}
                   />
                   <Line
+                    isAnimationActive={false}
                     type="monotone"
                     dataKey="calories"
                     stroke={chrome.cal}
@@ -384,10 +326,12 @@ export default function UserDetailPage() {
             </div>
 
             {/* Macros chart */}
-            <div className="adm-card adm-sec">
-              <h3>Macros distribution (30 days)</h3>
+            <div className="member-panel">
+              <h2>
+                Macro distribution <small>30 days</small>
+              </h2>
               <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={getChartData()}>
+                <BarChart data={getChartData()} barGap={0} barCategoryGap="14%">
                   <CartesianGrid
                     strokeDasharray="3 3"
                     stroke={chrome.grid}
@@ -395,39 +339,56 @@ export default function UserDetailPage() {
                   />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 10, fill: chrome.tick }}
+                    tick={{ fontSize: 11, fill: chrome.tick }}
                     stroke={chrome.axis}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: chrome.tick }}
+                    tick={{ fontSize: 11, fill: chrome.tick }}
                     stroke={chrome.axis}
                     tickLine={false}
                     axisLine={false}
                     width={40}
                   />
                   <Tooltip
+                    cursor={{
+                      stroke: chrome.grid,
+                      fill: chrome.grid,
+                      fillOpacity: 0.45,
+                    }}
+                    itemStyle={{ color: chrome.tooltipText }}
                     contentStyle={{
                       backgroundColor: chrome.tooltipBg,
                       borderColor: chrome.tooltipBorder,
                       color: chrome.tooltipText,
-                      borderRadius: 6,
+                      borderRadius: 12,
                       fontSize: 12,
                       fontWeight: 400,
                     }}
                   />
-                  <Legend wrapperStyle={{ paddingTop: 14, fontSize: 12 }} />
+                  <Legend
+                    iconType="circle"
+                    iconSize={9}
+                    wrapperStyle={{ paddingTop: 14, fontSize: 12 }}
+                  />
                   <Bar
+                    isAnimationActive={false}
                     dataKey="protein"
                     fill={chrome.pro}
                     radius={[2, 2, 0, 0]}
                   />
                   <Bar
+                    isAnimationActive={false}
                     dataKey="carbs"
                     fill={chrome.car}
                     radius={[2, 2, 0, 0]}
                   />
-                  <Bar dataKey="fats" fill={chrome.fat} radius={[2, 2, 0, 0]} />
+                  <Bar
+                    isAnimationActive={false}
+                    dataKey="fats"
+                    fill={chrome.fat}
+                    radius={[2, 2, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -435,8 +396,8 @@ export default function UserDetailPage() {
         )}
 
         {/* Daily logs history */}
-        <div className="adm-card adm-sec">
-          <h3>Daily logs history</h3>
+        <div className="member-panel">
+          <h2>Daily logs</h2>
 
           {dailyLogs.length === 0 ? (
             <div className="adm-empty">{I.note} No logs yet for this user.</div>
@@ -459,7 +420,7 @@ export default function UserDetailPage() {
                   }}
                   aria-expanded={selectedLog?._id === log._id}
                 >
-                  <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                  <div className="member-summary">
                     <div>
                       <p className="adm-log-date">
                         {new Date(log.date).toLocaleDateString("en-US", {
@@ -470,16 +431,17 @@ export default function UserDetailPage() {
                         })}
                       </p>
                       <p className="adm-log-sub">
-                        {log.meals.length} meals logged
+                        {log.meals.length}{" "}
+                        {log.meals.length === 1 ? "meal" : "meals"} logged
                       </p>
                     </div>
                     <div className="adm-log-grid">
                       <div>
-                        <span>Cals</span>
+                        <span>Calories</span>
                         <b className="cal">{log.totalMacros?.calories || 0}</b>
                       </div>
                       <div>
-                        <span>Pro</span>
+                        <span>Protein</span>
                         <b className="pro">{log.totalMacros?.protein || 0}g</b>
                       </div>
                       <div>
@@ -495,23 +457,8 @@ export default function UserDetailPage() {
 
                   {/* Expanded meal details */}
                   {selectedLog?._id === log._id && (
-                    <div
-                      className="mt-5 pt-5"
-                      style={{ borderTop: "1px solid var(--line)" }}
-                    >
-                      <h4
-                        style={{
-                          fontFamily: "var(--font-mono)",
-                          fontSize: 11,
-                          fontWeight: 500,
-                          letterSpacing: ".06em",
-                          textTransform: "uppercase",
-                          color: "var(--t3)",
-                          margin: "0 0 12px",
-                        }}
-                      >
-                        Meals breakdown
-                      </h4>
+                    <div className="member-breakdown">
+                      <h3>Meal breakdown</h3>
                       <div>
                         {log.meals.map((mealEntry, idx) => (
                           <div key={idx} className="adm-meal">
@@ -550,6 +497,6 @@ export default function UserDetailPage() {
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import "./member.css";
 import { AdminUserSkeleton } from "@/components/skeletons/AdminSkeleton";
 
 /**
@@ -8,5 +9,9 @@ import { AdminUserSkeleton } from "@/components/skeletons/AdminSkeleton";
  * reader is not about to get.
  */
 export default function AdminUserLoading() {
-  return <AdminUserSkeleton />;
+  return (
+    <div className="admin-member">
+      <AdminUserSkeleton />
+    </div>
+  );
 }

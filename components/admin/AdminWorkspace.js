@@ -14,6 +14,15 @@ import {
 import { MUSCLE_GROUP_OPTIONS, WEEKDAYS } from "@/lib/constants";
 import "@/app/admin/admin.css";
 
+function scrollToEditor(target) {
+  target?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+    block: "center",
+  });
+}
+
 /** One blank field per tracked nutrient — an admin fills only what a source reported. */
 const emptyMicroValues = () =>
   Object.fromEntries(MICRO_KEYS.map((key) => [key, ""]));
@@ -474,7 +483,7 @@ export default function AdminWorkspace({ section = "meals" }) {
        there instead of at the top of a long form. */
     setTimeout(() => {
       const target = focusMicros ? microsRef.current : mealFormRef.current;
-      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      scrollToEditor(target);
       if (focusMicros) {
         microsRef.current?.querySelector('input[type="number"]')?.focus();
       }
@@ -557,10 +566,7 @@ export default function AdminWorkspace({ section = "meals" }) {
 
     // Scroll to the form once it renders
     setTimeout(() => {
-      exerciseFormRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+      scrollToEditor(exerciseFormRef.current);
     }, 100);
   };
 

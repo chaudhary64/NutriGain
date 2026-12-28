@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { Underline } from "@/components/landing/HeroArt";
 import SplitManager from "@/components/features/split/SplitManager";
 import { Sk } from "@/components/skeletons/Skeleton";
 import {
@@ -70,6 +71,7 @@ const Icon = ({ d, className = "m-ic", style }) => (
     xmlns="http://www.w3.org/2000/svg"
     className={className}
     style={style}
+    aria-hidden="true"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -82,7 +84,30 @@ const Icon = ({ d, className = "m-ic", style }) => (
 );
 
 const ICONS = {
-  target: (
+  "acc-profile": (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2" />
+    </>
+  ),
+  "acc-training": <path d="M2 10v4m3-8v12m14-12v12m3-8v4M5 12h14" />,
+  "acc-appearance": (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+    </>
+  ),
+  "acc-security": (
+    <path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM9 12l2 2 4-4" />
+  ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+    </>
+  ),
+  moon: <path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" />,
+  "acc-goals": (
     <>
       <circle cx="12" cy="12" r="9" />
       <circle cx="12" cy="12" r="5" />
@@ -678,22 +703,17 @@ export default function AccountPage() {
   return (
     <>
       <ToastHost toasts={toasts} onDismiss={dismissToast} />
-      <div
-        className="mrd acc brand-page ng-container"
-        style={{ padding: "32px var(--layout-gutter) 56px" }}
-      >
-        {/* Page header — same title block as the rest of the app */}
-        <div className="m-in" style={{ marginBottom: 28 }}>
-          <p className="g-eyebrow" style={{ margin: "0 0 8px" }}>
-            Account · Profile &amp; settings
-          </p>
-          <h1 className="m-h1" style={{ margin: 0 }}>
-            Account
+      <div className="mrd acc ng-container">
+        <header className="acc-mast">
+          <p>Profile · Settings</p>
+          <h1>
+            Your{" "}
+            <em>
+              account
+              <Underline />
+            </em>
           </h1>
-          <div className="m-sub">
-            Your identity, training split, goals, and security in one place.
-          </div>
-        </div>
+        </header>
 
         <div className="acc-layout">
           {/* Section rail — the page's own map, sticky while you read. */}
@@ -710,6 +730,7 @@ export default function AccountPage() {
                     }
                     aria-current={activeSection === s.id ? "true" : undefined}
                   >
+                    <Icon d={ICONS[s.id]} />
                     {s.label}
                   </a>
                 </li>
@@ -728,7 +749,7 @@ export default function AccountPage() {
                 <div>
                   <h2 id="acc-profile-h">Profile</h2>
                   <p className="acc-sec-sub">
-                    The measurements your daily targets are calculated from.
+                    Your body details help us suggest daily goals.
                   </p>
                 </div>
               </div>
@@ -751,11 +772,6 @@ export default function AccountPage() {
                       <button
                         onClick={startEditProfile}
                         className="m-btn m-btn-ghost"
-                        style={{
-                          padding: "5px 10px",
-                          fontSize: "var(--acc-small)",
-                          gap: 6,
-                        }}
                       >
                         <Icon d={ICONS.pencil} className="w-3.5 h-3.5" />
                         Edit body details
@@ -993,9 +1009,8 @@ export default function AccountPage() {
                         </div>
                         {!profileReady && (
                           <p className="m-crumb" style={{ marginTop: 10 }}>
-                            Complete every field — including current weight — to
-                            save. Weight also seeds today&apos;s entry on the
-                            Progress weight chart.
+                            Fill in all required fields to save. Your current
+                            weight also updates today&apos;s entry on Progress.
                           </p>
                         )}
                       </>
@@ -1101,8 +1116,7 @@ export default function AccountPage() {
                       ) : null}
                       {!profile && (
                         <p className="acc-dossier-fine">
-                          You skipped setup — add your body details to unlock
-                          TDEE-based goal suggestions.
+                          Add your body details to see suggested daily goals.
                         </p>
                       )}
                     </>
@@ -1132,8 +1146,7 @@ export default function AccountPage() {
                 <div>
                   <h2 id="acc-goals-h">Daily goals</h2>
                   <p className="acc-sec-sub">
-                    The targets every meter measures against — on Today, Meal,
-                    and Progress.
+                    These targets apply to Today, Meal and Progress.
                   </p>
                 </div>
                 <div className="acc-sec-acts">
@@ -1309,32 +1322,30 @@ export default function AccountPage() {
                 <div>
                   <h2 id="acc-appearance-h">Appearance</h2>
                   <p className="acc-sec-sub">
-                    Light or dark, on every device you sign in on.
+                    Choose a theme for all your devices.
                   </p>
                 </div>
                 <div className="acc-sec-acts">
                   <div
                     className="acc-seg"
-                    role="radiogroup"
+                    role="group"
                     aria-label="Color theme"
                   >
                     <button
                       type="button"
-                      role="radio"
-                      aria-checked={theme === "light"}
+                      aria-pressed={theme === "light"}
                       className={theme === "light" ? "on" : ""}
                       onClick={() => setTheme("light")}
                     >
-                      Light
+                      <Icon d={ICONS.sun} /> Light
                     </button>
                     <button
                       type="button"
-                      role="radio"
-                      aria-checked={theme === "dark"}
+                      aria-pressed={theme === "dark"}
                       className={theme === "dark" ? "on" : ""}
                       onClick={() => setTheme("dark")}
                     >
-                      Dark
+                      <Icon d={ICONS.moon} /> Dark
                     </button>
                   </div>
                 </div>

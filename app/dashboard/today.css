@@ -1,603 +1,584 @@
-/* Today (/dashboard) — page-local rules for the daily landing surface.
-   Shared primitives (cards, chips, buttons) live in app/meridian.css. */
-
-.today {
-  color: var(--t1);
+/* Today and its loading boundary share the same content-width breakpoints. */
+.sb-main:has(> .today, > .m-sk-page .td-shell) {
+  --td-paper: #fcf9f0;
+  --td-panel: #fffef9;
+  --td-ink: #172c22;
+  --td-muted: #535e53;
+  --td-line: #dfe2d7;
+  --td-track: #e7ebdf;
+  --td-green: #28623e;
+  --td-pine: #133d2d;
+  --td-hover: #285c40;
+  --td-on: #fffef9;
+  --td-soft: #eef4e6;
+  --td-orange: #f88a38;
+  --td-over: #ae3926;
 }
-/* Masthead — date, title, one sentence of state, one action. */
-.td-mast {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
+html[data-theme="dark"] .sb-main:has(> .today, > .m-sk-page .td-shell) {
+  --td-paper: #101b16;
+  --td-panel: #19271f;
+  --td-ink: #faf7ec;
+  --td-muted: #becabd;
+  --td-line: #37483d;
+  --td-track: #394c40;
+  --td-green: #a3d9aa;
+  --td-pine: #b8e5b6;
+  --td-hover: #d3f5c7;
+  --td-on: #12291b;
+  --td-soft: #243a2a;
+  --td-over: #ff9d87;
 }
-.td-kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-  margin: 0 0 8px;
+.sb-main:has(> .today, > .m-sk-page .td-shell) {
+  background: var(--td-paper);
 }
-.td-sub {
-  margin: 8px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--t2);
+.today.ng-container,
+.m-sk-page:has(.td-shell) {
+  padding: 36px clamp(16px, 3vw, 48px) 48px;
+  max-width: 1320px;
+  background: var(--td-paper);
 }
-.td-acts {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex-wrap: wrap;
-}
-
-/* The budget band: the day's remaining allowance, read as a ledger of
-   what is still available rather than a score of what was spent. */
-.td-budget {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-}
-.td-cell {
-  padding: 16px 18px 18px;
-  min-width: 0;
-  border-left: 1px solid var(--line);
-}
-.td-cell:first-child {
-  border-left: 0;
-}
-.td-cell-k {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--t3);
-}
-.td-figure {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-top: 8px;
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--t1);
+.today,
+.td-shell {
+  container-type: inline-size;
+  color: var(--td-ink);
+  font:
+    400 0.938rem/1.5 var(--font-geist-sans),
+    sans-serif;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
-.td-figure small {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-}
-.td-figure.over {
-  color: var(--red);
-}
-.td-cell .td-macro {
-  font-size: 24px;
-  margin-top: 9px;
-}
-.td-note {
-  margin: 9px 0 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--t3);
-  font-variant-numeric: tabular-nums;
-}
-.td-note b {
-  font-weight: 500;
-  color: var(--t1);
-}
-/* Day track — consumed in ink, the rest as track, so the gap is the point. */
-.td-day {
-  margin-top: 14px;
-  height: 8px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--track);
-}
-.td-day i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--t1);
-  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.td-track {
-  height: 4px;
-  margin-top: 11px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--track);
-}
-.td-track i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--t2);
-  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.td-track i.over {
-  background: var(--red) !important;
-}
-@media (max-width: 940px) {
-  .td-budget {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .td-cell:nth-child(3) {
-    border-left: 0;
-  }
-  .td-cell:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
-  }
-}
-/* On a phone the band becomes four compact rows — label left, remaining
-   right, bar beneath — instead of four stacked cards. */
-@media (max-width: 560px) {
-  .td-budget {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .td-cell {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 12px;
-    border-left: 0;
-    padding: 12px 16px;
-  }
-  .td-cell + .td-cell {
-    border-top: 1px solid var(--line);
-  }
-  .td-cell-k {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .td-figure {
-    grid-column: 2;
-    grid-row: 1;
-    margin-top: 0;
-    font-size: 22px;
-  }
-  .td-figure.td-macro {
-    margin-top: 0;
-  }
-  .td-track,
-  .td-day {
-    grid-column: 1/-1;
-    grid-row: 2;
-    margin-top: 9px;
-  }
-  .td-note {
-    grid-column: 1/-1;
-    grid-row: 3;
-    margin-top: 7px;
-  }
-  .td-pend {
-    grid-column: 2;
-    grid-row: 1;
-    margin-top: 0;
-  }
-}
-
-/* Meal slots — one row per slot, always all of them, so the shape of the
-   day is visible before anything is logged. The macro column sits between
-   the name and the slot total so the width carries reading, not air. */
-.td-slot {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) auto;
-  gap: 4px 14px;
-  align-items: start;
-  padding: 13px 18px;
-  border-top: 1px solid var(--line);
-}
-.td-slot:first-child {
-  border-top: 0;
-}
-.td-slot-k {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--t3);
-  padding-top: 3px;
-  white-space: nowrap;
-}
-.td-slot.next .td-slot-k {
-  color: var(--t1);
-}
-/* The open slot is marked with a dot, so the row keeps one line and the
-   marker costs no height. */
-.td-slot.next .td-slot-k::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--t1);
-  margin-right: 6px;
-  vertical-align: 1px;
-}
-/* The dot is decoration; the words carry the state for screen readers. */
-.td-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-.td-slot-list {
-  min-width: 0;
-  display: grid;
-  gap: 7px;
-}
-.td-entry {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--t1);
-  min-width: 0;
-}
-.td-entry span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.td-entry-m {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--t3);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.td-slot-none {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--t3);
-  padding-top: 2px;
-}
-.td-slot-end {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 18px;
-  padding-top: 2px;
-}
-.td-slot-kcal {
-  font-size: 13px;
-  font-weight: 500;
-  text-align: right;
-  color: var(--t1);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.td-slot-kcal u {
-  text-decoration: none;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--t3);
-  margin-left: 3px;
-}
-.td-slot-kcal.is-empty {
-  color: var(--faint);
-}
-.td-slot-log {
-  font-size: 12px;
-  font-weight: 500;
-  text-align: right;
-  color: var(--t1);
-  text-decoration: none;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 1px;
-  justify-self: end;
-  white-space: nowrap;
-}
-.td-slot-log:hover {
-  border-color: var(--t1);
-}
-.td-slot-log:focus-visible {
-  outline: 2px solid var(--t1);
-  outline-offset: 2px;
-}
-@media (max-width: 560px) {
-  .td-slot {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 5px 12px;
-  }
-  .td-slot-k {
-    grid-column: 1;
-    grid-row: 1;
-    padding-top: 0;
-  }
-  .td-slot-end {
-    grid-column: 2;
-    grid-row: 1;
-    padding-top: 0;
-  }
-  .td-slot-list {
-    grid-column: 1/-1;
-    grid-row: 2;
-    padding-top: 3px;
-  }
-  .td-entry-m {
-    display: none;
-  }
-}
-
-/* Training band — the plan on the left, the action on the right, always
-   on one line so a rest day does not leave a hole. */
-.td-train {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 15px 18px;
-}
-.td-train-plan {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-.td-group {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--t1);
-  letter-spacing: -0.01em;
-}
-.td-group + .td-group::before {
-  content: "/";
-  margin-right: 8px;
-  color: var(--faint);
-  font-weight: 400;
-}
-.td-train-note {
-  font-size: 13px;
-  color: var(--t3);
-}
-.td-train-end {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.td-status {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t3);
-  font-variant-numeric: tabular-nums;
-}
-.td-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--t3);
-  flex: none;
-}
-.td-dot.done {
-  background: var(--green);
-}
-.td-dot.part {
-  background: var(--car);
-}
-@media (max-width: 560px) {
-  .td-train {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .td-train-end {
-    width: 100%;
-    justify-content: space-between;
-  }
-}
-
-/* Failure + loading states: never assert a number we do not have. */
-.td-pend {
-  display: block;
-  width: 84px;
-  height: 26px;
-  border-radius: 4px;
-  background: var(--track);
-  margin-top: 10px;
-}
-.td-pend.tall {
-  height: 34px;
-}
+.td-mast,
+.td-head,
+.td-slot-end,
+.td-status,
 .td-stale {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 14px 18px;
-  border-top: 1px solid var(--line);
-  font-size: 12.5px;
-  color: var(--t2);
 }
-.td-stale:first-of-type {
-  border-top: 0;
+.td-mast {
+  margin-bottom: 26px;
 }
+.td-kicker {
+  font-weight: 550;
+  font-size: 0.875rem;
+}
+.today h1 {
+  position: relative;
+  width: fit-content;
+  font: italic 460 clamp(3.4rem, 6cqi, 4.25rem)/1 var(--brand-serif);
+  color: var(--td-green);
+  letter-spacing: -0.05em;
+  margin: 10px 0 14px;
+}
+.today h1 svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  color: var(--td-orange);
+}
+.td-sub,
+.td-total,
+.td-note,
+.td-slot-none,
+.td-entry-m,
+.td-train-note,
+.td-status,
+.td-foot,
+.td-figure small,
+.td-slot-kcal u {
+  color: var(--td-muted);
+}
+.td-button,
+.td-slot-log,
 .td-stale button {
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--t1);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 6px 12px;
-  cursor: pointer;
-}
-.td-stale button:hover:not(:disabled) {
-  background: var(--sunken);
-}
-.td-stale button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-.td-stale button:focus-visible {
-  outline: 2px solid var(--t1);
-  outline-offset: 2px;
-}
-.td-foot {
-  margin: 18px 0 0;
-  font-size: 12px;
-  color: var(--t3);
-}
-.td-foot a {
-  color: var(--t2);
-  text-decoration: none;
-  border-bottom: 1px solid var(--line);
-}
-.td-foot a:hover {
-  color: var(--t1);
-  border-color: var(--t1);
-}
-
-/* ==========================================================================
-   Brand pass — Today-specific accents on top of the shared .brand-page skin.
-
-   The token aliasing, paper ground, serif titles and ember primary live in
-   app/meridian.css, so every migrated page gets the same base. What stays
-   here is what only this page owns: the macro meter colours, the next-slot
-   marker, the slot buttons and the training status dots.
-   ========================================================================== */
-
-/* Page-local sizing on top of the shared .brand-page skin (meridian.css):
-   the Today title is one step larger than the other pages and the card
-   headings sit at 17px, where the generic Meridian header is 13px. */
-.today .m-card-h :is(h2, h3) {
-  font-size: 1.0625rem;
-}
-
-/* Macro meters — the landing page's three colours, one per macro. The fill
-   carries identity, the ink numerals keep the reading. Overshoot still wins
-   with the red rule above. */
-.today .td-track[data-tone="protein"] i {
-  background: var(--brand-protein);
-}
-
-.today .td-track[data-tone="carbs"] i {
-  background: var(--brand-carbs);
-}
-
-.today .td-track[data-tone="fats"] i {
-  background: var(--brand-fat);
-}
-
-/* The next open slot — an ember dot and label, the page's second ember note
-   after the action. Text keeps the AA-safe strong value. */
-.today.mrd .td-slot.next .td-slot-k {
-  color: var(--brand-ember-strong);
-}
-
-.today .td-slot.next .td-slot-k::before {
-  background: var(--brand-ember);
-}
-
-/* Log actions were 12px underlined text — under 30px tall and only as wide
-   as the word. A hairline slot button gives them a real target without
-   turning the ledger into a row of filled CTAs. */
-.today .td-slot-log {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  font-weight: 550;
+  cursor: pointer;
+  padding: 0 22px;
+  min-height: 50px;
+}
+.td-primary,
+.td-secondary {
+  color: var(--td-on);
+  background: var(--td-pine);
+}
+.td-primary span {
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1;
+  margin-top: -2px;
+}
+.today :is(a, button):focus-visible {
+  outline: 3px solid var(--td-green);
+  outline-offset: 3px;
+}
+.td-panel {
+  --pad: clamp(16px, 2.2cqi, 28px);
+  min-width: 0;
+  border: 1px solid var(--td-line);
+  background: var(--td-panel);
+  border-radius: 22px;
+  padding-inline: var(--pad);
+}
+.td-head {
+  padding-block: 20px 16px;
+  gap: 6px 12px;
+}
+.td-head h2 {
+  font: 500 1.75rem/1.15 var(--brand-serif);
+  letter-spacing: -0.035em;
+}
+.td-total,
+.td-open,
+.td-foot,
+.td-status,
+.td-slot-none,
+.td-entry,
+.td-slot-kcal {
+  font-size: 0.875rem;
+}
+.td-open,
+.td-foot a {
+  color: var(--td-green);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.td-foot a {
+  text-decoration: underline;
+}
+.td-open {
+  padding-block: 5px;
+}
+.td-budget {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3cqi, 40px);
+  align-items: center;
+  border-top: 1px solid var(--td-line);
+  padding-block: 24px 28px;
+}
+.td-energy {
+  display: flex;
+  align-items: center;
+  gap: 1.5cqi;
+}
+.td-ring {
+  width: clamp(74px, 9cqi, 110px);
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.td-ring > * {
+  grid-area: 1/1;
+}
+.td-ring svg {
+  width: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--td-track);
+  stroke-width: 9;
+}
+.td-ring circle + circle {
+  stroke: var(--td-green);
+}
+.td-ring circle.over {
+  stroke: var(--td-over);
+}
+.td-ring strong {
+  font-size: clamp(0.875rem, 1.6cqi, 1.15rem);
+  max-width: 78%;
+  text-align: center;
+}
+.td-cell-k,
+.td-slot-k {
+  font-weight: 600;
+}
+.td-figure {
+  font-size: clamp(1.65rem, 3cqi, 2.1rem);
+  font-weight: 550;
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+  margin-block: 4px 8px;
+}
+.td-energy .td-figure {
+  font-size: clamp(2rem, 3.5cqi, 2.65rem);
+}
+.td-figure small {
+  font-size: 0.875rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  margin-left: 5px;
+  white-space: nowrap;
+}
+.td-figure.over {
+  color: var(--td-over);
+}
+.td-note,
+.td-entry-m {
+  font-size: 0.8125rem;
+}
+.td-note b {
+  font-weight: 550;
+}
+.td-track {
+  height: 8px;
+  background: var(--td-track);
+  border-radius: 99px;
+  margin-bottom: 8px;
+}
+.td-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--td-green);
+}
+.td-track[data-tone="carbs"] i {
+  background: var(--td-orange);
+}
+.td-track[data-tone="fats"] i {
+  background: #869c42;
+}
+.td-track[data-tone] i.over {
+  background: var(--td-over);
+}
+.td-pend {
+  display: block;
   height: 32px;
-  min-width: 48px;
-  padding: 0 11px;
-  border: 1px solid var(--brand-line);
-  border-radius: var(--ng-r-sm, 6px);
-  background: var(--brand-card);
+  width: 70%;
+  border-radius: 6px;
+  background: var(--td-track);
+  margin: 8px 0 24px;
+}
+
+.td-details {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(295px, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+.td-slot {
+  display: grid;
+  grid-template-columns: 44px 104px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding-block: 15px;
+  border-top: 1px solid var(--td-line);
+}
+.td-art {
+  aspect-ratio: 1;
+  background: url(/nutrigain/spots.webp) 0 0 /200% 200% no-repeat;
+}
+.td-breakfast {
+  background-position: 0 100%;
+}
+.td-lunch {
+  background: url(/nutrigain/bowl.webp) center/contain no-repeat;
+}
+.td-snacks {
+  background-position: 100% 0;
+}
+.td-next {
+  display: block;
+  color: var(--td-green);
+  font-size: 0.75rem;
+}
+.td-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 2px 10px;
+  flex-wrap: wrap;
+}
+.td-entry + .td-entry {
+  margin-top: 6px;
+}
+.td-entry-m {
+  white-space: nowrap;
+}
+.td-slot-kcal {
+  font-weight: 550;
+}
+.td-slot-kcal u {
   text-decoration: none;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+  font-weight: 400;
 }
-
-.today .td-slot-log:hover,
-.today .td-slot-log:focus-visible {
-  background: var(--brand-ember-soft);
-  border-color: var(--brand-ember);
-  color: var(--brand-ember-strong);
+.td-slot-log,
+.td-stale button {
+  border: 1px solid var(--td-line);
+  color: var(--td-green);
+  min-height: 40px;
+  padding-inline: 18px;
+  font-size: 0.875rem;
 }
-
-/* Section links — the landing page's ↗ affordances, warmed on hover. */
-.today .td-open {
-  color: var(--brand-ink);
-  font-weight: 500;
+.next .td-slot-log {
+  background: var(--td-soft);
+  border-color: var(--td-green);
 }
-
-.today .td-open:hover {
-  color: var(--brand-ember-strong);
-  border-color: var(--brand-ember);
+.td-training {
+  background: var(--td-soft);
+  display: flex;
+  flex-direction: column;
 }
-
-/* Training status — lime for logged, ember for partly, as in the landing
-   mock. The dot is a mark; the label next to it still carries the state. */
-.today .td-status {
-  color: var(--brand-muted);
+.td-train,
+.td-train-plan,
+.td-train-end {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
 }
-
-.today .td-dot.done {
-  background: var(--brand-lime);
+.td-train {
+  flex: 1;
+  justify-content: center;
+  padding-bottom: 22px;
 }
-
-.today .td-dot.part {
-  background: var(--brand-ember);
+.td-gym-art {
+  width: 128px;
+  aspect-ratio: 1;
+  background: url(/nutrigain/gym.webp) center/contain no-repeat;
 }
-
-/* The closing note was the quietest line on the page even though it is the
-   only route to Progress. The link now reads as a link. */
-.today .td-foot a {
-  color: var(--brand-ink);
-  font-weight: 500;
-  border-bottom-color: var(--brand-line-strong);
+.td-train-plan {
+  flex-direction: row;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
 }
-
-.today .td-foot a:hover {
-  color: var(--brand-ember-strong);
-  border-color: var(--brand-ember);
+.td-group {
+  font: 500 1.55rem/1.15 var(--brand-serif);
+  letter-spacing: -0.025em;
 }
-
-/* Phones: the masthead action takes the full row, so the page opens with one
-   unmistakable next step instead of a pill floating beside the sub-copy. */
-@media (max-width: 560px) {
-  .today .td-acts,
-  .today .td-acts .m-btn {
+.td-group + .td-group::before {
+  content: "/";
+  margin-right: 8px;
+  color: var(--td-muted);
+}
+.td-train-note {
+  width: 100%;
+}
+.td-train-end {
+  width: 100%;
+  gap: 18px;
+}
+.td-secondary {
+  width: 100%;
+}
+.td-status {
+  gap: 7px;
+}
+.td-dot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.td-dot.done {
+  background: var(--td-green);
+}
+.td-dot.part {
+  background: var(--td-orange);
+}
+.td-stale {
+  padding-block: 20px;
+  border-top: 1px solid var(--td-line);
+}
+.td-stale button:disabled {
+  color: var(--td-muted);
+  cursor: wait;
+}
+.td-foot {
+  margin-top: 20px;
+}
+@media (hover: hover) {
+  .today :is(.td-button, .td-slot-log, .td-stale button:enabled):hover {
+    color: var(--td-on);
+    background: var(--td-hover);
+  }
+  .td-open:hover {
+    text-decoration: underline;
+  }
+}
+@container (max-width: 925px) {
+  .td-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .td-train {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  .td-train-plan {
+    text-align: left;
+    justify-content: flex-start;
+  }
+  .td-train-end {
+    width: auto;
+    flex: none;
+    margin-left: auto;
+    gap: 8px;
+  }
+  .td-gym-art {
+    width: 100px;
+    flex: none;
+  }
+}
+@container (max-width: 760px) {
+  .td-budget {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+  .td-energy {
+    grid-column: 1/-1;
+    gap: 18px;
+  }
+  .td-ring {
+    width: 90px;
+  }
+}
+@container (max-width: 560px) {
+  .td-mast {
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .td-acts,
+  .td-acts .td-primary {
     width: 100%;
   }
-
-  .today.mrd .m-h1 {
-    font-size: clamp(2.4rem, 12.5vw, 3.1rem);
+  .td-head {
+    padding-block: 16px 12px;
   }
+  .td-head h2 {
+    font-size: 1.5rem;
+  }
+  .td-budget {
+    padding-block: 18px;
+    column-gap: 10px;
+  }
+  .td-budget > .td-cell small {
+    display: block;
+    margin: 2px 0 0;
+    font-size: 0.8125rem;
+  }
+  .td-note {
+    font-size: 0.75rem;
+  }
+  .td-slot {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 4px 9px;
+  }
+  .td-slot-list {
+    grid-area: 2/2/3/-1;
+  }
+  .td-slot-end {
+    grid-area: 1/3;
+    gap: 7px;
+  }
+  .td-slot-log {
+    padding-inline: 13px;
+  }
+  .td-train {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .td-train-plan {
+    justify-content: center;
+    text-align: center;
+  }
+  .td-train-end {
+    width: 100%;
+    gap: 14px;
+  }
+  .td-details {
+    gap: 16px;
+    margin-top: 16px;
+  }
+}
+@container (max-width: 325px) {
+  .td-slot {
+    grid-template-columns: 1fr auto;
+  }
+  .td-art {
+    display: none;
+  }
+  .td-slot-list {
+    grid-column: 1/-1;
+  }
+  .td-slot-end {
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .today > .td-mast,
+  .today > .td-panel,
+  .today .td-details > .td-panel {
+    animation: td-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .today > .td-panel {
+    animation-delay: 0.1s;
+  }
+  .today .td-details > .td-panel {
+    animation-delay: 0.18s;
+  }
+  .today .td-details > .td-training {
+    animation-delay: 0.24s;
+  }
+  .today h1 svg {
+    animation: td-draw 0.46s ease-in-out 0.24s backwards;
+  }
+  .today :is(.td-button, .td-slot-log, .td-stale button) {
+    transition:
+      transform 0.18s ease,
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+  @media (hover: hover) {
+    .today :is(.td-button, .td-slot-log, .td-stale button:enabled):hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+@keyframes td-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes td-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.td-shell {
+  --sk-bar: var(--td-track);
+}
+.td-placeholder {
+  display: grid;
+  gap: 16px;
+}
+.td-shell .td-ring {
+  aspect-ratio: 1;
+}
+.td-shell .td-acts .m-sk {
+  min-width: 100%;
+}
+.td-sk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 16px;
+  border-top: 1px solid var(--td-line);
+}
+.td-shell .m-sk-text {
+  flex: 1;
 }

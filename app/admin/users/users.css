@@ -1,0 +1,379 @@
+/* Theme only the Users instance of AdminWorkspace and AdminConsoleSkeleton. */
+.app-shell .sb-main:has(> .admin-users) {
+  background: var(--shell-bg);
+}
+.admin-users {
+  container-type: inline-size;
+}
+.admin-users .adm.ng-container,
+.admin-users .m-sk-page.brand-page {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 36px clamp(16px, 3vw, 48px) 48px;
+  background: var(--shell-bg);
+}
+.admin-users .adm.brand-page {
+  --t1: var(--shell-ink);
+  --t2: var(--shell-muted);
+  --t3: var(--shell-muted);
+  --faint: var(--shell-muted);
+  --card: var(--shell-raised);
+  --line: var(--shell-line);
+  --sunken: var(--shell-sunken);
+  --red: var(--shell-danger);
+  --red-soft: var(--shell-danger-soft);
+  --red-soft-b: var(--shell-danger-soft);
+  --brand-card: var(--card);
+  --brand-ink: var(--t1);
+  --brand-ink-2: var(--t2);
+  color: var(--t1);
+  font:
+    400 0.938rem/1.5 var(--font-geist-sans),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  .adm-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    align-content: center;
+    column-gap: 0.22em;
+    min-height: 115px;
+    margin-bottom: 24px;
+    font: 460 clamp(3rem, 5vw, 4.25rem)/1.06 var(--brand-serif);
+    letter-spacing: -0.05em;
+  }
+  .adm-crumb,
+  .adm-h1 {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-transform: none;
+    margin: 0;
+  }
+  .adm-h1 {
+    position: relative;
+    font-style: italic;
+    color: var(--shell-green);
+  }
+  /* The HeroArt underline, sized to the existing workspace title. */
+  .adm-h1::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.13em;
+    aspect-ratio: 245/18;
+    background: var(--shell-orange);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 18'%3E%3Cpath d='M2 15Q84 -6 229 5L244 10Q126 2 6 18Z'/%3E%3C/svg%3E")
+      center/100% 100%;
+  }
+  .adm-sub {
+    flex-basis: 100%;
+    margin-top: 16px;
+    font:
+      400 0.938rem/1.5 var(--font-geist-sans),
+      sans-serif;
+    letter-spacing: normal;
+  }
+  .adm-toolbar {
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .adm-search {
+    min-width: 0;
+    max-width: 480px;
+  }
+  .adm-search input {
+    height: 48px;
+    border-radius: 13px;
+    font-size: 1rem;
+    background: var(--card);
+    min-width: 0;
+    padding-inline: 40px;
+  }
+  .adm-search input:placeholder-shown {
+    padding-right: 10px;
+  }
+  .adm-search input::placeholder {
+    font-size: 0.875rem;
+  }
+  .adm-search > svg {
+    left: 14px;
+  }
+  .adm-search-x {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+  }
+  .adm-search input:focus {
+    border-color: var(--shell-green);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--shell-green) 16%, transparent);
+  }
+  /* The section repeats the masthead. Keep its heading for screen readers. */
+  .adm-sec {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .adm-toolbar-count,
+  .adm-mini span,
+  .adm-mrow {
+    font:
+      500 0.875rem/1.45 var(--font-geist-sans),
+      sans-serif;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .adm-notice,
+  .adm-empty {
+    border-radius: 16px;
+    font-size: 0.9375rem;
+  }
+  .adm-empty {
+    background: var(--card);
+    padding: 40px 20px;
+  }
+  :is(button, .adm-user):focus-visible {
+    outline: 3px solid var(--shell-green);
+    outline-offset: 3px;
+  }
+  .adm-user {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(16px, 2vw, 24px);
+    border-radius: 22px;
+    border-color: var(--line);
+    --pro: var(--shell-green);
+    --car: var(--shell-orange);
+    --green: #869c42;
+    --track: var(--sunken);
+  }
+  .adm-ava {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--sunken);
+    color: var(--shell-green);
+    font: 500 1.6rem/1 var(--brand-serif);
+  }
+  /* The workspace sets type sizes and macro label colors inline. */
+  .adm-user h3 {
+    font: 500 1.5rem/1.15 var(--brand-serif) !important;
+    letter-spacing: -0.03em !important;
+  }
+  .adm-user p,
+  .adm-user > :last-child > div {
+    font-size: 0.875rem !important;
+  }
+  .adm-user > .grid {
+    background: var(--sunken);
+    padding: 13px 0;
+    border-radius: 14px;
+    gap: 0;
+    grid-template-columns: 2fr 3fr;
+  }
+  .adm-user .grid .adm-mini {
+    padding: 0 6px;
+    background: none;
+    border-radius: 0;
+  }
+  .adm-mini + .adm-mini {
+    border-left: 1px solid var(--line);
+  }
+  .adm-mini b {
+    font-size: 1rem !important;
+    font-weight: 550 !important;
+  }
+  .adm-user > .adm-mini {
+    background: none;
+    margin-block: auto;
+  }
+  .adm-user > :last-child {
+    margin-top: auto;
+    flex-wrap: wrap;
+    gap: 6px;
+    > span {
+      color: var(--shell-green) !important;
+      font-size: 0.875rem !important;
+      font-weight: 600 !important;
+    }
+  }
+  .adm-user .items-end {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .adm-user .items-end > span:first-child {
+    font:
+      500 0.875rem/1.45 var(--font-geist-sans),
+      sans-serif !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+  }
+  .adm-user .tnum {
+    font:
+      600 1rem/1.45 var(--font-geist-sans),
+      sans-serif !important;
+  }
+  .adm-user .tunit {
+    margin-left: 4px;
+    color: var(--t2);
+    font-size: 0.875rem;
+  }
+  .adm-mrow {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .adm-mrow span {
+    color: var(--t1) !important;
+  }
+  .adm-mrow span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+    background: var(--pro);
+  }
+  .adm-mrow span:nth-child(2)::before {
+    background: var(--car);
+  }
+  .adm-mrow span:last-child::before {
+    background: var(--green);
+  }
+  @media (hover: hover) {
+    .adm-user:hover {
+      border-color: var(--shell-green);
+    }
+    .adm-user:hover > :last-child > span {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+}
+.admin-users .adm-toolbar + .grid,
+.admin-users .m-sk-page > .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 305px), 1fr));
+  gap: 20px;
+}
+.admin-users .m-sk-page.brand-page {
+  --sk-card: var(--shell-raised);
+  --sk-line: var(--shell-line);
+  --sk-bar: var(--shell-line);
+  --sk-bg: var(--shell-sunken);
+  .m-sk-head {
+    min-height: 115px;
+    border: 0;
+  }
+  .m-sk-head-l {
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-sk-head-l > * {
+    max-width: 100%;
+  }
+  .m-sk-card {
+    border-radius: 22px;
+    display: block;
+    min-height: 322px;
+    &::after {
+      content: "";
+      display: block;
+      margin-top: 24px;
+      height: 70px;
+      border-radius: 14px;
+      background: var(--sk-bg);
+      box-shadow: 0 90px var(--sk-bg);
+    }
+  }
+  .m-sk-flush,
+  .m-sk-card:nth-child(n + 4) {
+    display: none;
+  }
+  .m-sk-head::after {
+    content: "";
+    display: block;
+    background: var(--sk-bar);
+    width: min(480px, 100%);
+    height: 48px;
+    border-radius: 13px;
+  }
+  .m-sk-head {
+    flex-direction: column;
+    align-items: start;
+    gap: 28px;
+  }
+}
+@container (max-width:660px) {
+  .admin-users :is(.adm, .m-sk-page).brand-page {
+    padding-top: 22px;
+    .adm-head {
+      min-height: 0;
+    }
+    .adm-toolbar {
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .adm-search {
+      flex-basis: 100%;
+      max-width: none;
+    }
+    .adm-toolbar-count {
+      font-size: 0.8125rem;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-users .adm {
+    .adm-head,
+    .adm-toolbar,
+    .adm-toolbar + .grid {
+      animation: users-admin-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1)
+        backwards;
+    }
+    .adm-toolbar {
+      animation-delay: 0.08s;
+    }
+    .adm-toolbar + .grid {
+      animation-delay: 0.14s;
+    }
+    .adm-h1::after {
+      animation: users-admin-draw 0.46s ease-in-out 0.24s backwards;
+    }
+    .adm-user {
+      transition:
+        translate 0.18s,
+        border-color 0.18s;
+    }
+    @media (hover: hover) {
+      .adm-user:hover {
+        translate: 0 -2px;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-users :is(.adm, .m-sk-page) * {
+    transition: none;
+    animation: none;
+  }
+}
+@keyframes users-admin-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes users-admin-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
