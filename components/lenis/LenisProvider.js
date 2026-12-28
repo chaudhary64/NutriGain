@@ -45,7 +45,7 @@ export default function LenisProvider({ children }) {
 
   useEffect(() => {
     // Native scrolling everywhere except the home page.
-    if (!onHome) {
+    if (!onHome || document.querySelector(".ng-home[data-native-scroll]")) {
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;
@@ -111,11 +111,7 @@ export default function LenisProvider({ children }) {
       }
     };
 
-    if (!boot()) {
-      retryTimer = setTimeout(() => boot(), 250);
-    }
-
-    return () => {
+    const stop = () => {
       if (retryTimer) clearTimeout(retryTimer);
       if (disposeSync) disposeSync();
       if (lenisRef.current) {
@@ -123,6 +119,17 @@ export default function LenisProvider({ children }) {
         lenisRef.current = null;
         delete window.lenis;
       }
+    };
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => {
+      if (reduced.matches) stop();
+      else if (!boot()) retryTimer = setTimeout(boot, 250);
+    };
+    syncMotion();
+    reduced.addEventListener("change", syncMotion);
+    return () => {
+      reduced.removeEventListener("change", syncMotion);
+      stop();
     };
   }, [onHome]);
 

@@ -11,6 +11,7 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  devIndicators: false,
   poweredByHeader: false,
   async redirects() {
     // Profile and Settings merged into one Account surface. Fragments survive

@@ -1,3466 +1,1600 @@
-/* ==========================================================================
-   NutriGain landing page — Forge design language, NutriGain content.
-
-   Everything is scoped under .lp2 so the app's own surfaces (which read the
-   Meridian tokens in meridian.css) are untouched. The page carries its own
-   ground: paper chapters, ink chapters, and one warm gradient chapter.
-   ========================================================================== */
-
-.lp2 {
-  --paper: #f5f4f0;
-  --paper-lifted: #efeee9;
-  --ink: #1a1612;
-  --ink-muted: #6b665f;
-  --ink-subtle: #8f8a82;
-  --line: rgba(26, 22, 18, 0.1);
-
-  --night: #1c1916;
-  --night-panel: #221f1b;
-  --night-ink: #f3f1ec;
-  --night-muted: #a8a49c;
-  --night-subtle: #7a766e;
-  --night-line: rgba(255, 255, 255, 0.08);
-
-  --ember: #c4673f;
-  --protein: #5f7cc4;
-  --carbs: #b4884a;
-  --fat: #8a8f6a;
-  --lime: #b9cc5a;
-
-  --hero-field: #f3f3ee;
-  --well: #efefe9;
-  --well-line: #e3e3de;
-
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --mono:
-    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --serif: var(--font-newsreader), ui-serif, Georgia, "Times New Roman", serif;
-
-  background: var(--paper);
+/* Scoped to the marketing page, including when the dashboard uses dark mode. */
+.ng-home {
+  --paper: #fcf9f0;
+  --pine: #133d2d;
+  --ink: #172c22;
+  --sub: #535e53;
+  --line: #dfe2d7;
+  --display: var(--font-newsreader), Georgia, serif;
+  color-scheme: light;
   color: var(--ink);
-  font-family: var(--sans);
+  background: var(--paper);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
-
-.lp2 *,
-.lp2 *::before,
-.lp2 *::after {
+.ng-home * {
   box-sizing: border-box;
 }
-
-.lp2 ::selection {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.lp2-pad {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.lp2 main {
-  flex: 1;
-}
-
-.lp2-wrap {
-  width: 100%;
-  max-width: 71rem;
-  margin-inline: auto;
-  padding-inline: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-wrap {
-    padding-inline: 2rem;
-  }
-}
-
-.lp2-mono {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
-}
-
-.lp2-dark .lp2-mono {
-  color: var(--night-subtle);
-}
-
-.lp2-num {
-  font-variant-numeric: tabular-nums;
-}
-
-/* ------------------------------------------------------------------ type */
-
-.lp2 h1,
-.lp2 h2,
-.lp2 h3,
-.lp2 h4,
-.lp2 p,
-.lp2 ul,
-.lp2 ol,
-.lp2 figure,
-.lp2 blockquote {
+.ng-home :is(h1, h2, h3, p, ol, ul) {
   margin: 0;
   padding: 0;
-  font-weight: inherit;
+  font: inherit;
 }
-
-.lp2 ul,
-.lp2 ol {
+.ng-home :is(ol, ul) {
   list-style: none;
 }
-
-.lp2-h1 {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.6rem, 6.4vw, 4.9rem);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-  max-width: 50rem;
-}
-
-.lp2-h2 {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.3rem, 4.6vw, 3.6rem);
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  max-width: 32rem;
-}
-
-.lp2-h2-sm {
-  max-width: 26rem;
-}
-
-.lp2-h3 {
-  font-family: var(--sans);
-  font-weight: 500;
-  font-size: 1.35rem;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-}
-
-@media (min-width: 640px) {
-  .lp2-h3 {
-    font-size: 1.45rem;
-  }
-}
-
-.lp2-h3-night {
-  color: var(--night-ink);
-  font-size: 1.4rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-h3-night {
-    font-size: 1.6rem;
-  }
-}
-
-.lp2-lede {
-  font-size: 17px;
-  font-weight: 300;
-  line-height: 1.625;
-  color: var(--ink-muted);
-  text-wrap: pretty;
-  max-width: 33rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-lede {
-    font-size: 19px;
-  }
-}
-
-.lp2-sub {
-  font-size: 16px;
-  line-height: 1.625;
-  color: var(--ink-muted);
-  text-wrap: pretty;
-  max-width: 36rem;
-}
-
-.lp2-dark .lp2-sub {
-  color: var(--night-muted);
-}
-
-/* --------------------------------------------------------------- buttons */
-
-.lp2-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  height: 2.5rem;
-  padding-inline: 1.15rem;
-  border: 0;
-  border-radius: 999px;
-  font-family: var(--sans);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
+.ng-home a {
+  color: inherit;
   text-decoration: none;
+}
+.ng-home button,
+.ng-home summary,
+.ng-home select {
   cursor: pointer;
-  transition:
-    background-color 0.15s ease-out,
-    box-shadow 0.15s ease-out,
-    color 0.15s ease-out;
 }
-
-.lp2-btn-ink {
-  background: var(--ink);
-  color: #fff;
-}
-
-/* Anything that draws its own press state turns the default tap flash off;
-   the hover states live behind :hover so a tap cannot latch one on touch. */
-.lp2-btn,
-.lp2-bar-link,
-.lp2-bar-menu,
-.lp2-sky-link,
-.lp2-faq-item summary,
-.lp2-sheet-close,
-.lp2-sheet-row,
-.lp2-foot-col a {
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Rendered stroke is what reads, not the attribute: an 18px icon on a 24 grid
-   paints 1.6 x 18/24 = 1.2px. These four sit beside real text, so their
-   strokes are absolute and matched to the weight of the label next to them. */
-.lp2-bar-menu svg > *,
-.lp2-sky-link svg > *,
-.lp2-price-list svg > *,
-.lp2-sheet-close svg > * {
-  vector-effect: non-scaling-stroke;
-}
-
-@media (hover: hover) {
-  .lp2-btn-ink:hover {
-    background: rgba(26, 22, 18, 0.9);
-  }
-}
-
-.lp2-btn-ghost {
-  background: #fff;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px rgba(26, 22, 18, 0.12);
-}
-
-@media (hover: hover) {
-  .lp2-btn-ghost:hover {
-    box-shadow: inset 0 0 0 1px rgba(26, 22, 18, 0.22);
-  }
-}
-
-.lp2-btn-invert {
-  background: #fff;
-  color: var(--ink);
-}
-
-@media (hover: hover) {
-  .lp2-btn-invert:hover {
-    background: rgba(255, 255, 255, 0.88);
-  }
-}
-
-.lp2-btn-lg {
-  height: 2.875rem;
-  padding-inline: 1.45rem;
-  font-size: 0.9375rem;
-}
-
-.lp2-btn:focus-visible,
-.lp2 a:focus-visible,
-.lp2 summary:focus-visible {
-  outline: 2px solid var(--ember);
+.ng-home :focus-visible {
+  outline: 3px solid #d86724;
   outline-offset: 3px;
 }
-
-/* ------------------------------------------------------------------ bar */
-
-.lp2-bar {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  z-index: 60;
+.ng-home ::selection {
+  color: white;
+  background: #2a593d;
 }
-
-.lp2-bar-inner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
-  max-width: 90rem;
-  margin-inline: auto;
-  padding: 0.75rem 0.75rem 0;
+.ng-home :is(section, aside, main)[id] {
+  scroll-margin-top: 94px;
 }
-
-@media (min-width: 640px) {
-  .lp2-bar-inner {
-    padding: 0.875rem 1.25rem 0;
-  }
-}
-
-.lp2-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 3.25rem;
-  padding-inline: 0.5rem;
-  color: var(--ink);
-  text-decoration: none;
-  transition: color 0.15s ease-out;
-}
-
-@media (min-width: 640px) {
-  .lp2-brand {
-    height: 3.5rem;
-  }
-}
-
-.lp2-brand-mark {
-  display: block;
+.ng-home .lp2-ico {
+  width: 19px;
+  height: 19px;
   flex: none;
 }
-
-.lp2-brand-word {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  line-height: 1;
-  white-space: nowrap;
-  color: inherit;
-}
-
-.lp2-brand-dot {
-  color: var(--ember);
-}
-
-.lp2-bar.on-night .lp2-brand {
-  color: var(--night-ink);
-}
-
-.lp2-bar-pill {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  height: 3.25rem;
-  padding: 0.375rem;
-  border-radius: 1rem;
-  /* Forced-colors mode drops every box-shadow, so the ring alone leaves the
-     pill with no edge; the transparent border is the edge it paints instead.
-     One pixel is taken back from the padding so the row inside stays 40px. */
-  border: 1px solid transparent;
-  padding: calc(0.375rem - 1px);
-  background: rgba(245, 244, 240, 0.72);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
-  box-shadow: inset 0 0 0 1px rgba(26, 22, 18, 0.05);
-  transition:
-    background-color 0.15s ease-out,
-    box-shadow 0.15s ease-out;
-}
-
-@media (min-width: 640px) {
-  .lp2-bar-pill {
-    height: 3.5rem;
-  }
-}
-
-.lp2-bar.on-night .lp2-bar-pill {
-  background: rgba(28, 26, 22, 0.74);
-  -webkit-backdrop-filter: blur(18px) saturate(120%);
-  backdrop-filter: blur(18px) saturate(120%);
-  box-shadow:
-    inset 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-/* Over the ink chapters the pill turns to dark glass, and an ink CTA on it
-   stopped reading as a button — it matched the glass it sat in. The bar's
-   action inverts to the same white the night chapters use for their own CTA
-   (.lp2-btn-invert), so the one filled button on the page always contrasts
-   with the ground it is over instead of dissolving into it. */
-.lp2-bar.on-night .lp2-bar-pill .lp2-btn-ink {
-  background: #fff;
-  color: var(--ink);
-}
-
-@media (hover: hover) {
-  .lp2-bar.on-night .lp2-bar-pill .lp2-btn-ink:hover {
-    background: rgba(255, 255, 255, 0.88);
-  }
-}
-
-.lp2-bar-nav {
-  display: none;
-  align-items: center;
-}
-
-@media (min-width: 1080px) {
-  .lp2-bar-nav {
-    display: flex;
-  }
-}
-
-.lp2-bar-link {
-  display: inline-flex;
-  align-items: center;
-  height: 2.5rem;
-  padding-inline: 0.85rem;
-  border-radius: 999px;
-  font-size: 15px;
-  color: var(--ink-muted);
-  text-decoration: none;
-  transition:
-    color 0.15s ease-out,
-    background-color 0.15s ease-out;
-}
-
-@media (hover: hover) {
-  .lp2-bar-link:hover {
-    color: var(--ink);
-    background: rgba(0, 0, 0, 0.05);
-  }
-}
-
-.lp2-bar.on-night .lp2-bar-link {
-  color: var(--night-muted);
-}
-
-@media (hover: hover) {
-  .lp2-bar.on-night .lp2-bar-link:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.1);
-  }
-}
-
-.lp2-bar-sep {
-  display: none;
+.ng-hidden,
+.ng-home .ng-skip:not(:focus) {
+  position: absolute;
   width: 1px;
-  height: 1.5rem;
-  margin-inline: 0.35rem;
-  background: var(--line);
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-
-@media (min-width: 1080px) {
-  .lp2-bar-sep {
-    display: block;
-  }
+.ng-home .ng-skip:focus {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 12;
+  background: white;
+  padding: 10px;
 }
-
-.lp2-bar.on-night .lp2-bar-sep {
-  background: var(--night-line);
+.ng-wrap {
+  width: min(90%, 1100px);
+  margin-inline: auto;
 }
-
-.lp2-bar-signin {
-  display: none;
+.ng-home h2 {
+  font: 450 clamp(44px, 4.45vw, 68px)/1.03 var(--display);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
-
-@media (min-width: 720px) {
-  .lp2-bar-signin {
-    display: inline-flex;
-  }
+.ng-home em {
+  font-style: italic;
+  color: #28623e;
 }
-
-.lp2-bar-dash {
-  display: none;
+.ng-home p {
+  line-height: 1.6;
+  color: var(--sub);
+  text-wrap: pretty;
 }
-
-@media (min-width: 720px) {
-  .lp2-bar-dash {
-    display: inline-flex;
-  }
-}
-
-.lp2-bar-user {
-  display: none;
+.ng-home .ng-button,
+.ng-home .ng-textlink,
+.ng-account,
+.ng-actions,
+.ng-home .ng-brand,
+.ng-bar .ng-wrap,
+.ng-home footer .ng-wrap,
+.ng-bar nav,
+.ng-home footer nav {
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  padding-inline: 0.25rem 0.5rem;
 }
-
-@media (min-width: 900px) {
-  .lp2-bar-user {
-    display: flex;
-  }
+.ng-home .ng-button {
+  display: inline-flex;
+  gap: 10px;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 100px;
+  background: var(--pine);
+  color: white;
+  font-size: 15.5px;
+  font-weight: 550;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s;
 }
-
-.lp2-avatar {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: none;
-  border-radius: 7px;
-  background: rgba(26, 22, 18, 0.06);
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 10px;
-  font-weight: 600;
-  color: inherit;
+.ng-home .ng-button:hover {
+  background: #285c40;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px #173c261c;
 }
-
-.lp2-bar.on-night .lp2-avatar {
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px var(--night-line);
+.ng-home .ng-button:active {
+  transform: none;
 }
-
-/* The identity block rode on `inherit`, which resolved to the page ink — so
-   over the ink chapters the pill turned dark while the name and monogram stayed
-   #1a1612 on it: 1.04:1, effectively invisible. It now follows the pill the
-   way the links already did. */
-.lp2-bar.on-night .lp2-bar-user {
-  color: var(--night-ink);
+.ng-home .ng-secondary {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #172c224d;
+  gap: 7px;
 }
-
-.lp2-bar-name {
-  max-width: 8.5rem;
+.ng-home .ng-secondary:hover {
+  background: white;
+  box-shadow: inset 0 0 0 1px #172c227a;
+}
+.ng-home .ng-textlink {
+  gap: 8px;
+  font-weight: 550;
+  width: fit-content;
+  color: #285d40;
+  padding: 10px 0;
+}
+.ng-home .ng-textlink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ng-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+}
+.ng-bar .ng-wrap {
+  width: min(89%, 1260px);
+  height: 84px;
+  justify-content: space-between;
+}
+.ng-home .ng-brand {
+  gap: 9px;
+  font-weight: 670;
+  font-size: 26px;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.ng-bar nav,
+.ng-home footer nav {
+  gap: clamp(22px, 2.9vw, 42px);
+}
+.ng-bar nav,
+.ng-account,
+.ng-home footer nav {
+  font-size: 15px;
+  font-weight: 470;
+  letter-spacing: -0.01em;
+}
+.ng-bar nav a,
+.ng-home footer nav a,
+.ng-login {
+  padding-block: 12px;
+}
+.ng-bar nav a:hover,
+.ng-login:hover {
+  color: #437653;
+}
+.ng-bar .ng-button {
+  min-height: 43px;
+  padding: 0 21px;
+  font-size: 14.5px;
+}
+.ng-account {
+  order: 3;
+  gap: 26px;
+}
+.ng-name {
+  max-width: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  font-weight: 500;
-  color: inherit;
+}
+.ng-mobile-account,
+.ng-toggle {
+  display: none;
 }
 
-.lp2-bar-menu {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  transition: background-color 0.15s ease-out;
-}
-
-@media (hover: hover) {
-  .lp2-bar-menu:hover {
-    background: rgba(0, 0, 0, 0.05);
-  }
-}
-
-/* Same inheritance trap the identity block had: the glyph rode on `inherit`
-   and stayed ink on the dark glass. It follows the pill now, and its hover
-   wash flips from a dark tint to a light one so the press is still visible. */
-.lp2-bar.on-night .lp2-bar-menu {
-  color: var(--night-ink);
-}
-
-@media (hover: hover) {
-  .lp2-bar.on-night .lp2-bar-menu:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-}
-
-@media (min-width: 1080px) {
-  .lp2-bar-menu {
-    display: none;
-  }
-}
-
-.lp2-ico {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
-
-/* ---------------------------------------------------------------- sheet */
-
-/* On a phone the bar is one piece of glass. The desktop bar keeps its pill on
-   the right because the brand is wide and the page below it is the point; at
-   phone width the pill is narrow enough that the brand read as floating on
-   nothing beside it, so the surface takes the whole bar instead.
-   It goes on .lp2-bar-inner, never on .lp2-bar: a backdrop-filter establishes
-   a containing block for fixed children, and the menu sheet is one. */
-@media (max-width: 719px) {
-  .lp2-bar-inner {
-    width: auto;
-    margin: 0.5rem 0.75rem 0;
-    padding: calc(0.375rem - 1px);
-    border: 1px solid transparent;
-    border-radius: 1rem;
-    background: rgba(245, 244, 240, 0.72);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
-    box-shadow: inset 0 0 0 1px rgba(26, 22, 18, 0.05);
-    transition:
-      background-color 0.15s ease-out,
-      box-shadow 0.15s ease-out;
-  }
-
-  .lp2-bar.on-night .lp2-bar-inner {
-    background: rgba(28, 26, 22, 0.74);
-    -webkit-backdrop-filter: blur(18px) saturate(120%);
-    backdrop-filter: blur(18px) saturate(120%);
-    box-shadow:
-      inset 0 1px rgba(255, 255, 255, 0.1),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  }
-
-  /* The pill keeps its layout and gives up its glass, so the controls sit on
-     the bar's surface rather than on a second one inside it. */
-  .lp2-bar-pill,
-  .lp2-bar.on-night .lp2-bar-pill {
-    height: auto;
-    padding: 0;
-    /* no ring border either: the bar behind it is the surface now */
-    border: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-
-  /* Brand and controls agree on 40px, so the bar stays 52px tall — the height
-     the pill already had — instead of growing with the logo's own box. */
-  .lp2-brand {
-    height: 2.5rem;
-    padding-inline: 0.375rem;
-  }
-}
-
-.lp2-sheet {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  padding: 1rem 1.5rem 2.5rem;
-  background: var(--paper);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  animation: lp2-sheet-in 0.32s var(--ease-expo) both;
-}
-
-@keyframes lp2-sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-}
-
-.lp2-sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.lp2-sheet-close {
-  height: 2.5rem;
-  padding-inline: 0.75rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-muted);
-  cursor: pointer;
-}
-
-.lp2-sheet-nav {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--line);
-}
-
-.lp2-sheet-row {
-  padding: 1.1rem 0;
-  border-bottom: 1px solid var(--line);
-  font-family: var(--serif);
-  font-size: 1.75rem;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.lp2-sheet-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-top: auto;
-}
-
-.lp2-sheet-foot .lp2-btn {
-  width: 100%;
-}
-
-/* ----------------------------------------------------------------- hero */
-
-.lp2-hero {
+/* Illustrations frame the copy and stay outside the reading area. */
+.ng-hero {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  background: var(--hero-field);
-  padding-top: 9rem;
-  border-bottom: 1px dashed var(--line);
+  margin: auto;
+  max-width: 1550px;
+  text-align: center;
+  padding: clamp(54px, 4.8vw, 86px) 0 clamp(58px, 5.1vw, 88px);
 }
-
-@media (min-width: 640px) {
-  .lp2-hero {
-    padding-top: 11rem;
-  }
+.ng-hero h1 {
+  font: 470 clamp(61px, 6.35vw, 99px)/0.98 var(--display);
+  letter-spacing: -0.04em;
 }
-
-.lp2-hero-dots {
+.ng-hero h1 em {
+  position: relative;
+  display: inline-block;
+  font-weight: 440;
+}
+.ng-hero h1 svg {
+  position: absolute;
+  width: 100%;
+  height: 15%;
+  left: 0;
+  bottom: -2%;
+  color: #f88a38;
+  z-index: -1;
+}
+.ng-hero p {
+  margin: 26px auto 0;
+  max-width: 510px;
+  font-size: clamp(18px, 1.4vw, 21px);
+  line-height: 1.46;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.ng-actions {
+  justify-content: center;
+  gap: 13px;
+  margin-top: 30px;
+}
+.ng-art {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    #000 0%,
-    rgba(0, 0, 0, 0.55) 14%,
-    transparent 34% 66%,
-    rgba(0, 0, 0, 0.55) 86%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    #000 0%,
-    rgba(0, 0, 0, 0.55) 14%,
-    transparent 34% 66%,
-    rgba(0, 0, 0, 0.55) 86%,
-    #000 100%
-  );
 }
-
-.lp2-halftone {
+.ng-art > * {
   position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(
-      circle at 32.5px 71.5px,
-      rgba(196, 103, 63, 0.6) 1.25px,
-      transparent 1.7px
-    ),
-    radial-gradient(
-      circle at 84.5px 19.5px,
-      rgba(95, 124, 196, 0.7) 1.25px,
-      transparent 1.7px
-    ),
-    radial-gradient(
-      circle at 123.5px 162.5px,
-      rgba(196, 103, 63, 0.45) 1.25px,
-      transparent 1.7px
-    ),
-    radial-gradient(
-      circle at 6.5px 6.5px,
-      rgba(110, 104, 94, 0.22) 1.1px,
-      transparent 1.5px
-    );
-  background-size:
-    143px 143px,
-    169px 169px,
-    221px 221px,
-    13px 13px;
 }
-
-.lp2-drift {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    rgba(26, 22, 18, 0.12) 1.15px,
-    transparent 1.45px
-  );
-  background-size: 13px 13px;
-  -webkit-mask-image: radial-gradient(
-    30% 30% at 20% 70%,
-    #000,
-    transparent 70%
-  );
-  mask-image: radial-gradient(30% 30% at 20% 70%, #000, transparent 70%);
-  /* GSAP walks these two numbers round a 16s loop (LandingMotion) and the
-     mask follows them, which is what makes the field drift. */
-  -webkit-mask-position: calc(var(--drift-x, 0) * 1%)
-    calc(var(--drift-y, 0) * 1%);
-  mask-position: calc(var(--drift-x, 0) * 1%) calc(var(--drift-y, 0) * 1%);
-}
-
-/* Registered so GSAP reads numbers rather than an empty string when it takes
-   the starting value. */
-@property --drift-x {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
-@property --drift-y {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
-.lp2-hero-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  text-align: center;
-  margin-inline: auto;
-  max-width: 50rem;
-}
-
-.lp2-hero-inner .lp2-h1 {
-  margin-inline: auto;
-}
-
-.lp2-hero-lede {
-  margin-top: 1.75rem;
-  margin-inline: auto;
-}
-
-.lp2-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  margin-top: 2.25rem;
-}
-
-/* The hero's load-time entrance is GSAP's (LandingMotion). Its hidden start
-   sits with the other start states, in the reveal block at the end of this
-   file, so the copy never flashes visible then hidden on the first frame. */
-
-/* ------------------------------------------------------ workspace mockup */
-
-.lp2-ws {
-  max-width: 90rem;
-  margin: 4rem auto 0;
-  padding: 0 0.75rem 3rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-ws {
-    margin-top: 5rem;
-    padding: 0 1.25rem 4rem;
-  }
-}
-
-.lp2-ws-frame {
-  position: relative;
-  height: 40rem;
-  overflow: hidden;
-  border: 1px solid var(--well-line);
-  border-radius: 26px;
-  background: var(--well);
-  padding: 6px;
-}
-
-@media (min-width: 640px) {
-  .lp2-ws-frame {
-    height: 42rem;
-    padding: 10px;
-  }
-}
-
-.lp2-ws-surface {
-  display: flex;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #fff;
-  box-shadow:
-    inset 0 0 0 1px rgba(38, 38, 36, 0.08),
-    0 1px 2px rgba(38, 38, 36, 0.04),
-    0 4px 14px -8px rgba(38, 38, 36, 0.08);
-}
-
-.lp2-ws-side {
-  display: none;
-  width: 14.5rem;
-  flex: none;
-  flex-direction: column;
-  padding: 1rem 0.75rem;
-  border-right: 1px solid rgba(26, 22, 18, 0.07);
-  background: #fafaf6;
-}
-
-@media (min-width: 1024px) {
-  .lp2-ws-side {
-    display: flex;
-  }
-}
-
-.lp2-ws-org {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding-inline: 0.5rem;
-}
-
-.lp2-ws-orgmark {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: none;
-  border-radius: 8px;
-  /* No chip: the real mark is dark artwork, and the app renders it bare on the
-     chrome. A var(--ink) tile behind it turned the logo into a black blob. */
-  background: transparent;
-}
-
-.lp2-ws-orgtxt {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
-.lp2-ws-orgtxt b {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.lp2-ws-orgtxt i {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-style: normal;
-  color: var(--ink-subtle);
-}
-
-.lp2-ws-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin-top: 1.25rem;
-}
-
-.lp2-ws-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  height: 2rem;
-  padding-inline: 0.5rem;
-  border-radius: 8px;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-
-.lp2-ws-row.on {
-  background: #fff;
-  color: var(--ink);
-  box-shadow:
-    inset 0 0 0 1px rgba(38, 38, 36, 0.08),
-    0 1px 2px rgba(38, 38, 36, 0.04);
-}
-
-.lp2-ws-row span {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-subtle);
-}
-
-/* The split list has no icons, so its rows start where the labelled rows start
-   rather than where their icons do: two left edges in one column read as a
-   mistake. */
-.lp2-ws-label + .lp2-ws-nav .lp2-ws-row {
-  padding-left: calc(0.5rem + 18px + 0.6rem);
-}
-
-.lp2-ws-label {
-  /* The heading joins the text column so the icons hang into the gutter and
-     every label in the sidebar shares one left edge. */
-  margin: 1.5rem 0.5rem 0.5rem calc(0.5rem + 18px + 0.6rem);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
-}
-
-.lp2-ws-user {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: auto;
-  padding: 0.5rem;
-}
-
-.lp2-ws-ava {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: none;
-  border-radius: 999px;
-  background: #ded8cb;
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.lp2-ws-main {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-}
-
-.lp2-ws-top {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  height: 3.25rem;
-  flex: none;
-  padding-inline: 1rem;
-  border-bottom: 1px solid rgba(26, 22, 18, 0.06);
-}
-
-.lp2-ws-crumb {
-  display: none;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-size: 12.5px;
-}
-
-@media (min-width: 640px) {
-  .lp2-ws-crumb {
-    display: flex;
-  }
-}
-
-.lp2-ws-crumb span:first-child,
-.lp2-ws-crumb span:nth-child(2) {
-  color: var(--ink-subtle);
-}
-
-.lp2-ws-crumb span:last-child {
-  color: var(--ink);
-}
-
-.lp2-ws-ask {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  height: 2.25rem;
-  min-width: 0;
-  flex: 1;
-  padding-left: 0.75rem;
-  padding-right: 0.375rem;
-  border-radius: 10px;
-  background: rgba(26, 22, 18, 0.035);
-  box-shadow: inset 0 0 0 1px rgba(38, 38, 36, 0.06);
-  font-size: 12.5px;
-  color: var(--ink-muted);
-}
-
-@media (min-width: 1280px) {
-  .lp2-ws-ask {
-    max-width: 30rem;
-    margin-inline: auto;
-  }
-}
-
-.lp2-ws-ask em {
-  margin-left: auto;
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: none;
-  border-radius: 4px;
-  background: var(--ink);
-  color: #fff;
-  font-style: normal;
-}
-
-.lp2-ws-body {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
-}
-
-.lp2-ws-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.lp2-ws-date {
-  display: none;
-  font-size: 11px;
-  color: var(--ink-subtle);
-}
-
-@media (min-width: 768px) {
-  .lp2-ws-date {
-    display: block;
-  }
-}
-
-.lp2-ws-kcal {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  margin-top: 0.35rem;
-}
-
-.lp2-ws-kcal b {
-  font-size: 26px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.lp2-ws-kcal span {
-  font-size: 12px;
-  color: var(--ink-subtle);
-}
-
-/* The spark on its own is an unlabelled line: the window and the change give
-   it a scale. */
-.lp2-ws-scale {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: 0.5rem;
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  color: var(--ink-subtle);
-}
-
-.lp2-ws-cols {
-  display: grid;
-  min-height: 0;
-  flex: 1;
-  gap: 0.75rem;
-  /* The row takes the height the frame gives it, so the day's log reaches the
-     bottom of the screen instead of ending two thirds of the way down. */
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-}
-
-/* The right-hand stack of panels. `min-width: 0` keeps the push-day rows and
-   the weight figure from forcing the grid column wider than its track. */
-.lp2-ws-aside {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-/* Two columns once there is room for a 15rem rail. Stacking the slots and the
-   panels (the old 1280 breakpoint) needed ~800px of frame height, so below
-   1280 the slot list was squeezed to a single row and the rest of the day was
-   clipped away. The rail keeps the whole day visible on tablets. */
-@media (min-width: 640px) {
-  .lp2-ws-cols {
-    grid-template-columns: minmax(0, 1fr) 15rem;
-  }
-
-  /* In rail mode the window ends with its content. The 42rem frame was sized
-     for the four-column desktop body, so on tablets it left a dead white band
-     under the rail. Auto height keeps the window tight at every rail width. */
-  .lp2-ws-frame {
-    height: auto;
-  }
-
-  /* The list fills the column now that the last slot grows into whatever the
-     day has left: stretching used to paint a tall empty white card under it,
-     and the unlogged slot is a better use of that height than blank paper. */
-  .lp2-slots {
-    align-self: stretch;
-  }
-}
-
-@media (min-width: 1280px) {
-  .lp2-ws-cols {
-    grid-template-columns: minmax(0, 1fr) 17rem;
-  }
-
-  /* The window ends with its content at every width: a fixed height left a band
-     of paper under the columns, and stretching the rows to fill it looked
-     padded for its own sake. The trend card is the one element that can carry
-     extra height honestly. */
-  .lp2-ws-frame {
-    height: auto;
-  }
-}
-
-.lp2-macros {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-.lp2-meter {
-  padding: 0.6rem;
-  border-radius: 10px;
-  background: rgba(26, 22, 18, 0.025);
-  box-shadow: inset 0 0 0 1px rgba(38, 38, 36, 0.06);
-}
-
-.lp2-meter-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.35rem;
-}
-
-.lp2-meter-name {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
-}
-
-.lp2-meter-left {
-  font-family: var(--mono);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.lp2-meter-left i {
-  margin-left: 1px;
-  font-family: var(--mono);
-  font-style: normal;
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  color: var(--ink-subtle);
-}
-
-.lp2-meter-goal {
+.ng-spot {
   display: block;
-  margin-top: 0.3rem;
-  font-family: var(--mono);
-  font-size: 8.5px;
-  letter-spacing: 0.04em;
-  color: var(--ink-subtle);
-}
-
-.lp2-meter-track {
-  display: block;
-  height: 3px;
-  margin-top: 0.45rem;
-  border-radius: 999px;
-  background: rgba(26, 22, 18, 0.08);
-  overflow: hidden;
-}
-
-.lp2-meter-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-}
-
-.lp2-slots {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px rgba(38, 38, 36, 0.07);
-}
-
-/* The slots share whatever height the card is given, which is the height of the
-   panel column beside them: four rows of a day land around 68px instead of 52,
-   so the log fills its card and both columns end level without a band of white
-   under the last row. */
-.lp2-slot {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.55rem 0.75rem;
-  border-bottom: 1px solid rgba(26, 22, 18, 0.06);
-  font-size: 12.5px;
-}
-
-.lp2-slot:last-child {
-  border-bottom: 0;
-}
-
-.lp2-slot-time {
-  width: 3.1rem;
-  flex: none;
-  font-family: var(--mono);
-  font-size: 9.5px;
-  color: var(--ink-subtle);
-}
-
-.lp2-slot-name {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink);
-}
-
-.lp2-slot-name i {
-  display: block;
-  font-style: normal;
-  font-size: 10px;
-  color: var(--ink-subtle);
-}
-
-.lp2-slot-kcal {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-muted);
-}
-
-/* The one slot that has not been filled, marked by its tint and its name
-   colour and nothing else: no dashed box, no button. A row dressed up as a
-   control that a visitor cannot press is worse than a quiet empty row. */
-.lp2-slot.open {
-  background: rgba(196, 103, 63, 0.045);
-}
-
-.lp2-slot.open .lp2-slot-name {
-  color: var(--ember);
-}
-
-.lp2-panel {
-  display: flex;
-  flex-direction: column;
-  border-radius: 12px;
-  background: #fff;
-  padding: 0.75rem;
-  box-shadow: inset 0 0 0 1px rgba(38, 38, 36, 0.07);
-}
-
-.lp2-panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 12px;
-  color: var(--ink);
-}
-
-.lp2-setline {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-block: 0.3rem;
-  border-top: 1px dashed rgba(26, 22, 18, 0.1);
-  font-size: 11.5px;
-  color: var(--ink-muted);
-}
-
-.lp2-setline b {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.lp2-spark {
-  width: 100%;
-  height: auto;
-  margin-top: 0.35rem;
-}
-
-/* The right column is as tall as the day beside it, and the trend is the one
-   thing in it that can carry the extra height. */
-.lp2-ws-aside {
-  align-content: start;
-}
-
-.lp2-ws-aside .lp2-panel:last-child {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.lp2-ws-aside .lp2-panel:last-child .lp2-spark {
-  flex: 1;
-  min-height: 0;
-}
-
-.lp2-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.15rem 0.4rem;
-  border-radius: 6px;
-  font-family: var(--mono);
-  font-size: 10px;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-}
-
-.lp2-chip-live {
-  background: rgba(106, 166, 122, 0.14);
-  color: #3f7b52;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.lp2-chip-pr {
-  background: rgba(185, 204, 90, 0.22);
-  color: #5c6b1f;
-}
-
-/* --------------------------------------------------------------- marquee */
-
-.lp2-units {
-  border-bottom: 1px dashed var(--line);
-  background: var(--paper);
-  padding-block: 1.6rem;
-}
-
-.lp2-units-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.lp2-units-cap {
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
-}
-
-.lp2-marquee {
-  position: relative;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 12%,
-    #000 88%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 12%,
-    #000 88%,
-    transparent
-  );
-}
-
-/* GSAP moves the track half its own width — one full copy of the doubled
-   list — and pauses it under the pointer. */
-.lp2-track {
-  display: flex;
-  width: max-content;
-  align-items: center;
-  gap: 3.5rem;
-}
-
-.lp2-unit {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  flex: none;
-  white-space: nowrap;
-}
-
-.lp2-unit b {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 1.3rem;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.lp2-unit i {
-  font-family: var(--mono);
-  font-style: normal;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
-}
-
-/* ---------------------------------------------------------- dark chapter */
-
-.lp2-dark {
-  background: var(--night);
-  color: var(--night-ink);
-  border-block: 1px solid var(--night-line);
-}
-
-.lp2-features {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  padding-block: 5rem 7rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-features {
-    gap: 2.5rem;
-    padding-block: 6rem 10rem;
-  }
-}
-
-.lp2-feature-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-feature-list {
-    gap: 2.5rem;
-  }
-}
-
-.lp2-features > .lp2-h2 {
-  margin-bottom: 1rem;
-}
-
-.lp2-row {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 1024px) {
-  .lp2-row {
-    grid-template-columns: minmax(0, 25.5rem) minmax(0, 1fr);
-  }
-
-  .lp2-row.flip {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 25.5rem);
-  }
-}
-
-.lp2-ncard {
-  display: flex;
-  align-items: center;
-  min-height: 16rem;
-  height: 100%;
-  padding: 2rem;
-  border-radius: 14px;
-  background: var(--night-panel);
-  box-shadow:
-    inset 0 0 0 1px var(--night-line),
-    0 1px 1px rgba(0, 0, 0, 0.2);
-  transition:
-    translate 0.3s ease,
-    box-shadow 0.3s ease;
-}
-
-@media (min-width: 640px) {
-  .lp2-ncard {
-    padding: 3rem;
-  }
-}
-
-@media (hover: hover) {
-  .lp2-ncard:hover {
-    translate: 0 -3px;
-  }
-}
-
-.lp2-ncard > div {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.lp2-ncard p {
-  font-size: 17px;
-  line-height: 1.625;
-  color: var(--night-muted);
-  text-wrap: pretty;
-}
-
-@media (min-width: 640px) {
-  .lp2-ncard p {
-    font-size: 18px;
-  }
-}
-
-.lp2-ncard strong {
-  font-weight: 500;
-  color: var(--night-ink);
-}
-
-/* liquid paint panels */
-
-/* The two sway coordinates. Registered so they interpolate as numbers instead
-   of jumping between keyframes; inherited so the bands can read them. */
-@property --mx {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-@property --my {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-.lp2-paint {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  height: 100%;
-  min-height: 20rem;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  /* GSAP runs two loops of different lengths (26s and 38s) through these two
-     numbers, describing a Lissajous path, so the field wanders instead of
-     swinging on one axis. The turnarounds dwell, which reads as liquid rather
-     than mechanical; each row starts mid-cycle so no two fields move together. */
-}
-
-.lp2-paint::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0.22;
-  mix-blend-mode: overlay;
-  background-size: 180px 180px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-}
-
-.lp2-paint-ember {
-  --b1: 214, 108, 63;
-  --b2: 240, 176, 118;
-  --b3: 150, 92, 60;
-  --b-shadow: 12, 7, 4;
-  background:
-    radial-gradient(
-      45% 60% at 0% 70%,
-      rgba(196, 103, 63, 0.5),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 55% at 90% 0%,
-      rgba(180, 136, 74, 0.28),
-      transparent 70%
-    ),
-    linear-gradient(150deg, #2b1a12 0%, #1e120c 55%, #140c08 100%);
-}
-
-.lp2-paint-moss {
-  --b1: 150, 176, 82;
-  --b2: 202, 218, 138;
-  --b3: 96, 118, 58;
-  --b-shadow: 8, 12, 6;
-  background:
-    radial-gradient(
-      45% 60% at 6% 74%,
-      rgba(159, 179, 90, 0.34),
-      transparent 70%
-    ),
-    radial-gradient(
-      55% 55% at 92% 4%,
-      rgba(123, 140, 78, 0.3),
-      transparent 70%
-    ),
-    linear-gradient(150deg, #1e2416 0%, #161b10 55%, #0e120a 100%);
-}
-
-.lp2-paint-indigo {
-  --b1: 96, 126, 200;
-  --b2: 142, 168, 226;
-  --b3: 62, 78, 128;
-  --b-shadow: 6, 9, 16;
-  background:
-    radial-gradient(
-      45% 60% at 0% 72%,
-      rgba(95, 124, 196, 0.4),
-      transparent 70%
-    ),
-    radial-gradient(55% 55% at 94% 2%, rgba(84, 96, 140, 0.3), transparent 70%),
-    linear-gradient(150deg, #1a2133 0%, #121826 55%, #0a0e18 100%);
-}
-
-.lp2-liquid {
-  position: absolute;
-  inset: -24px;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  translate: calc(var(--mx, 0) * -16px) calc(var(--my, 0) * -16px);
-}
-
-/* The blobs themselves: soft, blurred, screen-blended light for the body of the
-   field and multiply-blended shadow for the troughs between them. Screen plus
-   multiply is what makes it look like fluid and not a vignette. */
-.lp2-band {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(26px);
-  will-change: transform;
-  /* Motion, duration and phase per band live in LandingMotion's BANDS table:
-     the band keeps its geometry here, GSAP drives the drift. */
-}
-
-.lp2-band-0 {
-  left: -28%;
-  top: 4%;
-  width: 96%;
-  height: 78%;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--b1) / 0.62),
-    rgb(var(--b1) / 0.14) 62%,
-    transparent
-  );
-}
-
-.lp2-band-1 {
-  left: 42%;
-  top: -22%;
-  width: 88%;
-  height: 66%;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--b2) / 0.44),
-    rgb(var(--b2) / 0.1) 60%,
-    transparent
-  );
-}
-
-.lp2-band-2 {
-  left: 6%;
-  top: 44%;
-  width: 72%;
-  height: 54%;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--b3) / 0.5),
-    rgb(var(--b3) / 0.12) 60%,
-    transparent
-  );
-}
-
-.lp2-band-3 {
-  left: 52%;
-  top: 52%;
-  width: 64%;
-  height: 46%;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--b2) / 0.3),
-    transparent 68%
-  );
-}
-
-.lp2-band-4 {
-  left: -18%;
-  top: 26%;
-  width: 112%;
-  height: 58%;
-  mix-blend-mode: multiply;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--b-shadow) / 0.85),
-    transparent 72%
-  );
-}
-
-.lp2-band-5 {
-  left: 30%;
-  top: 58%;
-  width: 94%;
-  height: 46%;
-  mix-blend-mode: multiply;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--b-shadow) / 0.7),
-    transparent 74%
-  );
-}
-
-.lp2-band-6 {
-  left: 18%;
-  top: 18%;
-  width: 52%;
-  height: 34%;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 244, 232, 0.24),
-    transparent 66%
-  );
-}
-
-.lp2-band-7 {
-  left: 62%;
-  top: 30%;
-  width: 40%;
-  height: 26%;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 244, 232, 0.16),
-    transparent 64%
-  );
-}
-
-.lp2-paint-body {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  padding: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-paint-body {
-    padding: 2rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .lp2-paint-body {
-    padding: 2.5rem;
-  }
-}
-
-/* mockups inside the paint panels */
-
-.lp2-mk {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(16, 12, 9, 0.42);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  padding: 0.9rem;
-}
-
-/* ------------------------------------------------------- the progress card */
-
-/* The one interactive panel on the page: three windows over one weight series.
-   Every value below is derived from the selected window, so the chips are the
-   only control and they never lie about what they changed. */
-.lp2-pm-readout {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding-block: 0.6rem 0.35rem;
-  margin: 0;
-}
-
-.lp2-pm-value {
-  font-size: 22px;
-  line-height: 1;
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-}
-
-.lp2-pm-note {
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.55);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The chart is the one element that should take whatever height the card has
-   left; the controls stay right under it instead of being pushed to the floor. */
-.lp2-pm-chart {
-  width: 100%;
-  flex: 1;
-  min-height: 3.5rem;
-  margin-top: 0.35rem;
-  overflow: visible;
-}
-
-.lp2-pm-line {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.lp2-pm-area {
-  fill: rgba(255, 255, 255, 0.07);
-}
-
-.lp2-pm-dot {
-  fill: rgba(255, 255, 255, 0.9);
-}
-
-.lp2-pm-ranges {
-  display: flex;
-  gap: 0.35rem;
-  margin-top: 0.75rem;
-}
-
-.lp2-pm-range {
-  padding: 0.2rem 0.45rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 5px;
-  background: transparent;
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.15s ease-out,
-    border-color 0.15s ease-out,
-    color 0.15s ease-out;
-}
-
-.lp2-pm-range[aria-pressed="true"] {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.92);
-}
-
-@media (hover: hover) {
-  .lp2-pm-range:hover {
-    border-color: rgba(255, 255, 255, 0.26);
-    color: rgba(255, 255, 255, 0.82);
-  }
-}
-
-.lp2-pm-range:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.72);
-  outline-offset: 2px;
-}
-
-/* A short fade and rise as a window replaces the last one; the reduced-motion
-   block at the end of this file zeroes every animation on the page. */
-.lp2-pm-in {
-  animation: lp2-pm-in 0.26s var(--ease-expo) both;
-}
-
-@keyframes lp2-pm-in {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.lp2-mk-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 0.7rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-.lp2-mk-title {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.lp2-mk-meta {
-  font-family: var(--mono);
-  font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.32);
-}
-
-.lp2-mk-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding-block: 0.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.lp2-mk-row:last-of-type {
-  border-bottom: 0;
-}
-
-.lp2-mk-row b {
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.lp2-mk-row strong {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.lp2-mk-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: auto;
-  padding-top: 0.8rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.lp2-mk-foot b {
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.lp2-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.1rem 0.35rem;
-  border-radius: 5px;
-  background: rgba(185, 204, 90, 0.18);
-  color: #c3d47a;
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
-}
-
-/* --------------------------------------------------------------- cta band */
-
-.lp2-band-cta {
-  border-bottom: 1px dashed var(--line);
-  background: var(--paper);
-}
-
-.lp2-band-cta-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  padding-block: 5rem;
-  text-align: center;
-}
-
-@media (min-width: 640px) {
-  .lp2-band-cta-inner {
-    padding-block: 7rem;
-  }
-}
-
-.lp2-band-cta .lp2-h2 {
-  max-width: 30rem;
-  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
-  line-height: 1.08;
-}
-
-/* ----------------------------------------------------------------- steps */
-
-.lp2-how {
-  border-bottom: 1px dashed var(--line);
-  background: var(--paper);
-}
-
-.lp2-how-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 3rem;
-  padding-block: 6rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-how-inner {
-    gap: 4rem;
-    padding-block: 8rem;
-  }
-}
-
-.lp2-steps {
-  display: grid;
-  gap: 2.5rem;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 900px) {
-  .lp2-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
-  }
-}
-
-.lp2-step {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
-}
-
-.lp2-step-n {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
-}
-
-.lp2-step h3 {
-  font-family: var(--sans);
-  font-size: 1.15rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
-.lp2-step p {
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--ink-muted);
-}
-
-/* --------------------------------------------------------------- pricing */
-
-.lp2-price {
-  border-bottom: 1px dashed var(--line);
-  background: var(--paper);
-}
-
-.lp2-price-inner {
-  display: grid;
-  gap: 2.5rem;
-  padding-block: 6rem;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 900px) {
-  .lp2-price-inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 4rem;
-    align-items: start;
-    padding-block: 8rem;
-  }
-}
-
-.lp2-price-left {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.lp2-price-figure {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-family: var(--serif);
-  font-size: clamp(3rem, 6vw, 4.5rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-
-.lp2-price-figure i {
-  font-family: var(--mono);
-  font-style: normal;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
-}
-
-.lp2-price-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1.75rem;
-  border-radius: 14px;
-  background: var(--paper-lifted);
-  box-shadow: inset 0 0 0 1px rgba(26, 22, 18, 0.08);
-}
-
-.lp2-price-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.lp2-price-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding-block: 0.6rem;
-  border-bottom: 1px solid rgba(26, 22, 18, 0.07);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-muted);
-}
-
-.lp2-price-list li:last-child {
-  border-bottom: 0;
-}
-
-.lp2-price-list svg {
-  margin-top: 2px;
-  color: var(--fat);
-}
-
-.lp2-price-note {
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--ink-subtle);
-}
-
-.lp2-price-note a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ------------------------------------------------------------- heat (sky) */
-
-.lp2-sky {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    #efebe4 0%,
-    #ebe3d7 18%,
-    #e2cdb1 34%,
-    #d7a87a 50%,
-    #c47c4c 64%,
-    #a65a3e 78%,
-    #7a4446 90%,
-    #5b3a4c 100%
-  );
-}
-
-.lp2-sky::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.3;
-  mix-blend-mode: overlay;
-  background-size: 180px 180px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-}
-
-.lp2-sky > * {
-  position: relative;
-  z-index: 2;
-}
-
-.lp2-sky-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 3rem;
-  padding-block: 6rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-sky-inner {
-    padding-block: 8rem;
-  }
-}
-
-.lp2-sky-head {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-@media (min-width: 1024px) {
-  .lp2-sky-head {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 4rem;
-  }
-}
-
-.lp2-sky-copy {
-  display: flex;
-  max-width: 30rem;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.lp2-sky-copy p {
-  font-size: 16px;
-  line-height: 1.65;
-  color: rgba(26, 22, 18, 0.75);
-  text-wrap: pretty;
-}
-
-.lp2-sky-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 14.5px;
-  font-weight: 500;
-  color: var(--ink);
-  text-decoration: none;
-  transition: opacity 0.15s ease-out;
-}
-
-@media (hover: hover) {
-  .lp2-sky-link:hover {
-    opacity: 0.7;
-  }
-}
-
-.lp2-heat-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.5rem;
-  border-radius: 16px;
-  border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.42);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-}
-
-@media (min-width: 640px) {
-  .lp2-heat-panel {
-    padding: 2rem;
-  }
-}
-
-.lp2-heat-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(26, 22, 18, 0.12);
-}
-
-.lp2-heat-title {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: rgba(26, 22, 18, 0.62);
-}
-
-.lp2-heat-stats {
-  display: flex;
-  align-items: baseline;
-  gap: 1.5rem;
-}
-
-/* Two readings, not one run-on: a hairline keeps them apart when the eye
-   lands on the header. */
-.lp2-heat-stat + .lp2-heat-stat {
-  padding-left: 1.5rem;
-  border-left: 1px solid rgba(26, 22, 18, 0.14);
-}
-
-.lp2-heat-stat {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-}
-
-.lp2-heat-stat b {
-  font-family: var(--serif);
-  font-size: 1.5rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.lp2-heat-stat i {
-  font-family: var(--mono);
-  font-style: normal;
-  font-size: 10px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: rgba(26, 22, 18, 0.6);
-}
-
-/* A label split over two lines ("DAYS / TRAINED") is unreadable at 10px, so
-   the figures stay whole and the readings take a row each instead. */
-.lp2-heat-stat b,
-.lp2-heat-stat i {
-  white-space: nowrap;
-}
-
-@media (max-width: 419px) {
-  .lp2-heat-stats {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .lp2-heat-stat + .lp2-heat-stat {
-    padding-left: 0;
-    border-left: 0;
-  }
-}
-
-.lp2-heat-grid {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(7, 1fr);
-  gap: 4px;
-  width: 100%;
-}
-
-/* A year is fifty-two columns. That fits from a tablet up at a square size the
-   eye can read; below it each day would fall under 8px and the picture would
-   turn to texture, so the strip scrolls instead of shrinking. */
-.lp2-heat-scroll {
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(26, 22, 18, 0.25) transparent;
-}
-
-.lp2-heat-scroll::-webkit-scrollbar {
-  height: 4px;
-}
-
-.lp2-heat-scroll::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(26, 22, 18, 0.22);
-}
-
-@media (max-width: 719px) {
-  .lp2-heat-grid {
-    width: max-content;
-  }
-
-  .lp2-heat-grid .lp2-cell {
-    width: 10px;
-    height: 10px;
-  }
-}
-
-.lp2-cell {
-  width: 100%;
+  background: url(/nutrigain/spots.webp) 0 0 /200% 200% no-repeat;
   aspect-ratio: 1;
-  border-radius: 2.5px;
-  background: rgba(26, 22, 18, 0.07);
+}
+.ng-spot.ng-banana {
+  background-position: 100% 0;
+}
+.ng-spot.ng-oats {
+  background-position: 0 100%;
+}
+.ng-spot.ng-trophy {
+  background-position: 100% 100%;
+}
+.ng-bowl,
+.ng-gym {
+  width: 20.3%;
+  height: auto;
+  filter: drop-shadow(1px 10px 4px #61381010);
+}
+.ng-bowl {
+  top: 25%;
+  left: 4.6%;
+  transform: rotate(-10deg);
+}
+.ng-gym {
+  top: 22%;
+  right: 4.8%;
+  transform: rotate(6deg);
+  width: 20%;
+}
+.ng-art .ng-berry {
+  width: 5.5%;
+  left: 21.5%;
+  top: 6%;
+  transform: rotate(-7deg);
+}
+.ng-art .ng-banana {
+  width: 7.2%;
+  right: 24%;
+  bottom: 7%;
+  transform: rotate(15deg);
+}
+.ng-rays {
+  top: 12%;
+  right: 11%;
+  width: 4.2%;
+  color: #df742e;
+  transform: rotate(-8deg);
+}
+.ng-star {
+  color: #f6ad32;
+  top: 59%;
+  left: 29%;
+  width: 1.8%;
+  transform: rotate(9deg);
+}
+.ng-swoop {
+  color: #487553;
+  bottom: 9%;
+  left: 22.4%;
+  width: 8%;
+  transform: scaleX(-1) rotate(-12deg);
 }
 
-.lp2-cell[data-level="1"] {
-  background: rgba(26, 22, 18, 0.22);
+/* Interactive product sample */
+.ng-example {
+  overflow-anchor: none;
+  width: min(84%, 1080px);
+  margin: 0 auto clamp(80px, 8.6vw, 144px);
+  background: #ebeade;
+  box-shadow:
+    inset 0 0 0 1px #132d1e16,
+    0 24px 54px -24px #46351b42;
+  padding: 9px;
+  border-radius: 26px;
 }
-
-.lp2-cell[data-level="2"] {
-  background: rgba(26, 22, 18, 0.45);
+.ng-workspace {
+  display: grid;
+  grid-template-columns: 18.5% 1fr;
+  border-radius: 18px;
+  overflow: hidden;
+  background: white;
+  box-shadow:
+    0 0 0 1px #212b1a16,
+    0 3px 8px #1b372308;
+  color: #1c2b22;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
-
-.lp2-cell[data-level="4"] {
-  background: rgba(26, 22, 18, 0.82);
-}
-
-.lp2-heat-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 0.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(26, 22, 18, 0.12);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(26, 22, 18, 0.6);
-}
-
-/* The key names what the shading measures once, then reads Less → More, so the
-   two ends do not have to repeat the noun. */
-.lp2-heat-key {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.lp2-scale {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.lp2-scale span {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-}
-
-/* ------------------------------------------------------------- surfaces */
-
-.lp2-surfaces {
-  border-bottom: 1px dashed var(--line);
-  background: var(--paper);
-}
-
-.lp2-surfaces-inner {
+.ng-workspace aside {
   display: flex;
   flex-direction: column;
-  gap: 3rem;
-  padding-block: 6rem;
+  padding: 24px 13px;
+  background: #f8f9f5;
+  border-right: 1px solid #e9ebe5;
 }
-
-@media (min-width: 640px) {
-  .lp2-surfaces-inner {
-    padding-block: 8rem;
-  }
+.ng-workspace .ng-brand {
+  font-size: 19px;
+  margin: 0 9px 30px;
+  gap: 8px;
 }
-
-.lp2-surface-grid {
+.ng-workspace nav {
   display: grid;
-  gap: 1.5rem;
+  gap: 5px;
+}
+.ng-workspace nav button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 13px;
+  height: 40px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: #555f57;
+  font-weight: 450;
+}
+.ng-workspace nav button:hover {
+  background: #f0f1eb;
+}
+.ng-workspace nav button[aria-pressed="true"] {
+  background: #e2ecdd;
+  color: #215a36;
+  font-weight: 580;
+}
+.ng-user {
+  display: flex;
+  margin-top: auto;
+  gap: 8px;
+  align-items: center;
+  padding: 20px 4px 0;
+  font-weight: 500;
+}
+.ng-user .lp2-ico {
+  padding: 6px;
+  width: 31px;
+  height: 31px;
+  background: #e6ebdf;
+  border-radius: 50%;
+}
+.ng-user button,
+.ng-demo-note button {
+  display: block;
+  font-size: 12px;
+  color: #536456;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ng-desk {
+  min-width: 0;
+  padding: 0 24px 16px;
+}
+.ng-deskbar {
+  display: flex;
+  gap: 17px;
+  align-items: center;
+  min-height: 79px;
+}
+.ng-deskbar h2 {
+  font:
+    600 24px/1.25 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin-right: auto;
+}
+.ng-streak,
+.ng-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 550;
+}
+.ng-streak {
+  color: #a84215;
+  background: #fff2e4;
+  border-radius: 40px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.ng-streak svg {
+  width: 16px;
+  height: 16px;
+}
+.ng-add {
+  background: var(--pine);
+  color: white;
+  padding: 9px 14px;
+  border-radius: 9px;
+}
+.ng-add:hover {
+  background: #285c40;
+}
+.ng-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+  gap: 15px;
+}
+.ng-single {
   grid-template-columns: minmax(0, 1fr);
 }
-
-@media (min-width: 768px) {
-  .lp2-surface-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
+.ng-single .ng-numbers {
+  max-width: 570px;
+  margin-inline: auto;
 }
-
-.lp2-surface {
+.ng-single .ng-bars {
+  height: 134px;
+}
+.ng-panel,
+.ng-home .lp2-pm {
+  border: 1px solid #e4e8e2;
+  border-radius: 15px;
+  padding: 18px 20px;
+  min-width: 0;
+  box-shadow: 0 2px 3px #152c1c03;
+}
+.ng-panel h3,
+.lp2-pm .lp2-mk-head {
+  font:
+    580 16px/1.3 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.ng-panel small,
+.lp2-pm .lp2-mk-meta {
+  font-size: 12px;
+  font-weight: 420;
+  color: #616a62;
+  letter-spacing: 0;
+}
+.ng-numbers {
+  display: flex;
+  align-items: center;
+  gap: 7%;
+  padding: 21px 0 3px;
+}
+.ng-dial {
+  width: 36%;
+  max-width: 150px;
+  aspect-ratio: 1;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.22;
 }
-
-.lp2-surface-frame {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  /* visible, not hidden: the gradient paints its own radius and nothing needs
-     clipping inside the frame. No hover transition: the card is a still. */
-  overflow: visible;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-
-.lp2-surface-bg {
+.ng-dial svg:first-child {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-}
-
-.lp2-surface-bg.ember {
-  background:
-    radial-gradient(
-      60% 70% at 18% 92%,
-      rgba(226, 185, 143, 0.32),
-      transparent 70%
-    ),
-    linear-gradient(160deg, #8a6a52 0%, #6b4a37 45%, #4a3226 100%);
-}
-
-.lp2-surface-bg.moss {
-  background:
-    radial-gradient(
-      60% 70% at 18% 92%,
-      rgba(196, 214, 120, 0.28),
-      transparent 70%
-    ),
-    linear-gradient(160deg, #6f7a4d 0%, #525c37 45%, #363d24 100%);
-}
-
-.lp2-surface-bg.indigo {
-  background:
-    radial-gradient(
-      60% 70% at 18% 92%,
-      rgba(150, 170, 220, 0.28),
-      transparent 70%
-    ),
-    linear-gradient(160deg, #5a6580 0%, #414a60 45%, #2a3040 100%);
-}
-
-/* A fragment of the real screen, not decoration: one headline figure, its
-   context, and the rows behind it. Sits on a smoked panel so white type stays
-   legible over every gradient tone. */
-.lp2-surface-ui {
-  position: absolute;
-  inset: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.18rem;
-  padding: 0.5rem 0.6rem 1.75rem;
-  /* 12px frame radius less the 8px it is inset by, so the gap at the corners
-     stays even. */
-  border-radius: 4px;
-  border: 1px solid transparent;
-  background: rgba(20, 18, 16, 0.34);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  color: #fff;
-}
-
-.lp2-sf-head {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: var(--mono);
-  font-size: 8.5px;
-  line-height: 1.2;
-}
-
-.lp2-sf-dots {
-  display: flex;
-  gap: 2px;
-  margin-right: 0.1rem;
-}
-
-.lp2-sf-dots i {
-  width: 3px;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.lp2-sf-head b {
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.lp2-sf-meta {
-  margin-left: auto;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: rgba(255, 255, 255, 0.68);
-}
-
-.lp2-sf-meter {
-  margin-top: 0.25rem;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  overflow: hidden;
-}
-
-.lp2-sf-meter i {
-  display: block;
   height: 100%;
-  border-radius: inherit;
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.lp2-sf-spark {
   width: 100%;
-  height: 20px;
-  margin-top: 0.15rem;
-  overflow: visible;
 }
-
-.lp2-sf-spark polyline {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+.ng-dial svg:nth-child(2) {
+  width: 19%;
+  height: 19%;
+  margin-bottom: 3px;
 }
-
-.lp2-sf-rows {
+.ng-dial strong,
+.ng-training strong {
+  font-size: clamp(23px, 2vw, 30px);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+}
+.ng-dial span {
+  font-size: 12px;
+  color: #58645b;
+}
+.ng-macros {
+  flex: 1;
+  display: grid;
+  gap: 16px;
+}
+.ng-macros > div > div:first-child {
   display: flex;
-  flex: 1 1 auto;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 510;
+}
+.ng-macros span {
+  font-size: 12px;
+  font-weight: 400;
+  color: #697069;
+}
+.ng-macros b {
+  color: var(--ink);
+  font-weight: 520;
+}
+.ng-meter {
+  height: 8px;
+  border-radius: 20px;
+  background: #f0f1ec;
+  margin-top: 7px;
+  overflow: hidden;
+}
+.ng-meter i {
+  display: block;
+  background: #71a76e;
+  border-radius: inherit;
+  height: 100%;
+}
+.ng-macros > div:nth-child(2) i {
+  background: #f4b949;
+}
+.ng-macros > div:nth-child(3) i {
+  background: #a794d7;
+}
+.ng-training {
+  display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  margin-top: 0.2rem;
-  min-height: 0;
 }
-
-.lp2-sf-rows > div {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: var(--mono);
-  font-size: 8.5px;
+.ng-training strong {
+  display: block;
+  margin: 9px 0 0;
   line-height: 1.3;
 }
-
-/* Meal slot dot: which part of the day the entry belongs to. */
-.lp2-sf-dot {
-  flex: none;
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.5);
+.ng-training strong small {
+  font-size: 14px;
 }
-
-.lp2-sf-dot.breakfast {
-  background: #e8c48d;
-}
-
-.lp2-sf-dot.lunch {
-  background: #b8cd86;
-}
-
-.lp2-sf-dot.snacks {
-  background: #9fb2d8;
-}
-
-.lp2-sf-name {
+.ng-bars {
+  display: flex;
+  justify-content: space-between;
+  min-height: 110px;
   flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: rgba(255, 255, 255, 0.8);
+  gap: 4%;
 }
-
-.lp2-sf-val {
+.ng-bars > div {
+  width: 11%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: #5e6a60;
+  font-size: 11px;
+}
+.ng-bars i {
+  background: #bbd6b1;
+  border-radius: 5px 5px 2px 2px;
+  min-height: 6px;
+  width: 84%;
+  max-width: 48px;
+}
+.ng-bars > div:nth-child(6) i {
+  background: #488452;
+}
+.ng-bars > div:last-child i {
+  background: #f29a4a;
+}
+.ng-list h3 button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #32633f;
+  font-size: 12px;
+  letter-spacing: 0;
+  min-height: 34px;
+  padding: 3px;
+}
+.ng-list h3 button:hover {
+  text-decoration: underline;
+}
+.ng-list > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 49px;
+  font-size: 13px;
+}
+.ng-list > div + div {
+  border-top: 1px solid #eef0eb;
+}
+.ng-list small {
   margin-left: auto;
-  flex: none;
-  font-weight: 500;
-  color: #fff;
-}
-
-.lp2-sf-tag {
-  flex: none;
-  font-size: 7.5px;
-  padding: 0 0.22rem;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #2a2620;
-}
-
-/* Sets logged against sets planned, as the app shows them. */
-.lp2-sf-pips {
-  display: flex;
-  flex: none;
-  gap: 2px;
-  margin-right: 0.1rem;
-}
-
-.lp2-sf-pips i {
-  width: 3.5px;
-  height: 3.5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.lp2-sf-pips i.on {
-  background: #fff;
-}
-
-/* Bottom strip: macros on Meals, volume on Training, streak on Progress. */
-.lp2-sf-macros {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: auto;
-  padding-top: 0.22rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  font-family: var(--mono);
-  font-size: 8px;
-  line-height: 1.4;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.82);
 }
-
-.lp2-sf-macros em {
-  margin-right: 0.15rem;
-  font-style: normal;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.lp2-sf-heat {
-  gap: 0.3rem;
-}
-
-.lp2-sf-heatgrid {
-  display: flex;
+.ng-list .ng-spot {
+  width: 36px;
   flex: none;
-  gap: 2px;
 }
-
-.lp2-sf-heatgrid i {
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.16);
+.ng-chicken {
+  background: url(/nutrigain/bowl.webp) center / 85% no-repeat;
 }
-
-.lp2-sf-heatgrid i[data-level="1"] {
-  background: rgba(255, 255, 255, 0.28);
+.ng-list .ng-pr svg {
+  width: 15px;
+  color: #b27108;
 }
-
-.lp2-sf-heatgrid i[data-level="2"] {
-  background: rgba(255, 255, 255, 0.44);
-}
-
-.lp2-sf-heatgrid i[data-level="3"] {
-  background: rgba(255, 255, 255, 0.64);
-}
-
-.lp2-sf-heatgrid i[data-level="4"] {
-  background: rgba(255, 255, 255, 0.88);
-}
-
-.lp2-surface-cap {
-  position: absolute;
-  bottom: 0.22rem;
-  /* Right-anchored: the label reads as a footer for the panel above it. */
-  right: 0.2rem;
-  z-index: 2;
-  padding: 0.2rem 0.45rem;
-  border-radius: 6px;
-  background: rgba(28, 25, 22, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  font-family: var(--mono);
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.lp2-surface h3 {
-  font-family: var(--sans);
-  font-size: 1.2rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
-.lp2-surface p {
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: var(--ink-muted);
-}
-
-@media (min-width: 1100px) {
-  .lp2-sf-head {
-    font-size: 9px;
-  }
-
-  .lp2-sf-rows {
-    gap: 5px;
-  }
-
-  .lp2-sf-rows > div {
-    font-size: 9px;
-  }
-
-  .lp2-sf-macros {
-    font-size: 8.5px;
-  }
-
-  .lp2-sf-spark {
-    height: 28px;
-  }
-}
-
-/* In the three-up band the thumbnails are only 140-209px tall, so the panel and
-   its rows tighten up to stay inside the frame. */
-@media (min-width: 768px) and (max-width: 1099px) {
-  .lp2-surface-ui {
-    padding: 0.4rem 0.45rem 1.5rem;
-  }
-
-  .lp2-sf-head {
-    font-size: 8px;
-  }
-
-  .lp2-sf-rows > div {
-    font-size: 8px;
-  }
-
-  .lp2-sf-macros {
-    font-size: 7.5px;
-  }
-
-  .lp2-surface-cap {
-    padding: 0.12rem 0.32rem;
-    font-size: 8.5px;
-  }
-}
-
-/* ------------------------------------------------------------ statement */
-
-.lp2-statement {
-  border-bottom: 1px dashed var(--line);
-  background: var(--paper);
-  padding-block: 7rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-statement {
-    padding-block: 9rem;
-  }
-}
-
-.lp2-statement-inner {
-  max-width: 46rem;
-  margin-inline: auto;
-  text-align: center;
-}
-
-.lp2-statement p {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
-  line-height: 1.24;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  text-wrap: balance;
-}
-
-.lp2-statement small {
-  display: block;
-  margin-top: 1.75rem;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
-}
-
-/* ------------------------------------------------------------- final cta */
-
-.lp2-final {
-  background: var(--night);
-  color: var(--night-ink);
-  border-block: 1px dashed var(--night-line);
-}
-
-.lp2-final-inner {
+.ng-demo-note {
   display: flex;
-  min-height: 30rem;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1.75rem;
-  padding-block: 7rem;
+  justify-content: space-between;
+  color: #626a61;
+  font-size: 12px;
+  padding-top: 14px;
+}
+.ng-demo-note button {
+  display: none;
+  white-space: nowrap;
+}
+.ng-notice:not(:empty) {
+  padding: 0 0 14px;
+  color: #225a39;
+}
+body:has(.ng-dialog[open]) {
+  overflow: hidden;
+}
+.ng-home .ng-dialog {
+  width: min(92vw, 415px);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 21px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.ng-dialog::backdrop {
+  background: #102e209c;
+  backdrop-filter: blur(4px);
+}
+.ng-dialog form {
+  padding: 28px;
+  display: grid;
+  gap: 16px;
+}
+.ng-dialog h2 {
+  font-size: 37px;
+}
+.ng-dialog p {
+  font-size: 14px;
+}
+.ng-dialog form > div {
+  display: flex;
+  gap: 10px;
+}
+.ng-dialog label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 550;
+  min-width: 0;
+}
+.ng-dialog :is(select, input) {
+  width: 100%;
+  background: white;
+  border: 1px solid #c4c8bd;
+  border-radius: 9px;
+  padding: 11px 8px;
+  font:
+    400 15px var(--font-geist-sans),
+    sans-serif;
+}
+.ng-dialog .ng-button {
+  flex: 1;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.ng-home .lp2-pm-readout {
+  font-size: 24px;
+  margin-top: 8px;
+}
+.lp2-pm-value {
+  font-weight: 600;
+  color: var(--ink);
+}
+.lp2-pm-note {
+  font-size: 14px;
+  margin-left: 5px;
+}
+.ng-weight-chart {
+  position: relative;
+  margin: 14px 0 18px;
+}
+.lp2-pm-chart {
+  width: 100%;
+  height: 128px;
+  display: block;
+  overflow: visible;
+}
+.lp2-pm-area {
+  fill: #edf5e8;
+}
+.lp2-pm-line {
+  stroke: #579064;
+  stroke-width: 2;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.lp2-pm-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: #22553b;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.lp2-pm-ranges,
+.lp2-pm .lp2-mk-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lp2-pm-range {
+  background: #f4f4ee;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+.lp2-pm-range[aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+}
+.lp2-pm .lp2-mk-foot {
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.ng-heat > div {
+  display: grid;
+  grid-template-columns: repeat(52, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  margin-top: 26px;
+}
+.ng-heat i {
+  background: #f0f1e9;
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+.ng-heat i[data-volume="1"] {
+  background: #cee1bb;
+}
+.ng-heat i[data-volume="2"] {
+  background: #91bf83;
+}
+.ng-heat i[data-volume="4"] {
+  background: #377048;
+}
+
+.ng-features {
+  background: #e9eedf;
+  padding: clamp(76px, 8vw, 120px) 0;
+}
+.ng-features h2 {
   text-align: center;
 }
-
-@media (min-width: 640px) {
-  .lp2-final-inner {
-    min-height: 38rem;
-    padding-block: 9rem;
-  }
-}
-
-.lp2-final .lp2-h2 {
-  max-width: 30rem;
-  font-size: clamp(2.5rem, 5.4vw, 4.1rem);
-  line-height: 1.04;
-  color: #fff;
-}
-
-.lp2-final p {
-  max-width: 32rem;
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--night-muted);
-  text-wrap: pretty;
-}
-
-/* ------------------------------------------------------------------- faq */
-
-.lp2-faq {
-  background: var(--night);
-  color: var(--night-ink);
-  padding-block: 5rem;
-}
-
-@media (min-width: 640px) {
-  .lp2-faq {
-    padding-block: 7rem;
-  }
-}
-
-.lp2-faq-grid {
+.ng-pair,
+.ng-guide,
+.ng-questions {
   display: grid;
-  gap: 2.5rem;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 4.5vw, 72px);
 }
-
-@media (min-width: 900px) {
-  .lp2-faq-grid {
-    grid-template-columns: minmax(0, 4.2fr) minmax(0, 7.8fr);
-    gap: 5rem;
-    align-items: start;
-  }
+.ng-pair {
+  margin-top: 52px;
 }
-
-.lp2-faq-intro {
+.ng-pair h3 {
+  margin: 28px 0 9px;
+  font-size: clamp(22px, 2.15vw, 30px);
+  font-weight: 570;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.ng-pair p {
+  max-width: 45ch;
+  font-size: 17px;
+}
+.ng-feature-art {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  background: #f6dfbc;
+  padding: 49px 18px;
+  border-radius: 22px;
+  min-height: 290px;
 }
-
-.lp2-faq-list {
-  border-top: 1px solid var(--night-line);
+.ng-feature-art .ng-spot {
+  width: 41%;
+  transform: rotate(-12deg);
+  margin-right: -5%;
+  position: relative;
+  transition: transform 0.4s;
 }
-
-.lp2-faq-item {
-  border-bottom: 1px solid var(--night-line);
+.ng-feature-art:hover .ng-spot {
+  transform: rotate(-6deg) translateY(-6px);
 }
-
-.lp2-faq-item summary {
+.ng-feature-art > div {
+  width: 60%;
+  background: #fffef9;
+  box-shadow: 0 14px 30px #52350915;
+  padding: 24px 14px 24px 8%;
+  border-radius: 15px;
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem;
-  align-items: start;
-  gap: 0.75rem;
-  padding: 1.15rem 0;
-  cursor: pointer;
-  list-style: none;
+  gap: 5px;
+  font-size: 15px;
 }
-
-.lp2-faq-item summary::-webkit-details-marker {
+.ng-feature-art span,
+.ng-feature-art small {
+  color: var(--sub);
+  font-size: 13px;
+}
+.ng-record {
+  background: #d3dfc6;
+}
+.ng-record svg {
+  width: 100%;
+  margin: 4px 0;
+}
+.ng-composition {
+  display: flex;
+  gap: 3px;
+  margin: 17px 0;
+  height: 10px;
+}
+.ng-composition i {
+  background: #71a76e;
+  width: 26%;
+  border-radius: 8px 0 0 8px;
+}
+.ng-composition i + i {
+  width: 53%;
+  background: #f4b949;
+  border-radius: 0;
+}
+.ng-composition i:last-child {
+  width: 21%;
+  background: #a794d7;
+  border-radius: 0 8px 8px 0;
+}
+.ng-guide,
+.ng-questions {
+  padding-block: clamp(72px, 9vw, 125px);
+  align-items: center;
+  gap: 8%;
+}
+.ng-guide ol {
+  counter-reset: count;
+  display: grid;
+  gap: 26px;
+  margin: 36px 0 20px;
+}
+.ng-guide ol li {
+  counter-increment: count;
+  padding-left: 56px;
+  position: relative;
+}
+.ng-guide ol li:before {
+  content: counter(count);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  background: #e4edda;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  color: #275037;
+  font-weight: 600;
+}
+.ng-guide b {
+  display: block;
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  font-weight: 580;
+  margin-bottom: 4px;
+}
+.ng-guide aside {
+  padding: clamp(28px, 4vw, 58px);
+  background: var(--pine);
+  border-radius: 26px;
+  color: var(--paper);
+}
+.ng-guide aside em,
+.ng-last em {
+  color: #ffc565;
+}
+.ng-guide aside p {
+  color: #deeadb;
+  margin-top: 14px;
+}
+.ng-guide ul {
+  padding-top: 24px;
+  border-top: 1px solid #ffffff35;
+  display: grid;
+  gap: 12px;
+  margin: 27px 0 34px;
+}
+.ng-guide ul li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ng-guide ul svg {
+  color: #bce591;
+}
+.ng-guide aside .ng-button,
+.ng-last .ng-button {
+  color: var(--pine);
+  background: var(--paper);
+}
+.ng-guide aside .ng-button:hover,
+.ng-last .ng-button:hover {
+  background: #ffe1ae;
+}
+.ng-questions {
+  border-top: 1px solid #d9dccf;
+  align-items: start;
+  grid-template-columns: 1fr 1.7fr;
+}
+.ng-questions details {
+  border-bottom: 1px solid #d8ded1;
+}
+.ng-questions summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0;
+  font-size: 18px;
+  font-weight: 530;
+  letter-spacing: -0.02em;
+}
+.ng-questions summary::-webkit-details-marker {
   display: none;
 }
-
-.lp2-faq-n {
-  padding-top: 3px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--night-subtle);
+.ng-questions summary svg {
+  width: 19px;
+  flex: none;
 }
-
-.lp2-faq-q {
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.45;
-  letter-spacing: -0.01em;
-  color: var(--night-ink);
-  text-wrap: pretty;
+.ng-questions details[open] summary path + path {
+  display: none;
 }
-
-.lp2-faq-toggle {
-  justify-self: end;
-  padding-top: 2px;
-  font-family: var(--mono);
-  font-size: 16px;
-  line-height: 1;
-  color: var(--night-muted);
-  transition:
-    transform 0.2s var(--ease),
-    color 0.15s ease-out;
+.ng-questions details p {
+  padding: 0 24px 24px 0;
 }
-
-.lp2-faq-item[open] .lp2-faq-toggle {
-  transform: rotate(45deg);
-  color: var(--lime);
+.ng-last,
+.ng-home footer {
+  background: var(--pine);
+  color: var(--paper);
 }
-
-.lp2-faq-item[open] .lp2-faq-n {
-  color: var(--lime);
+.ng-last {
+  text-align: center;
+  padding: 70px 16px 84px;
 }
-
-@media (hover: hover) {
-  .lp2-faq-item summary:hover .lp2-faq-q {
-    color: #fff;
+.ng-last .ng-spot {
+  width: 140px;
+  margin: 0 auto 24px;
+}
+.ng-last .ng-button {
+  margin-top: 28px;
+}
+.ng-home footer .ng-wrap {
+  border-top: 1px solid #ffffff24;
+  padding: 40px 0;
+  justify-content: space-between;
+}
+.ng-home footer nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (min-width: 831px) and (prefers-reduced-motion: no-preference) {
+  .ng-art {
+    --drift: 0;
+  }
+  .ng-art .ng-bowl {
+    --travel: -24px;
+  }
+  .ng-art .ng-gym {
+    --travel: -18px;
+  }
+  .ng-art .ng-berry {
+    --travel: -10px;
+  }
+  .ng-art .ng-banana {
+    --travel: -14px;
+  }
+  .ng-art :is(img, .ng-spot) {
+    /* GSAP normalizes individual transforms to inline "none" during entry. */
+    translate: 0 calc(var(--travel) * var(--drift)) !important;
   }
 }
 
-/* The answer's height is owned by the tween (LandingMotion), so the panel grows
-   instead of jumping: nothing to animate here beyond the padding. */
-.lp2-faq-a {
-  padding: 0 1.25rem 1.35rem 3.25rem;
-}
-
-.lp2-faq-a p {
-  max-width: 62ch;
-  font-size: 14.5px;
-  line-height: 1.7;
-  color: var(--night-muted);
-}
-
-/* ---------------------------------------------------------------- footer */
-
-.lp2-foot {
-  background: var(--night);
-  color: var(--night-ink);
-  border-top: 1px solid var(--night-line);
-}
-
-.lp2-foot-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-  padding-block: 4rem;
-}
-
-.lp2-foot-grid {
-  display: grid;
-  gap: 2.5rem;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 768px) {
-  .lp2-foot-grid {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr);
-    gap: 3rem;
+/* Match the entry timeline before hydration. No JS and reduced motion use the final layout. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Reveal the page even if the animation bundle stalls. */
+  .ng-home[data-enter]:not(:has(:target), :focus-within)
+    :is(.ng-hero > *, .ng-example) {
+    animation: ng-entry-fallback 400ms ease-out 1.2s backwards;
+  }
+  @keyframes ng-entry-fallback {
+    from {
+      opacity: 0;
+    }
   }
 }
 
-.lp2-foot-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.lp2-foot-lockup {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--night-ink);
-}
-
-.lp2-foot-brand p {
-  max-width: 20rem;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--night-muted);
-}
-
-.lp2-foot-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--night-subtle);
-}
-
-.lp2-foot-status::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--lime);
-}
-
-.lp2-foot-cols {
-  display: grid;
-  gap: 2.5rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (min-width: 640px) {
-  .lp2-foot-cols {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (prefers-reduced-motion: no-preference) {
+  .ng-bar {
+    --nav-depth: 0;
   }
-}
-
-.lp2-foot-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.lp2-foot-col h3 {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--night-subtle);
-}
-
-.lp2-foot-col ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.lp2-foot-col a {
-  font-size: 15px;
-  color: var(--night-muted);
-  text-decoration: none;
-  transition: color 0.15s ease-out;
-}
-
-@media (hover: hover) {
-  .lp2-foot-col a:hover {
-    color: #fff;
+  /* Keep navigation independent of the hero's image and font loading. */
+  .ng-bar .ng-wrap {
+    animation: ng-nav-enter 450ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-}
-
-.lp2-foot-col span {
-  font-size: 13px;
-  color: var(--night-subtle);
-}
-
-.lp2-foot-base {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--night-line);
-  font-size: 12.5px;
-  color: var(--night-subtle);
-}
-
-@media (min-width: 640px) {
-  .lp2-foot-base {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+  @keyframes ng-nav-enter {
+    from {
+      opacity: 0;
+      translate: 0 -8px;
+    }
   }
-}
-
-/* ------------------------------------------------------------- dot-matrix */
-
-.lp2-dot {
-  position: relative;
-}
-
-.lp2-word {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.lp2-char {
-  position: relative;
-  display: inline-block;
-}
-
-/* The glyph's hidden start, drawn from the server so the plotter has something
-   to build up from without flashing. GSAP fades each character in over its own
-   plot window; the <noscript> rule in page.js and the reduced-motion block
-   below both restore the finished state.
-
-   It stays in normal inline flow: making it an inline-block would grow the
-   character's line box and drop the dot-masked `::after` copy a few pixels
-   below the glyph it belongs to. */
-.lp2-glyph {
-  opacity: 0;
-}
-
-/* The three plotter states, stacked and swapped by GSAP (LandingMotion): a 3x3
-   dot grid, then two dots, then three dots. */
-.lp2-dots {
-  position: absolute;
-  inset: 0.24em 0.03em 0.14em;
-  pointer-events: none;
-  border-radius: 0.04em;
-}
-
-.lp2-dots i {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
-/* The hero's heading is a field of dot grids before it is a sentence — that is
-   the first thing painted, before the bundle lands, because the stylesheet
-   version shipped its "run" attribute in the markup and filled every character
-   backwards with the grid state. GSAP clears the grids one character at a time.
-   Headlines further down the page stay empty until their ScrollTrigger fires. */
-.lp2-dot[data-dot-immediate] .lp2-dot-grid {
-  opacity: 1;
-}
-
-.lp2-dot-grid {
-  background-image: radial-gradient(
-    circle closest-side,
-    #7c7b73 0 58%,
-    transparent 66%
-  );
-  background-size: 33.34% 33.34%;
-  background-repeat: repeat;
-}
-
-.lp2-dot-two {
-  background-image:
-    radial-gradient(0.13em at 40% 58%, #7c7b73 0 90%, transparent 100%),
-    radial-gradient(0.06em at 78% 34%, #7c7b73 0 85%, transparent 100%);
-}
-
-.lp2-dot-three {
-  background-image:
-    radial-gradient(0.055em at 24% 28%, #7c7b73 0 85%, transparent 100%),
-    radial-gradient(0.075em at 72% 60%, #7c7b73 0 88%, transparent 100%),
-    radial-gradient(0.045em at 42% 88%, #7c7b73 0 85%, transparent 100%);
-}
-
-/* A dot-masked copy of the glyph, drawn up under the dots and rubbed out with
-   them. It stays a pseudo-element on purpose: as a real duplicate text node it
-   would be selected and copied, so the heading would paste as "KKnnooww".
-   GSAP drives its opacity through the --shape number on the character, the same
-   way the paint panels are swayed. */
-.lp2-char::after {
-  content: attr(data-char);
-  position: absolute;
-  top: 0;
-  left: 0;
-  color: #7c7b73;
-  opacity: var(--shape, 0);
-  pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle, #000 0 0.034em, #0000 0.04em);
-  mask-image: radial-gradient(circle, #000 0 0.034em, #0000 0.04em);
-  -webkit-mask-size: 0.1em 0.1em;
-  mask-size: 0.1em 0.1em;
-}
-
-.lp2-dark .lp2-char::after,
-.lp2-sky .lp2-char::after {
-  color: #9a9ea3;
-}
-
-/* ---------------------------------------------------------------- reveal */
-
-/* Start states, not animations. They ship from the server so the first paint
-   never shows a finished element that then snaps back to invisible;
-   LandingMotion animates from here, and the <noscript> block in app/page.js
-   restores the finished state when JS never runs. */
-.lp2 [data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, var(--reveal-y, 20px), 0);
-}
-
-.lp2 [data-motion="intro"] {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-}
-
-/* -------------------------------------------------------------- responsive */
-
-@media (max-width: 1023px) {
-  .lp2-row,
-  .lp2-row.flip {
-    grid-template-columns: minmax(0, 1fr);
+  .ng-bar:focus-within .ng-wrap {
+    opacity: 1 !important;
+    translate: none !important;
   }
-}
-
-@media (max-width: 639px) {
-  .lp2-ncard {
-    padding: 1.5rem;
+  .ng-home :is(.ng-example, .ng-guide, .ng-questions, .ng-last, footer):focus-within,
+  .ng-home :is(.ng-guide, .ng-questions, .ng-last, footer) :focus-within {
+    opacity: 1 !important;
+  }
+  .ng-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--nav-depth);
+    box-shadow: 0 1px 0 #172d2010, 0 6px 20px #172d200a;
+  }
+  .ng-bar nav a {
+    transition: color 150ms ease-out;
+  }
+  @media (max-width: 830px) {
+    .ng-bar nav.is-open {
+      transition: opacity 200ms ease-out, translate 250ms ease-out;
+      @starting-style {
+        opacity: 0;
+        translate: 0 -8px;
+      }
+    }
+  }
+  /* Warm the illustration layers only while the hero is settling. */
+  .ng-home:is([data-enter], [data-animating]) .ng-art img {
+    will-change: transform;
+  }
+  html:has(.ng-home[data-anchor]) {
+    scroll-behavior: smooth;
+  }
+  .ng-questions summary svg {
+    transition: rotate 0.28s ease;
+  }
+  .ng-questions details[open] summary svg {
+    rotate: 180deg;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .ng-questions details::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      transition:
+        height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        content-visibility 0.28s allow-discrete;
+    }
+    .ng-questions details[open]::details-content {
+      height: auto;
+    }
   }
 
-  /* One column on phones: the frame grows with its content instead of
-     holding a fixed height, and the weight panel steps aside so the four
-     meal slots and the push session still fit. A fixed 34rem frame could not
-     hold the stacked day, so the slot list collapsed to a single row. */
-  .lp2-ws-frame {
-    height: auto;
+  .ng-bars i {
+    transform-origin: bottom;
   }
-
-  .lp2-ws-cols {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: max-content;
+  .ng-meter i {
+    transform-origin: left;
+    transition: width 0.4s;
   }
-
-  .lp2-ws-weight {
-    display: none;
+  .ng-dial circle:not([style*="stroke-dashoffset"]),
+  .ng-bars i {
+    transition:
+      stroke-dashoffset 0.4s,
+      height 0.4s;
   }
-
-  .lp2-macros {
-    gap: 0.4rem;
+  .ng-dialog[open],
+  .lp2-pm-in {
+    animation: ng-enter 0.25s ease-out;
   }
-
-  .lp2-meter {
-    padding: 0.5rem 0.45rem;
-  }
-
-  .lp2-meter-name {
-    letter-spacing: 0.04em;
-  }
-
-  .lp2-hero {
-    padding-top: 7.5rem;
+  @keyframes ng-enter {
+    from {
+      translate: 0 9px;
+      opacity: 0.65;
+    }
   }
 }
-
-/* Below ~385px the brand and the two bar actions no longer fit on one row.
-   The primary action already sits in the hero (and in the menu sheet), so the
-   bar keeps the wordmark and the menu rather than bleeding past the edge. */
-@media (max-width: 419px) {
-  .lp2-bar-pill .lp2-btn-ink {
-    display: none;
-  }
-}
-
-/* GSAP never builds a single loop for these readers (LandingMotion branches on
-   the same query), so the work here is only to make sure the open/close
-   transitions that are left — the menu sheet, a FAQ answer — do not animate,
-   and that the start states end up settled even if the bundle never runs. */
 @media (prefers-reduced-motion: reduce) {
-  .lp2 *,
-  .lp2 *::before,
-  .lp2 *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+  .ng-home * {
+    transition: none !important;
   }
-
-  .lp2 [data-reveal],
-  .lp2 [data-motion="intro"] {
-    opacity: 1;
-    transform: none;
+}
+@media (max-width: 1150px) {
+  .ng-example {
+    width: 92%;
   }
-
-  /* The plotter never runs for these readers, so the glyphs are simply there
-     and the dot field never appears. */
-  .lp2-glyph {
-    opacity: 1;
+  .ng-desk {
+    padding-inline: 17px;
   }
-
-  .lp2 .lp2-dots i {
-    opacity: 0 !important;
+  .ng-panel {
+    padding: 16px;
+  }
+  .ng-workspace aside {
+    padding-inline: 8px;
+  }
+  .ng-workspace .ng-brand {
+    font-size: 17px;
+  }
+  .ng-grid {
+    gap: 12px;
+  }
+  .ng-bar .ng-wrap {
+    width: 92%;
+  }
+  .ng-bowl {
+    left: 3%;
+  }
+  .ng-gym {
+    right: 3%;
+  }
+  .ng-hero p {
+    max-width: 435px;
+  }
+  .ng-swoop {
+    bottom: 12%;
+  }
+  .ng-star {
+    left: 25%;
+  }
+}
+@media (max-width: 990px) {
+  .ng-workspace {
+    display: block;
+  }
+  .ng-workspace aside {
+    padding: 10px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .ng-workspace nav {
+    display: flex;
+    justify-content: center;
+  }
+  .ng-workspace .ng-brand,
+  .ng-user {
+    display: none;
+  }
+  .ng-demo-note button {
+    display: block;
+  }
+  .ng-account {
+    gap: 16px;
+  }
+  .ng-bar nav {
+    gap: 20px;
+  }
+  .ng-bar nav,
+  .ng-account {
+    font-size: 14px;
+  }
+  .ng-home .ng-brand {
+    font-size: 22px;
+  }
+  .ng-hero p {
+    max-width: 46%;
+  }
+  .ng-art .ng-berry {
+    left: 17%;
+    top: 9%;
+  }
+  .ng-art .ng-banana {
+    right: 15%;
+    bottom: 12%;
+  }
+  .ng-star {
+    left: 19%;
+    top: 75%;
+  }
+  .ng-swoop {
+    left: 8%;
+    bottom: 15%;
+  }
+  .ng-guide,
+  .ng-questions {
+    gap: 36px;
+  }
+  .ng-feature-art {
+    padding: 36px 6px;
+    min-height: 240px;
+  }
+  .ng-feature-art > div {
+    font-size: 14px;
+  }
+  .ng-feature-art span,
+  .ng-feature-art small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 830px) {
+  .ng-bar .ng-wrap {
+    height: 70px;
+    gap: 10px;
+  }
+  .ng-toggle {
+    order: 4;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 44px;
+  }
+  .ng-toggle .lp2-ico {
+    width: 25px;
+    height: 25px;
+  }
+  .ng-bar nav {
+    display: none;
+  }
+  .ng-account {
+    margin-left: auto;
+  }
+  .ng-bar nav.is-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    position: absolute;
+    background: var(--paper);
+    inset: 100% 4% auto;
+    padding: 12px 20px 20px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 15px 25px #172d201c;
+    max-height: calc(100dvh - 80px);
+    overflow: auto;
+  }
+  .ng-workspace nav button {
+    gap: 7px;
+  }
+  .ng-feature-art .ng-spot {
+    width: 36%;
+  }
+  .ng-feature-art > div {
+    width: 67%;
+  }
+  .ng-home footer .ng-wrap {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .ng-hero h1 {
+    font-size: 7.5vw;
+  }
+  .ng-hero p {
+    font-size: 16px;
+  }
+  .ng-bowl,
+  .ng-gym {
+    width: 20%;
+    top: 30%;
+  }
+  .ng-rays {
+    top: 20%;
+  }
+  .ng-grid {
+    grid-template-columns: 1fr;
+  }
+  .ng-numbers {
+    justify-content: center;
+    gap: 9%;
+  }
+  .ng-macros {
+    max-width: 320px;
+  }
+  .ng-deskbar {
+    min-height: 68px;
+  }
+  .ng-deskbar h2 {
+    font-size: 22px;
+  }
+  .ng-training .ng-bars {
+    flex: none;
+    height: 115px;
+  }
+  .ng-guide,
+  .ng-pair,
+  .ng-questions {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  .ng-guide,
+  .ng-pair,
+  .ng-questions {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .ng-questions {
+    gap: 15px;
+  }
+  .ng-questions summary {
+    font-size: 17px;
+  }
+  .ng-feature-art {
+    padding: 36px 18px;
+  }
+  .ng-feature-art .ng-spot {
+    width: 41%;
+  }
+  .ng-feature-art > div {
+    width: 60%;
+  }
+}
+@media (max-width: 650px) {
+  .ng-bar .ng-button {
+    min-height: 39px;
+    padding: 0 15px;
+    font-size: 13px;
+  }
+  .ng-bar .ng-brand {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .ng-bar .ng-brand svg {
+    width: 28px;
+  }
+  .ng-bar .ng-wrap {
+    gap: 6px;
+  }
+  .ng-account :is(.ng-login, .ng-name) {
+    display: none;
+  }
+  .ng-mobile-account {
+    display: block;
+  }
+  .ng-mobile-account a.ng-button {
+    display: none;
+  }
+  .ng-mobile-account .ng-login {
+    display: block;
+  }
+  .ng-hero {
+    padding: 56px 0 clamp(144px, 34vw, 207px);
+  }
+  .ng-hero h1 {
+    font-size: clamp(42px, 11.9vw, 67px);
+    line-height: 1.03;
+  }
+  .ng-hero p {
+    max-width: min(87%, 395px);
+    font-size: 16px;
+    margin-top: 20px;
+  }
+  .ng-actions {
+    margin-top: 23px;
+    gap: 9px;
+  }
+  .ng-actions .ng-button {
+    font-size: 14px;
+    padding-inline: 17px;
+    min-height: 46px;
+    gap: 6px;
+  }
+  .ng-bowl,
+  .ng-gym {
+    width: 26%;
+    top: auto;
+    bottom: 4%;
+  }
+  .ng-gym {
+    right: 2%;
+  }
+  .ng-art .ng-berry {
+    width: 11%;
+    top: 1%;
+    left: 6%;
+  }
+  .ng-art .ng-banana {
+    width: 14%;
+    bottom: 6%;
+    right: 31%;
+  }
+  .ng-rays {
+    top: auto;
+    bottom: calc(4% + 25vw);
+    width: 6%;
+    right: 6%;
+  }
+  .ng-swoop {
+    width: 15%;
+    left: 30%;
+    bottom: 10%;
+    transform: scaleX(-1) rotate(-30deg);
+  }
+  .ng-star {
+    width: 4%;
+    top: 6%;
+    left: 86%;
+  }
+  .ng-example {
+    width: 94%;
+    padding: 5px;
+    border-radius: 20px;
+  }
+  .ng-workspace {
+    border-radius: 16px;
+  }
+  .ng-workspace aside {
+    padding: 6px;
+  }
+  .ng-workspace nav {
+    gap: 0;
+    justify-content: space-around;
+  }
+  .ng-workspace nav button {
+    font-size: 12px;
+    padding: 0 8px;
+    gap: 4px;
+    height: 39px;
+  }
+  .ng-workspace nav svg.lp2-ico {
+    width: 15px;
+    height: 15px;
+  }
+  .ng-desk {
+    padding: 0 10px 14px;
+  }
+  .ng-deskbar {
+    gap: 8px;
+    min-height: 62px;
+  }
+  .ng-deskbar h2 {
+    font-size: 19px;
+  }
+  .ng-streak {
+    padding: 4px 6px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .ng-streak svg {
+    width: 13px;
+  }
+  .ng-add {
+    font-size: 12px;
+    gap: 4px;
+    padding: 8px 10px;
+  }
+  .ng-numbers {
+    gap: 6%;
+    padding-top: 16px;
+  }
+  .ng-macros {
+    gap: 12px;
+  }
+  .ng-meter {
+    height: 7px;
+    margin-top: 5px;
+  }
+  .ng-panel,
+  .ng-home .lp2-pm {
+    padding: 14px;
+  }
+  .ng-panel h3 {
+    font-size: 15px;
+  }
+  .ng-panel small,
+  .ng-macros span {
+    font-size: 11px;
+  }
+  .ng-dial strong {
+    font-size: 22px;
+  }
+  .ng-dial span {
+    font-size: 11px;
+  }
+  .ng-demo-note {
+    gap: 16px;
+  }
+  .ng-heat > div {
+    gap: 1px;
+  }
+  .ng-home footer nav {
+    gap: 10px 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .ng-feature-art {
+    padding: 25px 9px;
+    min-height: 215px;
+  }
+}
+@media (max-width: 440px) {
+  .ng-workspace nav svg.lp2-ico {
+    display: none;
+  }
+  .ng-feature-art > div {
+    padding-block: 18px;
+  }
+}
+@media (max-width: 380px) {
+  .ng-bar .ng-button {
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .ng-bar .ng-brand {
+    font-size: 18px;
+  }
+  .ng-actions .ng-button {
+    padding-inline: 13px;
+    font-size: 13px;
+  }
+  .ng-panel,
+  .ng-home .lp2-pm {
+    padding: 11px;
+  }
+  .ng-dial strong {
+    font-size: 18px;
+  }
+  .ng-deskbar .ng-streak {
+    display: none;
+  }
+  .ng-workspace nav button {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  .ng-list > div {
+    font-size: 12px;
+  }
+  .ng-macros {
+    font-size: 12px;
+  }
+  .ng-numbers {
+    gap: 4%;
+  }
+  .ng-hero {
+    padding-bottom: 130px;
+  }
+  .ng-rays {
+    bottom: calc(4% + 25vw);
+  }
+  .ng-dialog form {
+    padding: 19px;
   }
 }

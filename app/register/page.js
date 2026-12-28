@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import "@/app/landing.css";
+import "@/app/account-entry.css";
 import Link from "next/link";
 import AuthShell, {
   AuthAlert,
+  AuthHeading,
   AuthSubmit,
   EyeToggler,
 } from "@/components/layout/AuthShell";
@@ -72,14 +75,8 @@ export default function RegisterPage() {
 
   return (
     <AuthShell>
-      <p className="au-eyebrow">
-        <i aria-hidden="true" />
-        New account
-      </p>
-      <h1 className="au-h1">Start the ledger.</h1>
-      <p className="au-sub">
-        Set your targets once — then log meals and training in seconds.
-      </p>
+      <AuthHeading accent="free.">Get started</AuthHeading>
+      <p className="au-sub">Create an account to track your meals and lifts.</p>
 
       {banner && <AuthAlert>{banner}</AuthAlert>}
 

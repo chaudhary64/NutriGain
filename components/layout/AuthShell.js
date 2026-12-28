@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import HeroArt, { Underline } from "@/components/landing/HeroArt";
 import Logo from "@/components/ui/Logo";
 import { useAuth } from "@/context/AuthContext";
 import "@/app/auth.css";
@@ -103,10 +104,17 @@ export function AuthSubmit({ loading, label, loadingLabel, disabled = false }) {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Shell — one column on paper. No photograph, no split screen: the    */
-/* form is the whole page, with a wordmark and a hairline footer.      */
-/* ------------------------------------------------------------------ */
+export function AuthHeading({ children, accent }) {
+  return (
+    <h1 className="au-h1">
+      {children}{" "}
+      <em>
+        {accent}
+        <Underline />
+      </em>
+    </h1>
+  );
+}
 
 export default function AuthShell({ next = "", children }) {
   const { user, loading } = useAuth();
@@ -124,28 +132,29 @@ export default function AuthShell({ next = "", children }) {
     router.replace(next || fallback);
   }, [user, loading, next, router]);
 
-  return (
-    <div className="au">
-      <header className="au-bar">
-        {/* Same lockup as the landing page header, down to the ember dot. */}
-        <Link href="/" className="au-lock">
-          <Logo size={24} className="au-logo" />
-          <span className="au-name">
-            NUTRIGAIN<span className="au-name-dot">.</span>
-          </span>
-        </Link>
-      </header>
+  return <AccountFrame>{children}</AccountFrame>;
+}
 
+export function AccountFrame({ children, onboarding = false }) {
+  return (
+    <div className={onboarding ? "au au-account au-setup" : "au au-account"}>
+      <header className="au-bar">
+        <Link href="/" className="au-lock">
+          <Logo size={34} />
+          NutriGain
+        </Link>
+        {onboarding ? (
+          <span className="au-step">Step 2 of 2</span>
+        ) : (
+          <Link href="/" className="au-foot-link">
+            ← Back home
+          </Link>
+        )}
+      </header>
       <main className="au-pane">
+        <HeroArt />
         <div className="au-col">{children}</div>
       </main>
-
-      <footer className="au-foot">
-        <span>Macros · Lifts · Weight</span>
-        <Link href="/" className="au-foot-link">
-          ← Back to the site
-        </Link>
-      </footer>
     </div>
   );
 }

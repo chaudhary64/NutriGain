@@ -1,476 +1,478 @@
 "use client";
 
 import { useRef } from "react";
-import gsap from "gsap";
+import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { EASE_INTRO, EASE_LOOP, EASE_REVEAL } from "@/lib/motion/eases";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/**
- * Every animation on the landing page, in one client component.
- *
- * The page itself stays a server component: `Reveal` and `DotHeadline` render
- * plain markup carrying data attributes, and this controller reads them. That
- * keeps the motion in one place with one cleanup path (`useGSAP` reverts the
- * context, the matchMedia runs, the FAQ listeners are removed on unmount)
- * instead of twenty small clients each owning a piece of the page.
- *
- * Three rules hold the whole thing together:
- *
- *  1. No hidden state is added by JavaScript. Reveals, the hero intro and the
- *     plotter's glyphs ship their hidden start as CSS (`[data-reveal]`,
- *     `[data-motion="intro"]` and `.lp2-glyph` in landing.css), so nothing
- *     paints finished and then snaps back. GSAP animates *from* whatever the
- *     stylesheet already applied, and the <noscript> block in page.js restores
- *     the finished state without JS.
- *  2. Everything ends invisible-proof. Whatever a tween does, the resting
- *     state of the reader's page is readable text: glyphs end at full opacity,
- *     dot layers and the masked copy end at zero.
- *  3. Reduced motion is a first-class branch, not a 0.001ms override: the
- *     ambient loops are never built and every hidden element is settled into
- *     its finished state.
- */
-
-/* The curves themselves live in lib/motion/eases.js so the header can use the
-   same ones. */
-
-/* The liquid field, mirrored from the CSS keyframes it replaces: each leg
-   takes a share of the loop (`p`), carrying x/y in percent of the band and a
-   scale. `scale` is the resting value the band starts on. */
-const DRIFT = {
-  a: {
-    scale: 1,
-    legs: [
-      [0.33, 9, 7, 1.12],
-      [0.33, -6, 4, 0.94],
-      [0.34, 0, 0, 1],
-    ],
-  },
-  b: {
-    scale: 1.06,
-    legs: [
-      [0.4, -10, -6, 0.96],
-      [0.3, 5, 9, 1.14],
-      [0.3, 0, 0, 1.06],
-    ],
-  },
-  c: {
-    scale: 0.98,
-    legs: [
-      [0.5, 12, -8, 1.1],
-      [0.5, 0, 0, 0.98],
-    ],
-  },
+const motion = "(prefers-reduced-motion: no-preference)";
+const small = "(max-width: 830px)";
+const ease = "power3.out";
+const fade = {
+  opacity: 0,
+  duration: 0.55,
+  ease: "power2.out",
+  clearProps: "transform,opacity",
 };
+const draw = "power2.inOut";
+const wipe = "inset(0% 100% 0% 0%)";
+const visible = (el) => el.getBoundingClientRect().top < window.innerHeight;
 
-/* One row per band, in DOM order: which drift it follows, how long its loop
-   runs and how far into that loop it starts (the phases it used to get from
-   negative CSS animation-delays). */
-const BANDS = [
-  { drift: "a", duration: 38, offset: 0 },
-  { drift: "b", duration: 47, offset: 11 },
-  { drift: "c", duration: 56, offset: 23 },
-  { drift: "a", duration: 63, offset: 34 },
-  { drift: "b", duration: 52, offset: 17 },
-  { drift: "c", duration: 41, offset: 29 },
-  { drift: "c", duration: 34, offset: 6 },
-  { drift: "a", duration: 44, offset: 20 },
-];
+// A fast jump past a section should leave its contents fully painted.
+function arrive(trigger, start = 88) {
+  const timeline = gsap.timeline({
+    defaults: { ease },
+    scrollTrigger: {
+      trigger,
+      start: "top " + start + "%",
+      end: "bottom top",
+      once: true,
+      // fastScrollEnd also rewinds on a quick upward scroll.
+      onLeave: (self) => self.animation.progress(1),
+    },
+  });
+  if (matchMedia(small).matches) timeline.timeScale(1.3);
+  return timeline;
+}
 
-/* Sway phases per feature panel, so no two fields breathe in step. */
-const SWAY = [
-  [0, 0],
-  [6.5, 9.5],
-  [13, 19],
-  [19.5, 28.5],
-];
+function chart(timeline, panel, at = 0) {
+  const find = gsap.utils.selector(panel);
+  if (panel.matches(".ng-nutrition")) {
+    timeline
+      .from(
+        find("circle:last-child"),
+        {
+          strokeDashoffset: 100,
+          duration: 0.85,
+          clearProps: "strokeDashoffset",
+        },
+        at,
+      )
+      .from(
+        find(".ng-meter i"),
+        {
+          scaleX: 0,
+          duration: 0.6,
+          stagger: 0.05,
+          clearProps: "transform",
+        },
+        at + 0.04,
+      );
+  } else if (panel.matches(".ng-training")) {
+    timeline.from(
+      find(".ng-bars i"),
+      {
+        scaleY: 0,
+        duration: 0.65,
+        stagger: 0.045,
+        clearProps: "transform",
+      },
+      at,
+    );
+  } else if (panel.matches(".ng-list")) {
+    timeline.from(
+      find(".ng-list > div"),
+      {
+        y: 5,
+        opacity: 0.55,
+        duration: 0.4,
+        stagger: 0.05,
+        clearProps: "transform,opacity",
+      },
+      at,
+    );
+  } else if (panel.matches(".ng-heat")) {
+    timeline.from(
+      find("[role=img]"),
+      { clipPath: wipe, duration: 0.65, clearProps: "clipPath" },
+      at,
+    );
+  }
+}
 
-/* The window a single character takes to plot itself, and how it is divided
-   across the three dot states. */
-const CHAR_PLOT = 0.28;
+function entry(root) {
+  const find = gsap.utils.selector(root);
+  const mobile = matchMedia(small).matches;
+  const distance = mobile ? 0.5 : 1;
+  const intro = gsap.timeline({ paused: true, defaults: { ease } });
+  const arrow = find(".ng-swoop path")[0];
+  const length = arrow.getTotalLength();
+  const panels = find(".ng-grid > *").filter(visible);
+  const demo = find(".ng-example")[0];
 
-export default function LandingMotion({ className = "", children }) {
+  // Match the first-paint CSS so hydration doesn't flash the finished hero.
+  intro
+    .addLabel("hero", 0)
+    .from(
+      find(".ng-hero h1, .ng-hero p, .ng-actions"),
+      { ...fade, y: 12 * distance, stagger: 0.1 },
+      "hero",
+    )
+    .from(
+      find(".ng-bowl, .ng-gym"),
+      {
+        x: (i) => (i ? 24 : -24) * distance,
+        opacity: 0,
+        clearProps: "opacity",
+        rotation: (i) => (i ? 6 + 4 * distance : -10 - 4 * distance),
+        duration: 0.85,
+        ease: "power2.out",
+        stagger: 0.04,
+      },
+      0.1,
+    )
+    .from(
+      find(".ng-hero h1 svg"),
+      { clipPath: wipe, duration: 0.46, ease: draw, clearProps: "clipPath" },
+      0.24,
+    )
+    .from(
+      find(".ng-art .ng-spot, .ng-star, .ng-rays"),
+      {
+        scale: 0.9,
+        opacity: 0,
+        duration: 0.48,
+        stagger: 0.05,
+        clearProps: "opacity",
+      },
+      0.3,
+    )
+    .fromTo(
+      arrow,
+      { strokeDasharray: length, strokeDashoffset: length },
+      {
+        strokeDashoffset: 0,
+        duration: 0.55,
+        ease: draw,
+        clearProps: "strokeDasharray,strokeDashoffset",
+      },
+      0.42,
+    );
+
+  if (visible(demo)) {
+    intro
+      .addLabel("preview", 0.32)
+      .from(
+        demo,
+        {
+          y: 10 * distance,
+          opacity: 0,
+          duration: 0.62,
+          clearProps: "transform,opacity",
+        },
+        "preview",
+      );
+    // Compress just the visible chart sequence to finish with the frame.
+    const charts = gsap.timeline({ defaults: { ease } });
+    panels.forEach((panel, i) => chart(charts, panel, i * 0.04));
+    if (charts.duration()) intro.add(charts.duration(0.62), "preview");
+  }
+  // Start on a fresh frame. Hydration, image decoding and a slow first
+  // paint must never count as time spent moving the hero.
+  root.setAttribute("data-animating", "");
+  const speed = mobile ? 1.3 : 1;
+  const duration = intro.duration();
+  let frame, previous, timeout;
+  let samples = 0;
+  let steady = 0;
+  let stopped = false;
+  let afterEntry;
+  function stop() {
+    stopped = true;
+    clearTimeout(timeout);
+    cancelAnimationFrame(frame);
+    root.removeAttribute("data-animating");
+  }
+  function finish() {
+    if (stopped) return;
+    intro.progress(1);
+    stop();
+    afterEntry?.();
+  }
+  function tick(now) {
+    // Give the browser two steady presentation intervals to upload the
+    // first layers. Never keep waiting on low-refresh displays.
+    if (previous !== undefined && steady < 2 && samples < 5) {
+      steady = now - previous < 35 ? steady + 1 : 0;
+      samples++;
+    } else if (previous !== undefined) {
+      // Limit catch-up to one 40 Hz step, local to this timeline only.
+      const step = (Math.min(25, now - previous) * speed) / 1000;
+      if (intro.time() + step >= duration) return finish();
+      intro.time(intro.time() + step);
+    }
+    previous = now;
+    frame = requestAnimationFrame(tick);
+  }
+  function start() {
+    if (stopped || frame !== undefined) return;
+    clearTimeout(timeout);
+    frame = requestAnimationFrame(tick);
+  }
+  // Keep the wait bounded on slow connections. Links stay live throughout.
+  timeout = setTimeout(start, 160);
+  Promise.allSettled([
+    document.fonts.ready,
+    ...find(".ng-art img").map((image) => image.decode()),
+  ]).then(start);
+  return {
+    finish,
+    stop,
+    onFinish(callback) {
+      afterEntry = callback;
+    },
+  };
+}
+
+function sections(root) {
+  const find = gsap.utils.selector(root);
+  const distance = matchMedia(small).matches ? 0.5 : 1;
+  function lift(selector, stagger = 0, start = 90) {
+    const block = find(selector)[0];
+    const targets = stagger ? block.children : block;
+    return arrive(block, start).from(targets, {
+      ...fade,
+      // Buttons already own their hover transform.
+      y: (_, el) => (el.matches(".ng-button") ? 0 : 12 * distance),
+      stagger,
+    });
+  }
+
+  lift(".ng-features h2");
+  for (const art of find(".ng-feature-art")) {
+    const card = gsap.utils.selector(art);
+    const reveal = arrive(art, 90)
+      .from(art, { ...fade, y: 12 * distance })
+      .from(
+        card(".ng-spot"),
+        {
+          translate: -12 * distance + "px 6px",
+          opacity: 0,
+          duration: 0.55,
+          clearProps: "translate,opacity",
+        },
+        0.08,
+      )
+      .from(
+        card("div")[0],
+        {
+          ...fade,
+          x: 8 * distance,
+        },
+        0.16,
+      );
+    const copy = art.parentElement.querySelectorAll("h3, p");
+    arrive(copy[0], 92).from(
+      copy,
+      { ...fade, y: 12 * distance, stagger: 0.1 },
+    );
+    if (art.matches(".ng-record")) {
+      const path = card("path")[0];
+      const length = path.getTotalLength();
+      reveal
+        .fromTo(
+          path,
+          { strokeDasharray: length, strokeDashoffset: length },
+          { strokeDashoffset: 0, duration: 0.51, ease: draw },
+          0.24,
+        )
+        .from(card("circle"), { opacity: 0, duration: 0.1 }, 0.65);
+    } else {
+      reveal.from(
+        card(".ng-composition"),
+        { scaleX: 0, transformOrigin: "left", duration: 0.51 },
+        0.24,
+      );
+    }
+  }
+
+  lift(".ng-guide > div h2");
+  lift(".ng-guide ol", 0.1);
+  lift(".ng-guide .ng-textlink");
+  lift(".ng-guide aside").from(
+    find(".ng-guide aside li"),
+    {
+      ...fade,
+      y: 6 * distance,
+      duration: 0.35,
+      stagger: 0.065,
+    },
+    0.1,
+  );
+  lift(".ng-questions > div:first-child", 0.1);
+  lift(".ng-questions > div:last-child", 0.065);
+  lift(".ng-last", 0.1);
+  lift("footer .ng-wrap", 0.1, 98);
+}
+
+export default function LandingMotion({ children }) {
   const root = useRef(null);
-
+  const fallbackStarted = useRef(false);
   useGSAP(
     () => {
-      const scope = root.current;
-      const cleanups = [];
-      const mm = gsap.matchMedia();
-
-      /* --------------------------------------------------- the year grid */
-      /* Fifty-two weeks do not fit a phone at a size a square can still be
-         read at, so there the grid scrolls — and it opens on the recent end,
-         where a reader looks first. Not a tween: one scroll position, set once,
-         and only when the grid actually overflows. */
-      const heatScroll = scope.querySelector(".lp2-heat-scroll");
-      if (heatScroll && heatScroll.scrollWidth > heatScroll.clientWidth + 1) {
-        heatScroll.scrollLeft = heatScroll.scrollWidth;
-      }
-
-      /* ------------------------------------------------------- the intro */
-      const intro = () => {
-        gsap.utils.toArray('[data-motion="intro"]', scope).forEach((el) => {
-          gsap.to(el, {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            ease: EASE_INTRO,
-            delay: Number(el.dataset.motionDelay || 0) / 1000,
-          });
-        });
-      };
-
-      /* ------------------------------------------------- dot headlines */
-      /* The plotter, exactly as the stylesheet ran it: every character starts as
-         a 3×3 dot grid — the whole sentence is dots before anything is
-         readable — and each one then types itself out on its own delay.
-
-         One character's window is four hard cuts over CHAR_PLOT. The CSS ran on
-         `step-end`, so nothing eased: a state held until its moment and then
-         snapped. A tweened fade would leave the text readable underneath the
-         dots for the whole window, which is what the plotter must not do. */
-      const plotHeadline = (el) => {
-        const step = Number(el.dataset.dotStep || 45) / 1000;
-        const stage = CHAR_PLOT / 4;
-        const cut = 0.001;
-        const grids = el.querySelectorAll(".lp2-dot-grid");
-        const pairs = el.querySelectorAll(".lp2-dot-two");
-        const triples = el.querySelectorAll(".lp2-dot-three");
-        const chars = el.querySelectorAll(".lp2-char");
-        const glyphs = el.querySelectorAll(".lp2-glyph");
-
-        const tl = gsap.timeline({
-          paused: true,
-          delay: Number(el.dataset.dotDelay || 0) / 1000,
-        });
-
-        /* Quarter by quarter, per character: the grid goes and two dots arrive,
-           then three, then the dot-masked glyph, then the glyph itself. Every
-           position is offset by that character's share of the stagger. */
-        tl.to(grids, { opacity: 0, duration: cut, stagger: step }, stage)
-          .to(pairs, { opacity: 1, duration: cut, stagger: step }, stage)
-          .to(pairs, { opacity: 0, duration: cut, stagger: step }, stage * 2)
-          .to(triples, { opacity: 1, duration: cut, stagger: step }, stage * 2)
-          .to(triples, { opacity: 0, duration: cut, stagger: step }, stage * 3)
-          /* The masked copy of the glyph is a pseudo-element, so GSAP moves the
-             number the stylesheet reads instead of animating a node. */
-          .to(chars, { "--shape": 1, duration: cut, stagger: step }, stage * 3)
-          .to(chars, { "--shape": 0, duration: cut, stagger: step }, CHAR_PLOT)
-          /* The glyph only arrives on the last frame of the window. */
-          .to(glyphs, { opacity: 1, duration: cut, stagger: step }, CHAR_PLOT);
-
-        /* The dot field is what the reader sees the instant the plot starts, so
-           it is not staggered: every character is a grid at once, and the
-           stagger lives in the clearing, not in the appearing. */
-        const showField = () => gsap.set(grids, { opacity: 1 });
-
-        /* The hero heading plots itself as soon as the page has hands; every
-           other one waits until it is a third of the way up the viewport. */
-        if (el.dataset.dotImmediate) {
-          showField();
-          tl.play();
-        } else {
-          ScrollTrigger.create({
-            trigger: el,
-            start: "top 85%",
-            once: true,
-            animation: tl,
-            toggleActions: "play none none none",
-            onEnter: showField,
-          });
-        }
-      };
-
-      /* ------------------------------------------------------ the reveals */
-      const reveal = () => {
-        const items = gsap.utils.toArray("[data-reveal]", scope);
-
-        items.forEach((el) => {
-          /* Opacity and transform ran for *different* lengths in the stylesheet
-             — 0.8s and 0.9s, sharing one delay — so they are two tweens on one
-             timeline rather than a single 0.85s compromise. */
-          const tl = gsap.timeline({
-            delay:
-              Number(el.dataset.revealDelay || 0) / 1000 +
-              Number(el.dataset.revealIndex || 0) * 0.09,
-            scrollTrigger: {
-              trigger: el,
-              start: "top 92%",
-              once: true,
-            },
-          });
-          tl.to(el, { opacity: 1, duration: 0.8, ease: EASE_REVEAL }, 0).to(
-            el,
-            { y: 0, duration: 0.9, ease: EASE_REVEAL },
-            0,
-          );
-        });
-
-        /* Safety net. The hidden start is stylesheet state, so a ScrollTrigger
-           that never fires — a stale position after a late layout shift, a
-           refresh that ran before the fonts landed — would leave that section
-           invisible with no error anywhere. Once the page has settled, anything
-           sitting inside the viewport and still hidden is settled into place,
-           so no reader can end up with a section that simply isn't there. */
-        const settleStragglers = () => {
-          const bottom = window.innerHeight;
-          items.forEach((el) => {
-            if (el.getBoundingClientRect().top > bottom) return;
-            if (Number(getComputedStyle(el).opacity) > 0.99) return;
-            gsap.to(el, {
-              opacity: 1,
-              y: 0,
-              duration: 0.5,
-              ease: EASE_REVEAL,
-              overwrite: true,
-            });
-          });
-        };
-
-        /* It runs once the page has settled and again whenever ScrollTrigger
-           re-measures, which is exactly when a dead trigger would be found out.
-           It is not a scroll listener: that would race the real reveals and rob
-           everything below the fold of its stagger. */
-        const timer = window.setTimeout(settleStragglers, 1800);
-        window.addEventListener("load", settleStragglers);
-        ScrollTrigger.addEventListener("refresh", settleStragglers);
-        cleanups.push(() => {
-          window.clearTimeout(timer);
-          window.removeEventListener("load", settleStragglers);
-          ScrollTrigger.removeEventListener("refresh", settleStragglers);
-        });
-      };
-
-      /* ------------------------------------------------------ the marquee */
-      const marquee = () => {
-        const track = scope.querySelector(".lp2-track");
-        if (!track) return;
-
-        const rail = track.parentElement;
-        const tween = gsap.to(track, {
-          xPercent: -50,
-          duration: 48,
+      const home = root.current;
+      const demo = home.querySelector(".ng-example");
+      const media = gsap.matchMedia();
+      // Don't hide the hero again if CSS already started revealing it.
+      fallbackStarted.current ||=
+        getComputedStyle(home.querySelector(".ng-hero h1")).opacity !== "0";
+      home.removeAttribute("data-enter");
+      let initial = !fallbackStarted.current && matchMedia(motion).matches;
+      media.add(motion, (context) => {
+        let intro;
+        if (initial && !window.scrollY && !location.hash) intro = entry(home);
+        initial = false;
+        gsap.to(home.querySelector(".ng-bar"), {
+          "--nav-depth": 1,
           ease: "none",
-          repeat: -1,
+          scrollTrigger: { start: 0, end: 64, scrub: 0.2 },
         });
-
-        const pause = () => tween.pause();
-        const resume = () => tween.play();
-        rail.addEventListener("pointerenter", pause);
-        rail.addEventListener("pointerleave", resume);
-        cleanups.push(() => {
-          rail.removeEventListener("pointerenter", pause);
-          rail.removeEventListener("pointerleave", resume);
-        });
-      };
-
-      /* ------------------------------------------- hero dot field drift */
-      const heroDots = () => {
-        const drift = scope.querySelector(".lp2-drift");
-        if (!drift) return;
-
-        /* The mask is walked through three stations on a 16s loop, at 33% and
-           66% of it exactly as the keyframes were; landing.css turns the two
-           numbers into a mask-position. */
-        gsap
-          .timeline({ repeat: -1 })
-          .to(drift, {
-            "--drift-x": 60,
-            "--drift-y": -40,
-            duration: 16 * 0.33,
-            ease: EASE_LOOP,
-          })
-          .to(drift, {
-            "--drift-x": 20,
-            "--drift-y": 40,
-            duration: 16 * 0.33,
-            ease: EASE_LOOP,
-          })
-          .to(drift, {
-            "--drift-x": 0,
-            "--drift-y": 0,
-            duration: 16 * 0.34,
-            ease: EASE_LOOP,
+        if (!visible(demo)) {
+          arrive(demo).from(demo, {
+            ...fade,
+            y: 10,
+            duration: 0.62,
           });
-      };
-
-      /* ------------------------------------------------ the liquid field */
-      const paint = () => {
-        gsap.utils.toArray(".lp2-paint", scope).forEach((panel, i) => {
-          const [phaseX, phaseY] = SWAY[i % SWAY.length];
-
-          /* Two loops of different lengths make a Lissajous path, so the field
-             wanders instead of swinging on one axis. */
-          const sway = (prop, amplitude, half, phase) => {
-            const tl = gsap.timeline({ repeat: -1 });
-            [amplitude, 0, -amplitude, 0].forEach((value) => {
-              tl.to(panel, {
-                [prop]: value,
-                duration: half,
-                ease: EASE_LOOP,
-              });
-            });
-            tl.progress((phase / (half * 4)) % 1);
-          };
-          sway("--mx", 0.9, 6.5, phaseX);
-          sway("--my", -0.75, 9.5, phaseY);
-
-          gsap.utils.toArray(".lp2-band", panel).forEach((band, index) => {
-            const { drift, duration, offset } = BANDS[index % BANDS.length];
-            const shape = DRIFT[drift];
-
-            gsap.set(band, { scale: shape.scale });
-            const tl = gsap.timeline({ repeat: -1 });
-            shape.legs.forEach(([share, x, y, scale]) => {
-              tl.to(band, {
-                xPercent: x,
-                yPercent: y,
-                scale,
-                duration: share * duration,
-                ease: EASE_LOOP,
-              });
-            });
-            tl.progress((offset / duration) % 1);
-          });
-        });
-      };
-
-      /* ------------------------------------------------------ the FAQ */
-      /* A `<details>` opens by flipping a display, so the stylesheet could only
-         fade the answer in while the panel's height jumped. The tween owns the
-         height now: the answer grows into place and the questions below slide
-         down with it, and closing runs the same motion in reverse before the
-         element is allowed to shut. */
-      const faq = () => {
-        gsap.utils.toArray(".lp2-faq-item", scope).forEach((item) => {
-          const answer = item.querySelector(".lp2-faq-a");
-          const summary = item.querySelector("summary");
-          if (!answer || !summary) return;
-
-          /* `height` is a border-box measure, so it can never fall below the
-             answer's own padding — a height-only tween would stop 21.6px short
-             and the last of the panel would jump away as <details> shut. The
-             padding is part of the tween for that reason. */
-          const expand = () => {
-            gsap.killTweensOf(answer);
-            item.open = true;
-            gsap.set(answer, {
-              clearProps: "height,paddingBottom,opacity,transform,overflow",
-            });
-            const padding =
-              parseFloat(getComputedStyle(answer).paddingBottom) || 0;
-            const height = answer.scrollHeight;
-            gsap.fromTo(
-              answer,
-              {
-                height: 0,
-                paddingBottom: 0,
-                opacity: 0,
-                y: -4,
-                overflow: "hidden",
-              },
-              {
-                height,
-                paddingBottom: padding,
-                opacity: 1,
-                y: 0,
-                duration: 0.42,
-                ease: EASE_REVEAL,
-                onComplete: () =>
-                  gsap.set(answer, {
-                    height: "auto",
-                    clearProps: "paddingBottom,overflow",
-                  }),
-              },
-            );
-          };
-
-          const collapse = () => {
-            gsap.killTweensOf(answer);
-            gsap.to(answer, {
-              height: 0,
-              paddingBottom: 0,
-              opacity: 0,
-              y: -4,
-              overflow: "hidden",
-              duration: 0.3,
-              ease: EASE_REVEAL,
-              onComplete: () => {
-                item.open = false;
-                gsap.set(answer, {
-                  clearProps: "height,paddingBottom,opacity,transform,overflow",
-                });
-              },
-            });
-          };
-
-          /* The click is ours: the browser would flip the state instantly and
-             we would have nothing left to animate. */
-          const onClick = (event) => {
-            event.preventDefault();
-            if (item.open) collapse();
-            else expand();
-          };
-
-          summary.addEventListener("click", onClick);
-          cleanups.push(() => {
-            summary.removeEventListener("click", onClick);
-            gsap.killTweensOf(answer);
-          });
-        });
-      };
-
-      /* ------------------------------------------------------- the runs */
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        intro();
-        reveal();
-        marquee();
-        heroDots();
-        paint();
-        faq();
-        gsap.utils.toArray(".lp2-dot", scope).forEach(plotHeadline);
-
-        /* Web fonts and the reach mockup both change layout after first paint;
-           without this the reveal triggers are measured against a shorter
-           page and fire late. */
-        if (document.fonts?.ready) {
-          document.fonts.ready
-            .then(() => ScrollTrigger.refresh())
-            .catch(() => {});
         }
-      });
+        // Keep below-fold measurements out of the entry frame. An early
+        // scroll starts setup immediately, inside the same cleanup context.
+        let pending;
+        const prepareSections = () => {
+          clearTimeout(pending);
+          intro?.onFinish(null);
+          window.removeEventListener("scroll", prepareSections);
+          context.add(() => sections(home));
+        };
+        if (intro && !visible(home.querySelector(".ng-features"))) {
+          intro.onFinish(() => {
+            pending = setTimeout(prepareSections, 80);
+          });
+          window.addEventListener("scroll", prepareSections, { passive: true });
+        } else {
+          prepareSections();
+        }
+        const finish = () => intro?.finish();
+        // Enable native smoothing only during a local anchor's default action.
+        // A permanent html rule gets cached by ScrollTrigger across routes.
+        let anchorFrame;
+        const followAnchor = (event) => {
+          if (!event.target.closest('a[href^="#"]') || event.defaultPrevented)
+            return;
+          home.setAttribute("data-anchor", "");
+          cancelAnimationFrame(anchorFrame);
+          anchorFrame = requestAnimationFrame(() =>
+            home.removeAttribute("data-anchor"),
+          );
+        };
+        home.addEventListener("click", followAnchor);
+        home.addEventListener("focusin", finish);
+        demo.addEventListener("pointerdown", finish);
 
-      /* Reduced motion: no loops, no entrance — every hidden element is put
-         straight into its finished state, the plotter's glyphs included. */
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set(
-          gsap.utils.toArray(
-            '[data-reveal], [data-motion="intro"], .lp2-glyph',
-            scope,
-          ),
-          {
-            opacity: 1,
-            y: 0,
-            clearProps: "transform",
+        // Only refresh after layout changes settle, including native FAQ expansion.
+        let timer;
+        let height;
+        const observer = new ResizeObserver(([record]) => {
+          const next = record.contentRect.height;
+          const changed = height !== undefined && height !== next;
+          height = next;
+          if (!changed) return;
+          clearTimeout(timer);
+          timer = setTimeout(() => ScrollTrigger.refresh(), 100);
+        });
+        observer.observe(home);
+        return () => {
+          intro?.stop();
+          clearTimeout(timer);
+          observer.disconnect();
+          clearTimeout(pending);
+          window.removeEventListener("scroll", prepareSections);
+          home.removeEventListener("click", followAnchor);
+          cancelAnimationFrame(anchorFrame);
+          home.removeAttribute("data-anchor");
+          home.removeEventListener("focusin", finish);
+          demo.removeEventListener("pointerdown", finish);
+        };
+      });
+      media.add(motion + " and (min-width: 831px)", () => {
+        // Keep the scroll transform independent from the entry's x and rotation.
+        gsap.to(home.querySelector(".ng-art"), {
+          "--drift": 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: home.querySelector(".ng-hero"),
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.25,
           },
-        );
+        });
       });
-
       return () => {
-        cleanups.forEach((fn) => fn());
-        mm.revert();
+        media.revert();
+        home.setAttribute("data-enter", "");
       };
     },
     { scope: root },
   );
-
   return (
-    <div ref={root} className={className}>
+    <div className="ng-home" ref={root} data-enter="" data-native-scroll="">
       {children}
     </div>
   );
+}
+
+export function useLogMotion(view) {
+  const grid = useRef(null);
+  const previous = useRef(view);
+  useGSAP(
+    () => {
+      const node = grid.current;
+      const tabs = ["Today", "Meals", "Workouts", "Progress"];
+      const direction = Math.sign(
+        tabs.indexOf(view) - tabs.indexOf(previous.current),
+      );
+      previous.current = view;
+      const media = gsap.matchMedia();
+      media.add(motion, () => {
+        if (direction) {
+          gsap.from(node, {
+            x: direction * (matchMedia(small).matches ? 5 : 10),
+            opacity: 0.35,
+            ease,
+            duration: 0.25,
+            clearProps: "transform,opacity",
+          });
+        }
+        for (const panel of node.children) {
+          // The page timeline owns the initially visible preview.
+          if (!direction && visible(panel)) continue;
+          chart(arrive(panel), panel);
+        }
+      });
+      return () => media.revert();
+    },
+    { scope: grid, dependencies: [view], revertOnUpdate: true },
+  );
+  return grid;
+}
+
+export function useTrendMotion(index) {
+  const chart = useRef(null);
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add(motion, () => {
+        arrive(chart.current).from(chart.current, {
+          clipPath: wipe,
+          duration: 0.7,
+          ease: draw,
+          clearProps: "clipPath",
+        });
+      });
+      return () => media.revert();
+    },
+    { scope: chart, dependencies: [index], revertOnUpdate: true },
+  );
+  return chart;
 }

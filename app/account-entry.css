@@ -1,0 +1,264 @@
+/* Login and registration share the base controls with onboarding. */
+.au.au-account {
+  --au-paper: #fcf9f0;
+  --au-ink: #172c22;
+  --au-muted: #535e53;
+  --au-subtle: #626e64;
+  --au-lifted: #eef1e7;
+  --pine: #133d2d;
+}
+
+.au-account::before {
+  content: none;
+}
+
+.au-account .au-bar {
+  width: min(89%, 1260px);
+  margin-inline: auto;
+  padding: 0;
+  min-height: clamp(68px, 10vh, 84px);
+}
+
+.au-account .au-lock {
+  gap: 9px;
+  font-size: 26px;
+  font-weight: 670;
+  letter-spacing: -0.045em;
+}
+
+.au-account .au-foot-link {
+  font-size: 15px;
+  color: var(--pine);
+  padding-block: 12px;
+}
+
+.au-account .au-foot-link:hover,
+.au-account .au-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.au-account .au-pane {
+  position: relative;
+  width: min(100%, 1550px);
+  margin-inline: auto;
+  padding: 20px 5% clamp(36px, 10vh, 100px);
+}
+
+.au-account .ng-art {
+  height: min(100%, 40vw);
+  margin-block: auto;
+}
+
+.au-account .au-col {
+  max-width: 26rem;
+  animation: none;
+}
+
+.au-account .au-h1 {
+  margin: 0;
+  font: 470 clamp(2.6rem, 11vw, 3.75rem)/1.03 var(--au-serif);
+  letter-spacing: -0.04em;
+  text-align: center;
+}
+
+.au-account .au-h1 em {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  color: #28623e;
+  font-weight: 440;
+}
+
+.au-account .au-h1 svg {
+  position: absolute;
+  width: 100%;
+  height: 15%;
+  left: 0;
+  bottom: -2%;
+  color: #f88a38;
+  z-index: -1;
+}
+
+.au-account .au-sub {
+  max-width: none;
+  text-align: center;
+  font-size: 1rem;
+  text-wrap: balance;
+}
+
+.au-account .au-form {
+  margin-top: 1.5rem;
+  gap: 1rem;
+}
+
+.au-account .au-lbl,
+.au-account .au-lbl-hint {
+  font: 550 0.875rem/1.4 var(--au-sans);
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--au-ink);
+}
+
+.au-account .au-lbl-hint {
+  font-size: 0.8125rem;
+  color: var(--au-muted);
+  font-weight: 400;
+}
+
+.au-account .au-in {
+  padding: 0 14px;
+  height: 48px;
+  border: 1px solid #849186;
+  border-radius: 13px;
+  background: #fffef9;
+  font-size: 1rem;
+}
+
+.au-account .au-in.has-eye {
+  padding-right: 48px;
+}
+
+.au-account .au-eye {
+  right: 4px;
+  width: 40px;
+  height: 40px;
+}
+
+.au-account .au-in:hover {
+  border-color: var(--pine);
+}
+
+.au-account .au-in:focus {
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px #28623e26;
+}
+
+.au-account .au-field.is-err .au-in {
+  border-color: var(--au-err);
+  box-shadow: none;
+}
+
+.au-account .au-field.is-err .au-in:focus {
+  box-shadow: 0 0 0 3px var(--au-err-line);
+}
+
+.au-account .au-btn {
+  justify-content: center;
+  background: var(--pine);
+  color: white;
+  height: 50px;
+  font-size: 1rem;
+  font-weight: 550;
+}
+
+.au-account .au-btn:hover:not(:disabled) {
+  background: #285c40;
+  box-shadow: 0 6px 14px #173c261c;
+}
+
+.au-account .au-alt {
+  justify-content: center;
+  margin-top: 1.3rem;
+  padding: 0;
+  border: 0;
+  font-size: 0.9rem;
+}
+
+.au-account .au-link {
+  color: #285d40;
+  font-weight: 600;
+  border: 0;
+}
+
+@media (max-width: 1190px) {
+  .au-account .ng-art :is(.ng-swoop, .ng-star, .ng-banana) {
+    display: none;
+  }
+}
+
+@media (max-width: 830px) {
+  .au-account .ng-art {
+    display: none;
+  }
+  .au-account .au-lock {
+    font-size: 22px;
+  }
+  .au-account .au-pane {
+    padding-bottom: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .au-account .au-h1,
+  .au-account .au-sub,
+  .au-account .au-form,
+  .au-account .au-alt {
+    animation: au-in 0.55s var(--au-ease) backwards;
+  }
+  .au-account .au-sub {
+    animation-delay: 0.1s;
+  }
+  .au-account .au-form {
+    animation-delay: 0.18s;
+  }
+  .au-account .au-alt {
+    animation-delay: 0.24s;
+  }
+  .au-account .au-h1 svg {
+    animation: au-draw 0.46s ease-in-out 0.24s backwards;
+  }
+  .au-account .ng-art > * {
+    animation: au-art 0.48s var(--au-ease) 0.25s backwards;
+  }
+  .au-account .ng-art img {
+    animation-name: au-illustration;
+    animation-delay: 0.1s;
+    animation-duration: 0.7s;
+  }
+  .au-account .ng-bowl {
+    --slide: -24px;
+  }
+  .au-account .ng-gym {
+    --slide: 24px;
+  }
+  .au-account .au-btn {
+    transition:
+      background 0.18s,
+      box-shadow 0.18s,
+      transform 0.18s;
+  }
+  .au-account .au-btn:hover:not(:disabled):not(:active) {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes au-art {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@keyframes au-illustration {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide)) rotate(0deg);
+  }
+}
+
+@keyframes au-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-account .au-btn:hover:not(:disabled),
+  .au-account .au-btn:hover:not(:disabled) .au-arrow {
+    transform: none;
+  }
+  .au-account .au-spin {
+    animation: none;
+  }
+}

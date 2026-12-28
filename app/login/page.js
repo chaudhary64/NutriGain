@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import "@/app/landing.css";
+import "@/app/account-entry.css";
 import Link from "next/link";
 import AuthShell, {
   AuthAlert,
+  AuthHeading,
   AuthSubmit,
   EyeToggler,
 } from "@/components/layout/AuthShell";
@@ -63,11 +66,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell next={next}>
-      <p className="au-eyebrow">
-        <i aria-hidden="true" />
-        Sign in
-      </p>
-      <h1 className="au-h1">Welcome back.</h1>
+      <AuthHeading accent="back.">Welcome</AuthHeading>
       <p className="au-sub">Sign in to log today’s meals and training.</p>
 
       {banner && <AuthAlert>{banner}</AuthAlert>}

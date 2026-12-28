@@ -1,5 +1,6 @@
 "use client";
 
+import { useTrendMotion } from "./LandingMotion";
 import { useState } from "react";
 
 /* Thirteen weekly weigh-ins, oldest first. One series feeds all three windows,
@@ -16,7 +17,8 @@ const DAILY = Array.from({ length: 91 }, (_, i) => {
   const low = Math.floor(at);
   const high = Math.min(ANCHORS.length - 1, low + 1);
   const value = ANCHORS[low] + (ANCHORS[high] - ANCHORS[low]) * (at - low);
-  return Number(value.toFixed(2));
+  const variation = [0, 0.12, -0.1, 0.06, 0.15, -0.09, 0.04][i % 7];
+  return Number((value + (i === 90 ? 0 : variation)).toFixed(2));
 });
 
 const RANGES = [
@@ -58,7 +60,7 @@ function shape(points) {
 }
 
 /**
- * The Progress card, and the one interactive panel on the page.
+ * Weight chart for the sample log.
  *
  * Three windows over one weight series. Every figure on the card is derived
  * from the selected window, including the days-trained count, which the page
@@ -66,6 +68,7 @@ function shape(points) {
  */
 export default function ProgressMock({ trained = [7, 21, 57] }) {
   const [index, setIndex] = useState(RANGES.length - 1);
+  const chart = useTrendMotion(index);
   const range = RANGES[index];
   const points = DAILY.slice(-(range.days + 1));
   const latest = points[points.length - 1];
@@ -75,7 +78,7 @@ export default function ProgressMock({ trained = [7, 21, 57] }) {
   return (
     <div className="lp2-mk lp2-pm" role="group" aria-label="Weight trend">
       <div className="lp2-mk-head">
-        <span className="lp2-mk-title">Progress</span>
+        <span className="lp2-mk-title">Weight trend</span>
         <span className="lp2-mk-meta">
           <span className="lp2-badge">{range.label}</span>
         </span>
@@ -91,18 +94,27 @@ export default function ProgressMock({ trained = [7, 21, 57] }) {
         </span>
       </p>
 
-      <svg
-        className="lp2-pm-chart"
-        viewBox={`0 0 ${BOX.w} ${BOX.h}`}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <g key={range.days} className="lp2-pm-in">
-          <path d={area} className="lp2-pm-area" />
-          <path d={line} className="lp2-pm-line" />
-          <circle cx={end[0]} cy={end[1]} r="1.5" className="lp2-pm-dot" />
-        </g>
-      </svg>
+      <div ref={chart} className="ng-weight-chart">
+        <svg
+          className="lp2-pm-chart"
+          viewBox={`0 0 ${BOX.w} ${BOX.h}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <g key={range.days}>
+            <path d={area} className="lp2-pm-area" />
+            <path d={line} className="lp2-pm-line" />
+          </g>
+        </svg>
+        <i
+          className="lp2-pm-dot"
+          aria-hidden="true"
+          style={{
+            left: (end[0] / BOX.w) * 100 + "%",
+            top: (end[1] / BOX.h) * 100 + "%",
+          }}
+        />
+      </div>
 
       <div className="lp2-pm-ranges" role="group" aria-label="Trend window">
         {RANGES.map((item, i) => (
