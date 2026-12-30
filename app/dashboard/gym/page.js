@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
+import Image from "next/image";
 import { Underline } from "@/components/HeroArt";
 import NavIcon from "@/components/NavIcon";
 import Link from "next/link";
@@ -125,15 +132,7 @@ export default function GymTrackingPage() {
   // Initial Fetch Setup
   useEffect(() => {
     checkAuth();
-  }, []);
-
-  // `loading` starts true, so refreshes run in place instead of toggling it
-  // synchronously from the effect below.
-  const fetchData = async () => {
-    await Promise.all([fetchGymData(), fetchGymHistory(), fetchSession()]);
-
-    setLoading(false);
-  };
+  }, [checkAuth]);
 
   const fetchGymHistory = async () => {
     try {
@@ -201,6 +200,14 @@ export default function GymTrackingPage() {
     }
   };
 
+  // `loading` starts true, so refreshes run in place instead of toggling it
+  // synchronously from the effect below.
+  const fetchData = useEffectEvent(async () => {
+    await Promise.all([fetchGymData(), fetchGymHistory(), fetchSession()]);
+
+    setLoading(false);
+  });
+
   // Fetch on mount/date change and again when the tab regains focus. Declared
   // after the fetchers so every callback the effect calls already exists; the
   // one-tick deferral keeps the fetch chain out of the effect body.
@@ -223,7 +230,7 @@ export default function GymTrackingPage() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () =>
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, [user]);
+  }, [user, checkAuth]);
 
   const handleGymStatusUpdate = async (status) => {
     const prev = todayGymStatus;
@@ -854,7 +861,8 @@ export default function GymTrackingPage() {
                           >
                             <span className="gy-thumb" aria-hidden="true">
                               {media && (
-                                <img
+                                <Image
+                                  unoptimized
                                   key={media.frames[0]}
                                   src={media.frames[0]}
                                   onLoad={(event) => {

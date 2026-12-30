@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/providers/AuthContext";
 import { format, isToday } from "date-fns";
 import { Underline } from "@/components/HeroArt";
@@ -105,7 +105,7 @@ export default function MealTrackingPage() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () =>
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, []);
+  }, [checkAuth]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -155,7 +155,7 @@ export default function MealTrackingPage() {
     return () => window.removeEventListener("keydown", handleShortcuts);
   }, [showMealDropdown]);
 
-  const fetchDailyLog = async () => {
+  const fetchDailyLog = useCallback(async () => {
     try {
       const res = await fetch(`/api/daily-log?date=${currentDate}`);
       const data = await res.json();
@@ -165,7 +165,7 @@ export default function MealTrackingPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentDate]);
 
   const fetchMeals = async () => {
     try {
@@ -187,7 +187,7 @@ export default function MealTrackingPage() {
       fetchDailyLog();
       fetchMeals();
     }
-  }, [user, currentDate]);
+  }, [user, fetchDailyLog]);
 
   const handleAddMeal = async (e) => {
     e.preventDefault();

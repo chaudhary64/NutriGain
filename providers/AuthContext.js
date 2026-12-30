@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
 import { useRouter } from "next/navigation";
 
 const AuthContext = createContext();
@@ -20,7 +26,7 @@ export function AuthProvider({ children, initialUser = null }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     try {
       // Add timestamp to prevent caching
       const timestamp = new Date().getTime();
@@ -43,14 +49,14 @@ export function AuthProvider({ children, initialUser = null }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     // checkAuth's setState calls all run after `await`, never synchronously
     // within this effect — the rule can't see through the function boundary.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     checkAuth();
-  }, []);
+  }, [checkAuth]);
 
   const login = async (email, password, next) => {
     try {

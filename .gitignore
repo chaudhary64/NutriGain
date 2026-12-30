@@ -33,6 +33,7 @@ yarn-error.log*
 .devserver.pid
 
 # local tooling & scratch (untracked by design)
+.codex/
 .freebuff/
 .impeccable/
 design/
