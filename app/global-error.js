@@ -15,7 +15,7 @@ const GE_CSS = `
 .ge-btn:hover{background:#4338ca}
 `;
 
-export default function GlobalError({ error, reset }) {
+export default function GlobalError({ reset }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased" suppressHydrationWarning>

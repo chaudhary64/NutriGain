@@ -1,4 +1,4 @@
-/* Theme only the Users instance of AdminWorkspace and AdminConsoleSkeleton. */
+/* Theme only the Users page and its loading state. */
 .app-shell .sb-main:has(> .admin-users) {
   background: var(--shell-bg);
 }

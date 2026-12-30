@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Underline } from "@/components/landing/HeroArt";
-import AdminOverviewSkeleton from "@/components/skeletons/AdminOverviewSkeleton";
-import NavIcon from "@/components/ui/NavIcon";
+import { Underline } from "@/components/HeroArt";
+import AdminOverviewSkeleton from "./AdminOverviewSkeleton";
+import NavIcon from "@/components/NavIcon";
 import "./overview.css";
 
 const num = new Intl.NumberFormat();
@@ -115,7 +115,7 @@ export default function AdminOverviewPage() {
 
   const summary = useMemo(() => {
     if (!data) return null;
-    const { meals, users, exercises, templates, coverage } = data;
+    const { users, exercises, templates, coverage } = data;
 
     const missing = coverage?.totals?.missing ?? 0;
     const affected = coverage?.totals?.entriesAffected ?? 0;

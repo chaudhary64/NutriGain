@@ -12,11 +12,6 @@
   --background: #fafafa;
   --foreground: #171717;
 
-  /* Ink ladder: ink → body → mute → faint */
-  /* Five soft stops — blue, violet, cyan, magenta, amber — blooming across
-     the band. Restraint comes from the alphas and the mask, not from making
-     the gradient invisible. */
-
   /* Radius scale — 6px app chrome, 12/16px cards, 100px marketing pills */
   --ng-r-sm: 6px;
   --ng-r-md: 12px;
@@ -51,12 +46,9 @@ body {
 html[data-theme="dark"] {
   --background: #0a0a0a;
   --foreground: #ededed;
-  /* The mesh reads as a glow on near-black, so the stops carry more alpha. */
   --ng-shadow-2:
     0 2px 2px rgba(0, 0, 0, 0.3), 0 8px 16px -4px rgba(0, 0, 0, 0.5);
 }
-
-/* Mono is reserved for code, tabular figures, and uppercase eyebrows. */
 
 /* Apply Playfair Display to headings — outside the app shell only.
    Dashboard pages own their type in the Meridian system (Inter). */
@@ -320,9 +312,6 @@ html[data-theme="dark"] {
   }
 }
 
-.m-sk-text {
-  display: grid;
-}
 .m-sk-head {
   display: flex;
   justify-content: space-between;
@@ -330,7 +319,6 @@ html[data-theme="dark"] {
   gap: 20px;
   flex-wrap: wrap;
 }
-/* The gym masthead is closed by a strong ink rule, not a hairline. */
 .m-sk-head-ruled {
   padding-bottom: 20px;
   border-bottom: 1px solid var(--sk-rule);
@@ -340,44 +328,6 @@ html[data-theme="dark"] {
   gap: 10px;
   min-width: 0;
 }
-.m-sk-head-r {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.m-sk-targets {
-  margin-top: 22px;
-  background: var(--sk-card);
-  border: 1px solid var(--sk-line);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.m-sk-targets-h {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--sk-line);
-}
-.m-sk-cols {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
-}
-.m-sk-col {
-  display: grid;
-  gap: 10px;
-  padding: 16px 18px;
-  border-left: 1px solid var(--sk-line);
-}
-.m-sk-col:first-child {
-  border-left: 0;
-}
-.m-sk-slots {
-  display: grid;
-  gap: 14px;
-  margin-top: 22px;
-}
 .m-sk-card {
   display: grid;
   gap: 12px;
@@ -386,29 +336,6 @@ html[data-theme="dark"] {
   border: 1px solid var(--sk-line);
   border-radius: 12px;
 }
-.m-sk-card-h {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-.m-sk-session {
-  margin-top: 26px;
-}
-/* The gym session area, reserved at the rest card's shape — see GymSkeleton
-   for why the placeholder does not promise a row count. */
-.m-sk-rest {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 44px 0;
-  border-top: 1px solid var(--sk-rule);
-  border-bottom: 1px solid var(--sk-line);
-}
-/* Admin — the directory table and the member record. Drawn with the same
-   --sk-* tokens as the rest of the frame because the admin visual language
-   lives in each page's own ADM_CSS, which has not rendered while the page is
-   loading. */
 .m-sk-tbl {
   display: grid;
 }
@@ -488,9 +415,6 @@ html[data-theme="dark"] {
   outline-offset: 2px;
 }
 
-.m-sk-strip {
-  margin-top: 20px;
-}
 @media (min-width: 1024px) {
   .m-sk-page {
     min-height: 100vh;
@@ -506,18 +430,6 @@ html[data-theme="dark"] {
   --sk-bar: var(--sunken);
   --sk-rule: var(--t1);
   animation: m-sk-gate 0.01s linear 350ms both;
-}
-.m-sk-bands {
-  display: grid;
-  gap: 20px;
-}
-.m-sk-mast {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
 }
 /* A band is a card whose header and body own their own padding. */
 .m-sk-flush {
@@ -537,37 +449,10 @@ html[data-theme="dark"] {
   gap: 16px;
   padding: 18px;
 }
-.m-sk-lead {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: var(--sk-card);
-  border: 1px solid var(--sk-line);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.m-sk-cell {
-  display: grid;
-  gap: 9px;
-  min-width: 0;
-  padding: 17px 20px 18px;
-  border-left: 1px solid var(--sk-line);
-}
-.m-sk-cell:first-child {
-  border-left: 0;
-}
 .m-sk-macros {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
-}
-.m-sk-figs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-.m-sk-macro {
-  display: grid;
-  gap: 8px;
 }
 .m-sk-line {
   display: grid;
@@ -575,55 +460,9 @@ html[data-theme="dark"] {
   align-items: center;
   gap: 12px;
 }
-.m-sk-wt {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr);
-}
-.m-sk-wt-main {
-  padding: 16px 18px;
-}
-.m-sk-wt-side {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: 16px 18px;
-  border-left: 1px solid var(--sk-line);
-}
 @media (max-width: 860px) {
-  .m-sk-lead {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .m-sk-cell {
-    border-left: 0;
-    border-top: 1px solid var(--sk-line);
-  }
-  .m-sk-cell:first-child {
-    border-top: 0;
-  }
-  .m-sk-macros,
-  .m-sk-figs {
+  .m-sk-macros {
     grid-template-columns: 1fr 1fr;
-  }
-  .m-sk-wt {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .m-sk-wt-side {
-    border-left: 0;
-    border-top: 1px solid var(--sk-line);
-  }
-}
-
-/* No sidebar offset and no bar allowance are declared here: the frame renders
-   inside the real AppShell, so .sb-main already carries the desktop
-   margin-left and .sb-mwrap the sticky mobile bar above the content. Adding
-   either again would push the placeholder out of line with the page it
-   stands in for. */
-@media (max-width: 700px) {
-  .m-sk-cols {
-    grid-template-columns: 1fr 1fr;
-  }
-  .m-sk-col:nth-child(3) {
-    border-left: 0;
   }
 }
 
@@ -685,21 +524,6 @@ a:focus-visible,
    ---------------------------------------------------------------------- */
 :root {
   --sb-w: 248px;
-}
-
-/* Mono is reserved for code, tabular figures, and uppercase eyebrows. */
-.g-eyebrow {
-  display: block;
-  font-family:
-    var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-  /* Renders inside a Meridian surface, so it reads their ink ladder instead of
-     the retired shell grey (which sat at 3.2:1). */
-  color: var(--t3, #616161);
 }
 
 .sb-wrap {
@@ -990,9 +814,6 @@ html[data-theme="dark"] .sb-star {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: clamp(18px, 5vh, 44px) clamp(16px, 4vw, 36px);
-}
-.sb-menu-slot {
-  margin-bottom: 16px;
 }
 .sb-menu .sb-section {
   position: relative;

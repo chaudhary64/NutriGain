@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
-import AppShell from "@/components/layout/AppShell";
-import Loader from "@/components/ui/Loader";
+import { useAuth } from "@/providers/AuthContext";
+import AppShell from "@/components/AppShell";
+import Loader from "@/components/Loader";
 
 /**
  * Auth gate and chrome shared by all /admin pages.

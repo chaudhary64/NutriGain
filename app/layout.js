@@ -9,9 +9,9 @@ import {
 import "./globals.css";
 /* Meridian design system — shared tokens + components for every surface. */
 import "./meridian.css";
-import { AuthProvider } from "@/context/AuthContext";
-import { ThemeProvider } from "@/context/ThemeContext";
-import LenisProvider from "@/components/lenis/LenisProvider";
+import { AuthProvider } from "@/providers/AuthContext";
+import { ThemeProvider } from "@/providers/ThemeContext";
+import LenisProvider from "@/providers/LenisProvider";
 import dbConnect from "@/lib/db/mongodb";
 import User from "@/models/User";
 import { JWT_ALGORITHM, getJwtKey } from "@/lib/auth/jwt-secret";

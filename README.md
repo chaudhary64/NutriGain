@@ -85,83 +85,34 @@ Instead of scattered spreadsheets and basic calorie counters, NutriGain gives yo
 
 ## 🗂️ Project Structure
 
+Start with the route you want to change. Each folder keeps its page, loading UI,
+styles and supporting components together. Parentheses group related routes
+without changing their URLs.
+
+```text
+app/
+├── (home)/       # Landing page at / and its interactive previews
+├── (auth)/       # /login, /register, /onboarding and their shared AuthShell
+├── dashboard/    # Today, meal, gym, stats and account
+├── admin/        # Overview, meals, gym, users and individual member records
+├── api/          # HTTP handlers grouped by resource
+└── layout.js     # Fonts, global styles and providers
+
+components/       # UI shared across routes, including AppShell and Skeleton
+providers/        # Authentication, theme and smooth scrolling
+lib/              # Auth, database access, nutrition, training and validation
+models/           # Mongoose models and shared schemas
+public/           # Images, icons and web manifest
+proxy.js          # Page and API access checks
 ```
-NutriGain/
-├── app/
-│   ├── api/
-│   │   ├── auth/                     # login, register, logout, me, change-password
-│   │   ├── admin/micro-coverage/     # Micro-nutrient coverage report (admin)
-│   │   ├── daily-log/                # GET/POST/PATCH the day, PUT/DELETE meal entries
-│   │   ├── exercise-media/[slug]/    # Proxies licensed illustrations (see ATTRIBUTION.md)
-│   │   ├── exercises/                # Exercise library + per-user PR data
-│   │   ├── meals/                    # Meal library: shared, private and quick-add foods
-│   │   ├── onboarding/               # 'apply' | 'skip' — profile, goals, first weigh-in
-│   │   ├── stats/                    # Aggregate readings for the Progress page
-│   │   ├── users/                    # User directory & detail (admin)
-│   │   ├── weight/                   # Body-weight entries
-│   │   ├── workout-schedule/         # Weekly split, single-day PUT
-│   │   ├── workout-sessions/         # Day/range/PR-series/summary, merge-upsert
-│   │   └── workout-templates/        # Split templates
-│   ├── admin/                        # Console: overview, meals, exercise library, users
-│   │   ├── admin.css                 # page-local rules for the console
-│   │   ├── meals/                    # Meal CRUD
-│   │   ├── gym/                      # Exercise library + split templates
-│   │   ├── users/                    # Member directory
-│   │   └── user/[id]/                # Member record (+ member.css)
-│   ├── dashboard/
-│   │   ├── page.js / today.css       # Today: "left today", slots, session status
-│   │   ├── meal/                     # Meal log: search, entries, micro columns
-│   │   ├── gym/                      # Gym: kg × reps editor, PRs, day volume
-│   │   ├── stats/                    # Progress: weight, macros, consistency
-│   │   └── account/                  # Account: identity, split, goals, appearance, security
-│   ├── login/ register/ onboarding/  # Auth + first-run flow
-│   ├── globals.css                   # Shell tokens, chrome, loader, skeletons, layout
-│   ├── meridian.css                  # Meridian primitives shared by every signed-in surface
-│   ├── landing.css                   # Landing page surface (.lp2)
-│   ├── auth.css                      # Auth + onboarding surface (.au)
-│   ├── layout.js                     # Root layout: fonts, providers, globals.css, meridian.css
-│   ├── page.js                       # Landing page — hero, features, pricing, FAQ, CTA
-│   └── error.js / global-error.js / not-found.js
-├── components/
-│   ├── layout/                       # The two shells that frame a page
-│   │   ├── AppShell.js               # Sidebar + mobile chrome, one nav model, aria-current
-│   │   └── AuthShell.js              # Login / register / onboarding shell (imports auth.css)
-│   ├── ui/                           # Primitives with no domain knowledge
-│   │   └── Logo.js, NavIcon.js, Loader.js
-│   ├── skeletons/                    # Page-shaped placeholders, one base + five variants
-│   │   └── Skeleton.js, Admin/Dashboard/Gym/Meal/StatsSkeleton.js
-│   ├── lenis/                        # Smooth-scroll provider
-│   │   └── LenisProvider.js
-│   ├── features/                     # Domain components, each with its own sheet
-│   │   ├── food/                     # FoodSheet.js + food-sheet.css
-│   │   └── split/                    # SplitManager.js + split-manager.css
-│   └── landing/                      # Landing, LandingMotion, LandingHeader, HeroArt, DailyLog, ProgressMock, AccountLinks, icons
-├── context/
-│   ├── AuthContext.js                # Global auth state
-│   └── ThemeContext.js               # Light/dark preference
-├── lib/                              # domain logic + infrastructure (never UI)
-│   ├── auth/                         # auth.js · jwt-secret.js · rate-limit.js · authForm.js
-│   │                                 #   JWT sign/verify, withAuth guard, login limiting,
-│   │                                 #   client-side form rules
-│   ├── db/                           # mongodb.js · db-name.js
-│   │                                 #   connection singleton, database name resolution
-│   ├── nutrition/                    # tdee.js · goals.js · micros.js · daily-log.js
-│   │                                 #   BMR/TDEE + macro split, goal seeding, micro
-│   │                                 #   targets, day rollups
-│   ├── training/                     # workout-session.js · muscle-groups.js · heatmap.js
-│   │                                 #   · exercise-media.js — set validation, muscle
-│   │                                 #   mapping, heatmap merge, illustration proxy
-│   ├── constants.js                  # Shared vocabularies (meals, muscles, weekdays)
-│   └── validation.js                 # Payload validation for both domains
-├── models/                           # User, Meal, DailyLog, Exercise, UserExerciseData,
-│                                     #   UserSchedule, WorkoutSession,
-│                                     #   WorkoutTemplate, Micros
-├── public/                           # Icons & web manifest
-├── proxy.js                          # Route guard — Next 16 "proxy" (middleware replacement)
-├── .env.local.example                # Environment variable template
-├── ATTRIBUTION.md                    # Third-party illustration credits
-└── package.json
-```
+
+For example, `app/dashboard/meal/page.js` manages the daily log. Its neighbours
+`FoodSheet.js`, `Nutrition.js` and `LedgerSection.js` render the food editor,
+nutrient details and logged entries. Shared calculations live in `lib/nutrition/`.
+
+Keep code in the nearest folder shared by its callers. For example, the admin
+libraries share `app/admin/AdminSection.js`, while the dashboard and admin
+layouts both use `components/AppShell.js`.
 
 ---
 
@@ -290,15 +241,15 @@ Styles are split by **ownership**, not by page mood: one global layer, one share
 component layer, and one small sheet per route. Every sheet paints from tokens, so a
 colour or spacing change happens once.
 
-| Tier                  | Files                                                                                                                                  | Holds                                                                                                                                                               |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tokens & shell**    | `app/globals.css`                                                                                                                      | `--shell-*` tokens (light + dark), sidebar/mobile/marketing chrome, loader, skeletons, layout container                                                             |
-| **Shared primitives** | `app/meridian.css`                                                                                                                     | `--t1…--t3`, `--faint`, surfaces, the `m-*` component set (cards, chips, fields, buttons, tables). Scoped to `.mrd .gym .st .adm .auth .onb .hub .splitmgr .er .nf` |
-| **Surface themes**    | `app/landing.css` (`.lp2`), `app/auth.css` (`.au`)                                                                                     | The two surfaces that legitimately own a palette. Both define their own tokens inside their scope class                                                             |
-| **Route sheets**      | `today.css`, `stats/stats.css`, `gym/gym.css`, `meal/meal.css`, `account/account.css`, `admin/admin.css`, `admin/user/[id]/member.css` | One file per route, co-located with its `page.js`, imported by it. Layout and page-specific composition only                                                        |
+| Tier                  | Files                                                                                                                                  | Holds                                                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tokens & shell**    | `app/globals.css`                                                                                                                      | `--shell-*` tokens (light + dark), sidebar/mobile/marketing chrome, loader, skeletons, layout container                                             |
+| **Shared primitives** | `app/meridian.css`                                                                                                                     | `--t1…--t3`, `--faint`, surfaces, the `m-*` component set (cards, chips, fields, buttons, tables). Scoped to `.mrd .gym .st .adm .splitmgr .er .nf` |
+| **Surface themes**    | `app/landing.css` (`.lp2`), `app/(auth)/auth.css` (`.au`)                                                                              | The two surfaces that legitimately own a palette. Both define their own tokens inside their scope class                                             |
+| **Route sheets**      | `today.css`, `stats/stats.css`, `gym/gym.css`, `meal/meal.css`, `account/account.css`, `admin/admin.css`, `admin/user/[id]/member.css` | One file per route, co-located with its `page.js`, imported by it. Layout and page-specific composition only                                        |
 
-`components/features/food/food-sheet.css` and
-`components/features/split/split-manager.css` sit beside their
+`app/dashboard/meal/food-sheet.css` and
+`app/dashboard/account/split-manager.css` sit beside their
 components for the same reason — a sheet lives with the thing it styles.
 
 **Rules the split depends on:**
@@ -316,19 +267,19 @@ components for the same reason — a sheet lives with the thing it styles.
 
 ### Motion
 
-The landing page's animation is GSAP, driven from `components/landing/LandingMotion.js`.
+The landing page's animation is GSAP, driven from `app/(home)/LandingMotion.js`.
 The sections stay server components; `LandingMotion`, `DailyLog` (via `useLogMotion`) and
 `ProgressMock` (via `useTrendMotion`) attach motion in `useGSAP` scopes. One scope owns
 every tween, ScrollTrigger, listener and `gsap.matchMedia()` branch, and reverts them on
 unmount.
 
-| Piece                | What GSAP runs                                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Hero entrance        | Staggered fade and rise for the heading, copy, actions and art; the underline draws on. Entry waits for fonts and hero images. |
-| Scroll reveals       | One `once` ScrollTrigger per section; text and cards rise 12px and fade over 0.55s, with staggered children where set. |
-| Example panels       | Tab changes slide the grid and draw each nutrition, training, list or heatmap panel.                               |
-| Weight trend         | `ProgressMock` wipes its chart in with a clip path when it enters view.                                             |
-| Header and hero art  | Scroll-scrubbed bar depth and desktop illustration drift.                                                          |
+| Piece               | What GSAP runs                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Hero entrance       | Staggered fade and rise for the heading, copy, actions and art; the underline draws on. Entry waits for fonts and hero images. |
+| Scroll reveals      | One `once` ScrollTrigger per section; text and cards rise 12px and fade over 0.55s, with staggered children where set.         |
+| Example panels      | Tab changes slide the grid and draw each nutrition, training, list or heatmap panel.                                           |
+| Weight trend        | `ProgressMock` wipes its chart in with a clip path when it enters view.                                                        |
+| Header and hero art | Scroll-scrubbed bar depth and desktop illustration drift.                                                                      |
 
 Rules the page depends on:
 

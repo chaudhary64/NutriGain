@@ -493,17 +493,6 @@ select.adm-in {
   background: var(--sunken);
 }
 /* users */
-.adm-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: var(--sunken);
-  color: var(--t1);
-  font-size: 12px;
-  font-weight: 500;
-}
 .adm-user {
   background: var(--card);
   border: 1px solid var(--line);

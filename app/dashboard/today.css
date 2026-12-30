@@ -580,5 +580,7 @@ html[data-theme="dark"] .sb-main:has(> .today, > .m-sk-page .td-shell) {
   border-top: 1px solid var(--td-line);
 }
 .td-shell .m-sk-text {
+  display: grid;
+  gap: 8px;
   flex: 1;
 }

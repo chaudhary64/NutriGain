@@ -1,18 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Underline } from "@/components/landing/HeroArt";
-import NavIcon from "@/components/ui/NavIcon";
+import { Underline } from "@/components/HeroArt";
+import NavIcon from "@/components/NavIcon";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/providers/AuthContext";
 import { format, parseISO } from "date-fns";
-import { expandMuscleGroups } from "@/lib/training/muscle-groups";
+import { buildExerciseSections } from "@/lib/training/muscle-groups";
 import {
   exerciseMedia,
   EXERCISE_MEDIA_CREDIT,
 } from "@/lib/training/exercise-media";
 import { WEEKDAYS } from "@/lib/constants";
-import GymSkeleton from "@/components/skeletons/GymSkeleton";
+import GymSkeleton from "./loading";
 import {
   LineChart,
   Line,
@@ -22,99 +22,19 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { Icon, ICONS } from "../Icon";
+import ToastHost, { useToasts } from "../ToastHost";
+import { toTitleCase } from "@/lib/format";
 import "./gym.css";
-
-const Icon = ({ d, className = "m-ic" }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    {d}
-  </svg>
-);
-
-const ICONS = {
-  check: <path d="M5 13l4 4L19 7" />,
-  x: <path d="M18 6 6 18M6 6l12 12" />,
-  chevron: <path d="m6 9 6 6 6-6" />,
-  plus: <path d="M12 5v14M5 12h14" />,
-  trash: (
-    <>
-      <path d="M3 6h18" />
-      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
-      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-      <path d="M10 11v6M14 11v6" />
-    </>
-  ),
-  /* Exact Feather edit-2 path the profile and settings pages use (the old
-     r=2.8 arc was under the 2.828 the 4-unit chord needs). */
-  pencil: <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />,
-};
-
-let toastSeq = 0;
-
-const SPLIT_DAYS = WEEKDAYS;
-
-// Composite split names (from templates) expand to the granular muscleGroup
-// values the exercise library is actually tagged with.
-const COMPOSITE_GROUPS = {
-  "Upper Body": ["Chest", "Back", "Shoulders", "Bicep", "Tricep", "Forearms"],
-  "Lower Body": ["Legs", "Abs"],
-  Push: ["Chest", "Shoulders", "Tricep"],
-  Pull: ["Back", "Bicep", "Forearms"],
-  "Full Body": [
-    "Chest",
-    "Back",
-    "Shoulders",
-    "Bicep",
-    "Tricep",
-    "Forearms",
-    "Legs",
-    "Abs",
-  ],
-};
-
-function ToastHost({ toasts, onDismiss }) {
-  return (
-    <div className="gym gym-toast" aria-live="polite" role="status">
-      {toasts.map((t) => (
-        <div
-          key={t.id}
-          className={`gym-toast-item ${t.tone === "error" ? "err" : ""}`}
-        >
-          <span className="gym-toast-dot"></span>
-          <p>{t.message}</p>
-          <button
-            onClick={() => onDismiss(t.id)}
-            aria-label="Dismiss notification"
-            className="gym-toast-x"
-          >
-            <Icon d={ICONS.x} className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /* Recharts chrome in Meridian colors */
 const AXIS_TICK = { fill: "var(--t3)", fontSize: 12 };
 const RT_GRID = "var(--track)";
 
-const toTitleCase = (str) => {
-  if (!str) return "";
-  return str
-    .toLowerCase()
-    .replace(/\b\w/g, (char) => char.toUpperCase())
+const exerciseName = (str) =>
+  toTitleCase(str)
     .replace(/\(\s+/g, "(") // "Fly( Lower Chest )" → "Fly(Lower Chest)"
     .replace(/\s+\)/g, ")");
-};
 
 /* Status is carried by the label, not by a coloured fill: chips stay neutral
    so the ink/hairline chrome holds. */
@@ -129,7 +49,6 @@ export default function GymTrackingPage() {
 
   // Data State
   const [exercises, setExercises] = useState([]);
-  const [workoutSchedule, setWorkoutSchedule] = useState([]); // derived: [{day, muscleGroups}]
   const [splitDays, setSplitDays] = useState({}); // raw user schedule: { Monday: [...], ... }
   // Per-day exercise picks from Account → Training split: { Monday: [id, ...] }.
   // A day absent here keeps the muscle-group default.
@@ -157,16 +76,15 @@ export default function GymTrackingPage() {
 
   // UI State
   const [loading, setLoading] = useState(true);
-  const [todaySession, setTodaySession] = useState(null);
   const [setDrafts, setSetDrafts] = useState({}); // exerciseId -> [{weight, reps}]
-  const [historySessions, setHistorySessions] = useState(null); // session for the selected date (source of set editor seeds)
+  const [selectedSession, setSelectedSession] = useState(null); // session for the selected date (source of set editor seeds)
   const [savingExercise, setSavingExercise] = useState(null); // exerciseId being saved
   const [savedExercises, setSavedExercises] = useState({}); // exerciseId -> true (flash)
   const [newPRs, setNewPRs] = useState({}); // exerciseId -> { newPR, previousPR }
   const [currentDate, setCurrentDate] = useState(
     format(new Date(), "yyyy-MM-dd"),
   );
-  const [toasts, setToasts] = useState([]);
+  const { toasts, pushToast, dismissToast } = useToasts();
   const statusMenuRef = useRef(null); // closes the day-status menu after a pick
   const prRequestRef = useRef(null); // exerciseId of the trend request in flight
 
@@ -203,19 +121,6 @@ export default function GymTrackingPage() {
   const [prEditExerciseId, setPrEditExerciseId] = useState(null);
   const [prEditDraft, setPrEditDraft] = useState({ weight: "", date: "" });
   const [savingPrEdit, setSavingPrEdit] = useState(false);
-
-  const pushToast = (message, tone = "success", ttl = 4000) => {
-    const id = ++toastSeq;
-    setToasts((prev) => [...prev, { id, message, tone }]);
-    if (ttl > 0) {
-      setTimeout(
-        () => setToasts((prev) => prev.filter((t) => t.id !== id)),
-        ttl,
-      );
-    }
-  };
-  const dismissToast = (id) =>
-    setToasts((prev) => prev.filter((t) => t.id !== id));
 
   // Initial Fetch Setup
   useEffect(() => {
@@ -264,12 +169,6 @@ export default function GymTrackingPage() {
         : rawDays;
       if (days && typeof days === "object") {
         setSplitDays(days);
-        setWorkoutSchedule(
-          SPLIT_DAYS.map((day) => ({
-            day,
-            muscleGroups: days[day] || ["Rest Day"],
-          })),
-        );
       }
 
       const picks = scheduleData?.exercises;
@@ -294,8 +193,7 @@ export default function GymTrackingPage() {
       const res = await fetch(`/api/workout-sessions?date=${currentDate}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      setTodaySession(data.session || null);
-      setHistorySessions(data.session || null); // the set editor seeds from this date's session
+      setSelectedSession(data.session || null); // the set editor seeds from this date's session
       setDataError("session", false);
     } catch (error) {
       console.error("Error fetching workout session:", error);
@@ -340,7 +238,6 @@ export default function GymTrackingPage() {
       });
 
       if (res.ok) {
-        const data = await res.json();
         setTodayGymStatus(status);
         pushToast(
           status === prev
@@ -366,7 +263,7 @@ export default function GymTrackingPage() {
 
   const getSetsFor = (exerciseId) => {
     if (setDrafts[exerciseId] !== undefined) return setDrafts[exerciseId];
-    const logged = (historySessions?.exercises || []).find(
+    const logged = (selectedSession?.exercises || []).find(
       (e) => e.exercise === exerciseId || e.exercise?.toString() === exerciseId,
     );
     return logged?.sets?.length ? [...logged.sets] : [{ weight: "", reps: "" }];
@@ -599,8 +496,7 @@ export default function GymTrackingPage() {
 
       const data = await res.json();
       if (res.ok) {
-        setTodaySession(data.session || null);
-        setHistorySessions(data.session || null);
+        setSelectedSession(data.session || null);
         setSetDrafts((prev) => {
           const next = { ...prev };
           delete next[exerciseId];
@@ -693,21 +589,15 @@ export default function GymTrackingPage() {
     return <GymSkeleton />;
   }
 
-  // Render Helpers
-  const getDayMuscleGroups = (dayName) => {
-    const groups = splitDays[dayName];
-    return Array.isArray(groups) && groups.length > 0 ? groups : ["Rest Day"];
-  };
-
   const TODAY = format(new Date(), "yyyy-MM-dd");
   const isToday = currentDate === TODAY;
-  const selectedDayName = SPLIT_DAYS[(parseISO(currentDate).getDay() + 6) % 7]; // Monday = 0 … Sunday = 6
-  // Composite template groups (Push, Lower Body, …) expand into the granular
-  // muscle groups the exercise library actually tags; granular names pass through.
-  const expandedGroups = expandMuscleGroups(
-    getDayMuscleGroups(selectedDayName),
-  );
-  const muscleGroups = getDayMuscleGroups(selectedDayName);
+  const selectedDayName = WEEKDAYS[(parseISO(currentDate).getDay() + 6) % 7]; // Monday = 0 … Sunday = 6
+  const scheduled = splitDays[selectedDayName] || ["Rest Day"];
+  const muscleGroups = scheduled.length ? scheduled : ["Rest Day"];
+  const picks = splitExercises[selectedDayName];
+  const isRestDay = scheduled.includes("Rest Day") && !picks;
+  const sections = buildExerciseSections(exercises, scheduled, picks);
+
   // Date navigation — view and edit any past day (the API accepts any non-future date).
   const shiftDate = (days) => {
     const next = new Date(currentDate);
@@ -730,66 +620,6 @@ export default function GymTrackingPage() {
     setOpenExerciseId(null);
   };
 
-  const todaySchedule = workoutSchedule.find((d) => d.day === selectedDayName);
-
-  /* Account → Training split can curate a day's exercises. A stored pick list
-     wins over the muscle-group default: it keeps the chosen order and may hold
-     movements from outside the day's own groups. */
-  const dayPicks = Array.isArray(splitExercises?.[selectedDayName])
-    ? splitExercises[selectedDayName]
-    : null;
-  const pickedIds = dayPicks ? new Set(dayPicks) : null;
-
-  // A rest day stays a rest day unless the athlete deliberately picked
-  // exercises for it.
-  const isRestDay =
-    (!todaySchedule || todaySchedule.muscleGroups.includes("Rest Day")) &&
-    !pickedIds;
-
-  // One session board: muscle-group sections, each holding its exercises.
-  // Dedupe across groups so a composite split never repeats a movement.
-  const sections = (() => {
-    if (isRestDay) return [];
-
-    if (pickedIds) {
-      const picked = exercises
-        .filter((ex) => pickedIds.has(String(ex._id)))
-        .sort(
-          (a, b) =>
-            dayPicks.indexOf(String(a._id)) - dayPicks.indexOf(String(b._id)),
-        );
-      if (picked.length === 0) return [];
-
-      const pickedGroups = [];
-      for (const ex of picked) {
-        if (!pickedGroups.includes(ex.muscleGroup))
-          pickedGroups.push(ex.muscleGroup);
-      }
-      // The day's own groups lead; picks from other groups follow them.
-      const orderedGroups = [
-        ...expandedGroups.filter((g) => pickedGroups.includes(g)),
-        ...pickedGroups.filter((g) => !expandedGroups.includes(g)),
-      ];
-      return orderedGroups.map((group) => ({
-        group,
-        exercises: picked.filter((ex) => ex.muscleGroup === group),
-      }));
-    }
-
-    const seen = new Set();
-    const out = [];
-    for (const group of expandMuscleGroups(todaySchedule.muscleGroups)) {
-      const memberGroups = COMPOSITE_GROUPS[group] || [group];
-      const groupExercises = exercises.filter(
-        (ex) => memberGroups.includes(ex.muscleGroup) && !seen.has(ex._id),
-      );
-      groupExercises.forEach((ex) => seen.add(ex._id));
-      if (groupExercises.length > 0)
-        out.push({ group, exercises: groupExercises });
-    }
-    return out;
-  })();
-
   const flatExercises = sections.flatMap((section) => section.exercises);
   const totalExercises = flatExercises.length;
   const illustratedExercises = flatExercises.filter((ex) =>
@@ -799,7 +629,7 @@ export default function GymTrackingPage() {
   // Saved sets for one exercise — the row summary and the session progress
   // both read from the persisted session, never from unsaved drafts.
   const summarizeSets = (exerciseId) => {
-    const logged = (historySessions?.exercises || []).find(
+    const logged = (selectedSession?.exercises || []).find(
       (e) => e.exercise === exerciseId || e.exercise?.toString() === exerciseId,
     );
     const sets = (logged?.sets || []).filter(
@@ -826,7 +656,7 @@ export default function GymTrackingPage() {
 
   return (
     <>
-      <ToastHost toasts={toasts} onDismiss={dismissToast} />
+      <ToastHost gym toasts={toasts} onDismiss={dismissToast} />
       <div className="gym ng-container">
         {/* Masthead — the session is the page, so the date lives here instead
               of inside a plan card further down. */}
@@ -1041,7 +871,7 @@ export default function GymTrackingPage() {
                             </span>
                             <span className="gy-row-main">
                               <span className="gy-row-name">
-                                {toTitleCase(ex.name)}
+                                {exerciseName(ex.name)}
                               </span>
                               {summary && (
                                 <span className="gy-row-meta">
@@ -1073,7 +903,7 @@ export default function GymTrackingPage() {
                                     <button
                                       type="button"
                                       onClick={() => openWarmUpEdit(ex)}
-                                      aria-label={`Edit warm-up for ${toTitleCase(ex.name)}`}
+                                      aria-label={`Edit warm-up for ${exerciseName(ex.name)}`}
                                       className="gy-edit"
                                     >
                                       <Icon
@@ -1100,7 +930,7 @@ export default function GymTrackingPage() {
                                     <button
                                       type="button"
                                       onClick={() => openPrEdit(ex)}
-                                      aria-label={`Edit personal best for ${toTitleCase(ex.name)}`}
+                                      aria-label={`Edit personal best for ${exerciseName(ex.name)}`}
                                       className="gy-edit"
                                     >
                                       <Icon

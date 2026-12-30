@@ -1,4 +1,4 @@
-@import "../../../components/features/split/training.css";
+@import "../training.css";
 /* Theme-aware chart + heatmap chrome (overrides SVG presentation attrs) */
 .gym .recharts-cartesian-grid line {
   stroke: var(--track) !important;

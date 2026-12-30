@@ -15,7 +15,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isValidDateString(value) {
   if (typeof value !== "string" || !DATE_RE.test(value)) return false;
-  const [y, m, d] = value.split("-").map(Number);
+  const [, m, d] = value.split("-").map(Number);
   return (
     m >= 1 && m <= 12 && d >= 1 && d <= 31 && !Number.isNaN(Date.parse(value))
   );

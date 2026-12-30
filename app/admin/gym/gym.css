@@ -1,4 +1,4 @@
-/* Theme only the Gym instance of AdminWorkspace and AdminConsoleSkeleton. */
+/* Theme only the Gym page and its loading state. */
 .app-shell .sb-main:has(> .admin-gym) {
   background: var(--shell-bg);
 }

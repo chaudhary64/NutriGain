@@ -1,11 +1,36 @@
-import GymSkeleton from "@/components/skeletons/GymSkeleton";
+import { Sk, SkFrame } from "@/components/Skeleton";
+import "./gym.css";
 
-/**
- * Route-level loading UI for /dashboard/gym.
- *
- * The masthead and the session board are fixed shapes, so the placeholder
- * draws them and the swap to real content lands on the same geometry.
- */
-export default function GymLoading() {
-  return <GymSkeleton />;
+export default function GymSkeleton() {
+  return (
+    <SkFrame label="Loading your training session">
+      <div className="gy-placeholder">
+        <div className="gy-head">
+          <div className="gy-head-main m-sk-head-l">
+            <Sk w={128} h={14} />
+            <Sk w="min(90%, 290px)" h={54} />
+            <Sk w={204} h={15} />
+          </div>
+          <div className="gy-tools-row">
+            <Sk w={118} h={50} r={99} />
+            <Sk w={150} h={50} r={99} />
+          </div>
+        </div>
+        <div className="gy-session">
+          <div className="gy-session-h">
+            <div className="gy-session-meta m-sk-head-l">
+              <Sk w={105} h={28} />
+              <Sk w="70%" h={14} />
+              <Sk w="90%" h={8} />
+            </div>
+            <Sk w={158} h={44} r={99} />
+          </div>
+          <div className="gy-rest">
+            <Sk w="min(100%, 300px)" h={26} />
+            <Sk w="min(80%, 414px)" h={14} />
+          </div>
+        </div>
+      </div>
+    </SkFrame>
+  );
 }

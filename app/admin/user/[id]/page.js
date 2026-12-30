@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/providers/AuthContext";
 import AdminUserLoading from "./loading";
 import { useRouter, useParams } from "next/navigation";
 

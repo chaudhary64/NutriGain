@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { useTheme } from "@/context/ThemeContext";
-import { Underline } from "@/components/landing/HeroArt";
-import SplitManager from "@/components/features/split/SplitManager";
-import { Sk } from "@/components/skeletons/Skeleton";
+import { useAuth } from "@/providers/AuthContext";
+import { useTheme } from "@/providers/ThemeContext";
+import { Underline } from "@/components/HeroArt";
+import SplitManager from "./SplitManager";
+import { Sk } from "@/components/Skeleton";
 import {
   suggestMacroGoals,
   ACTIVITY_LEVELS,
   GOALS,
 } from "@/lib/nutrition/tdee";
 import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
+import { Icon, ICONS as shared } from "../Icon";
+import ToastHost, { useToasts } from "../ToastHost";
 import "./account.css";
 
 /* The reading line, in viewport px: a section counts as current once its heading
@@ -66,24 +68,8 @@ const SEX_LABEL = {
   other: "Other / prefer not to say",
 };
 
-const Icon = ({ d, className = "m-ic", style }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-    style={style}
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    {d}
-  </svg>
-);
-
 const ICONS = {
+  ...shared,
   "acc-profile": (
     <>
       <circle cx="12" cy="8" r="4" />
@@ -121,67 +107,13 @@ const ICONS = {
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
     </>
   ),
-  check: <path d="M5 13l4 4L19 7" />,
-  pencil: <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />,
-  x: <path d="M18 6 6 18M6 6l12 12" />,
-  /* Food-source macro glyphs (shared with the meal page meters) */
-  flame: (
-    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-  ),
-  drumstick: (
-    <>
-      <circle cx="9.5" cy="9.5" r="5.5" />
-      <path d="M13.6 13.6 17.2 17.2" />
-      <circle cx="19.4" cy="16.5" r="1.7" />
-      <circle cx="16.5" cy="19.4" r="1.7" />
-    </>
-  ),
-  wheat: (
-    <>
-      <path d="M12 22v-7" />
-      <path d="M8 15l4-3 4 3" />
-      <path d="M8 11l4-3 4 3" />
-      <path d="M8 7l4-3 4 3" />
-    </>
-  ),
-  avocado: (
-    <>
-      <path d="M12 3c3.2 3.2 6.5 7 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 10 8.8 6.2 12 3z" />
-      <circle cx="12" cy="14.2" r="2.8" />
-    </>
-  ),
 };
-
-let toastSeq = 0;
-
-function ToastHost({ toasts, onDismiss }) {
-  return (
-    <div className="mrd mrd-toast" aria-live="polite" role="status">
-      {toasts.map((t) => (
-        <div
-          key={t.id}
-          className={`mrd-toast-item ${t.tone === "error" ? "err" : ""}`}
-        >
-          <span className="mrd-toast-dot"></span>
-          <p>{t.message}</p>
-          <button
-            onClick={() => onDismiss(t.id)}
-            aria-label="Dismiss notification"
-            className="mrd-toast-x"
-          >
-            <Icon d={ICONS.x} className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function AccountPage() {
   const { user, logout, checkAuth } = useAuth();
   const { theme, setTheme } = useTheme();
 
-  const [toasts, setToasts] = useState([]);
+  const { toasts, pushToast, dismissToast } = useToasts();
   const [activeSection, setActiveSection] = useState(SECTIONS[0].id);
   const lockRef = useRef(null);
 
@@ -213,19 +145,6 @@ export default function AccountPage() {
   });
   const [savingPw, setSavingPw] = useState(false);
   const [pwMessage, setPwMessage] = useState("");
-
-  const pushToast = (message, tone = "success", ttl = 4000) => {
-    const id = ++toastSeq;
-    setToasts((prev) => [...prev, { id, message, tone }]);
-    if (ttl > 0) {
-      setTimeout(
-        () => setToasts((prev) => prev.filter((t) => t.id !== id)),
-        ttl,
-      );
-    }
-  };
-  const dismissToast = (id) =>
-    setToasts((prev) => prev.filter((t) => t.id !== id));
 
   // Weight entries + target weight (prefills the profile form and the
   // "current weight" display; refreshed after a profile save).
@@ -518,28 +437,24 @@ export default function AccountPage() {
       field: "calories",
       label: "Calories",
       unit: "kcal",
-      icon: "flame",
       dot: "var(--ac)",
     },
     {
       field: "protein",
       label: "Protein",
       unit: "g",
-      icon: "drumstick",
       dot: "var(--brand-protein)",
     },
     {
       field: "carbs",
       label: "Carbs",
       unit: "g",
-      icon: "wheat",
       dot: "var(--brand-carbs)",
     },
     {
       field: "fats",
       label: "Fats",
       unit: "g",
-      icon: "avocado",
       dot: "var(--brand-fat)",
     },
   ];

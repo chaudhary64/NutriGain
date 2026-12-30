@@ -1,1 +1,1 @@
-export { default } from "@/components/skeletons/AdminSkeleton";
+export { default } from "../AdminSkeleton";

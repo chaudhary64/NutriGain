@@ -1,37 +1,7 @@
-/* ==========================================================================
-   Meridian — the shared design system.
+/* Shared theme tokens and components. Route-specific styles live beside
+   their pages. The app shell uses the separate tokens in globals.css. */
 
-   Every dashboard, admin, and auth surface used to inline its own copy of
-   these rules in a \3c style> tag. The tokens and the component classes that
-   were byte-identical across pages now live here, once.
-
-   Two conventions keep this safe:
-
-   1. Every rule is scoped by the surface's root class (.mrd, .gym, .st,
-      .adm, .auth, .onb), so nothing leaks between pages.
-   2. Page-specific CSS still lives in the page. Because a page's \3c style>
-      sits in <body> and this file is linked in <head>, page rules win any
-      specificity tie — a page can override a shared class without giving
-      up the shared defaults.
-
-   Deliberately NOT here: rules whose bodies diverge between pages, even
-   when their class names match (e.g. .m-field is a flex wrapper in the
-   meal page but a plain input/select elsewhere). Those stay page-local.
-
-   Imported once by app/layout.js. See app/globals.css for the shell
-   tokens (--shell-*), layout container, and popup elevation scale.
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   Tokens — one definition per theme for every Meridian surface. Values are
-   identical to the per-page copies this file replaces; pages that never
-   used a particular token simply never read it.
-   -------------------------------------------------------------------------- */
-
-/* Geist tokens. One ink ladder, one hairline, an ink primary, and a small
-   accent family reserved for links, focus, status and data illustration.
-   Page CSS reads these only — never a literal hex. */
-:is(.mrd, .gym, .st, .adm, .auth, .onb, .hub, .splitmgr, .er, .nf) {
+:is(.mrd, .gym, .st, .adm, .splitmgr, .er, .nf) {
   --line: #ebebeb;
   --t1: #171717;
   --t2: #4d4d4d;
@@ -47,7 +17,6 @@
   --ach: #383838;
   --link: #0070f3;
   --red: #ee0000;
-  --red-deep: #c50000;
   --paper: #fafafa;
   --card: #ffffff;
   --card-2: #fafafa;
@@ -64,8 +33,7 @@
     var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-html[data-theme="dark"]
-  :is(.mrd, .gym, .st, .adm, .auth, .onb, .hub, .splitmgr, .er, .nf) {
+html[data-theme="dark"] :is(.mrd, .gym, .st, .adm, .splitmgr, .er, .nf) {
   --line: #262626;
   --t1: #ededed;
   --t2: #a1a1a1;
@@ -77,7 +45,6 @@ html[data-theme="dark"]
   --ach: #ffffff;
   --link: #3291ff;
   --red: #ff4d4d;
-  --red-deep: #ff1a1a;
   --paper: #0a0a0a;
   --card: #111111;
   --card-2: #161616;
@@ -99,10 +66,6 @@ html[data-theme="dark"]
    Meridian tokens to --brand-* (see .today in dashboard/today.css). Screens
    that have not been migrated keep the neutral Geist palette, so the two
    languages can sit side by side while the app is re-skinned page by page.
-
-   Two ember strengths: --brand-ember is decorative (dots, meter fills) and
-   --brand-ember-strong is the AA-safe text/fill value (5.3:1 on paper,
-   5.9:1 white-on-fill). In dark mode the fill lightens and takes dark ink.
    -------------------------------------------------------------------------- */
 :root {
   --brand-paper: #f5f4f0;
@@ -110,14 +73,12 @@ html[data-theme="dark"]
   --brand-card: #ffffff;
   --brand-sunken: #f2f0ea;
   --brand-line: rgba(26, 22, 18, 0.1);
-  --brand-line-strong: rgba(26, 22, 18, 0.32);
   --brand-ink: #1a1612;
   --brand-ink-2: #4d4842;
   --brand-muted: #6b665f;
   --brand-subtle: #736d66;
 
   --brand-ember: #c4673f;
-  --brand-ember-strong: #a04d2a;
   --brand-ember-hover: #8d4022;
   --brand-ember-soft: rgba(196, 103, 63, 0.09);
   --brand-ember-fill: #a04d2a;
@@ -144,14 +105,12 @@ html[data-theme="dark"] {
   --brand-card: #1b1714;
   --brand-sunken: #221d19;
   --brand-line: rgba(255, 255, 255, 0.09);
-  --brand-line-strong: rgba(255, 255, 255, 0.34);
   --brand-ink: #f3f1ec;
   --brand-ink-2: #c9c4bb;
   --brand-muted: #a8a49c;
   --brand-subtle: #8a857d;
 
   --brand-ember: #d9784a;
-  --brand-ember-strong: #e08356;
   --brand-ember-hover: #f0925f;
   --brand-ember-soft: rgba(217, 120, 74, 0.14);
   --brand-ember-fill: #d9784a;
@@ -163,26 +122,7 @@ html[data-theme="dark"] {
   --brand-fat: #a9ad8c;
 }
 
-/* Scope-only extras: tokens exactly one surface reads. */
-.mrd {
-}
-
-html[data-theme="dark"] .mrd {
-}
-
-.gym {
-}
-
-html[data-theme="dark"] .gym {
-}
-
-/* --------------------------------------------------------------------------
-   Reset — the five surfaces that used to declare this themselves. Grouped so
-   the rule keeps the specificity of the single-scoped copies it replaces
-   (:is() takes the specificity of its most specific argument).
-   -------------------------------------------------------------------------- */
-
-:is(.adm, .auth, .st, .hub, .onb) * {
+:is(.adm, .st) * {
   box-sizing: border-box;
 }
 
@@ -197,38 +137,6 @@ html[data-theme="dark"] .gym {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--ng-r-md, 12px);
-}
-
-:is(.mrd, .gym) .m-card-h {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--line);
-}
-
-:is(.mrd, .gym) .m-card-h :is(h2, h3) {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--t1);
-}
-
-/* Type + numbers */
-:is(.mrd, .gym, .st) .m-h1 {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  color: var(--t1);
-}
-
-:is(.mrd, .gym, .st) .m-sub {
-  color: var(--t2);
-  font-size: 13px;
-  font-weight: 400;
-  margin-top: 4px;
 }
 
 :is(.mrd, .gym, .st) .m-crumb {
@@ -385,10 +293,6 @@ html[data-theme="dark"] .gym {
 
 :is(.mrd, .gym, .st) .m-in:nth-child(3) {
   animation-delay: 0.12s;
-}
-
-.st .m-in:nth-child(4) {
-  animation-delay: 0.18s;
 }
 
 /* Toasts — the host element carries the .mrd class itself, so these stay
@@ -598,32 +502,4 @@ html[data-theme="dark"] .brand-page {
    unmigrated page on the neutral shell. */
 .sb-main:has(> .brand-page) {
   background: var(--brand-paper);
-}
-
-/* Display voice — page titles and card headings only. Numbers stay on Geist
-   so tabular figures and data density never inherit a serif's rhythm. */
-.brand-page .m-h1 {
-  font-family: var(--brand-serif);
-  font-weight: 400;
-  font-size: clamp(2.7rem, 4.6vw, 3.6rem);
-  letter-spacing: -0.022em;
-  line-height: 1.02;
-}
-
-.brand-page .m-card-h :is(h2, h3) {
-  font-family: var(--brand-serif);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-
-/* The one filled action colour in the app. Light: #a04d2a carries 5.8:1
-   against white; dark flips to dark ink on #d9784a at 6:1. */
-.brand-page .m-btn-primary {
-  background: var(--brand-ember-fill);
-  color: var(--brand-on-ember);
-}
-
-.brand-page .m-btn-primary:hover {
-  background: var(--brand-ember-hover);
-  color: var(--brand-on-ember);
 }

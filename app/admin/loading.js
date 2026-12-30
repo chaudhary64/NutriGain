@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import AdminConsoleSkeleton from "@/components/skeletons/AdminSkeleton";
-import AdminOverviewSkeleton from "@/components/skeletons/AdminOverviewSkeleton";
+import AdminConsoleSkeleton from "./AdminSkeleton";
+import AdminOverviewSkeleton from "./AdminOverviewSkeleton";
 
 /**
  * Route-level loading UI for /admin.

@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Underline } from "@/components/landing/HeroArt";
+import { Underline } from "@/components/HeroArt";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
-import { useAuth } from "@/context/AuthContext";
-import Loader from "@/components/ui/Loader";
+import { useAuth } from "@/providers/AuthContext";
 import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
 import "./today.css";
 
@@ -105,7 +104,7 @@ function Stale({ label, message, retrying, onRetry }) {
 }
 
 export default function TodayPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user } = useAuth();
   const [data, setData] = useState({});
   const [failed, setFailed] = useState({});
   const [loadedUser, setLoadedUser] = useState(null);
@@ -187,7 +186,6 @@ export default function TodayPage() {
     [fetchOne],
   );
 
-  if (authLoading) return <Loader />;
   if (!user) return null;
 
   /* Derived, not effect-set: nothing renders as real until the data for THIS

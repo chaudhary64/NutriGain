@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, cloneElement } from "react";
-import { Underline } from "@/components/landing/HeroArt";
+import { Underline } from "@/components/HeroArt";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
-import { StatsBandsSkeleton } from "@/components/skeletons/StatsSkeleton";
-import { Sk } from "@/components/skeletons/Skeleton";
+import { useAuth } from "@/providers/AuthContext";
+import { StatsBandsSkeleton } from "./loading";
+import { Sk } from "@/components/Skeleton";
 import { format, parseISO, subDays } from "date-fns";
 import { ActivityCalendar } from "react-activity-calendar";
 import { Tooltip as ReactTooltip } from "react-tooltip";
 import "react-tooltip/dist/react-tooltip.css";
-import { useTheme } from "@/context/ThemeContext";
+import { useTheme } from "@/providers/ThemeContext";
 import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
 import {
   AreaChart,
@@ -22,36 +22,8 @@ import {
   ReferenceLine,
   ResponsiveContainer,
 } from "recharts";
+import { Icon, ICONS } from "../Icon";
 import "./stats.css";
-
-const Icon = ({ d, className = "m-ic", style }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-    style={style}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    {d}
-  </svg>
-);
-const ICONS = {
-  pencil: <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />,
-  check: <path d="M5 13l4 4L19 7" />,
-  x: <path d="M18 6 6 18M6 6l12 12" />,
-  trash: (
-    <>
-      <path d="M3 6h18" />
-      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
-      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-      <path d="M10 11v6M14 11v6" />
-    </>
-  ),
-};
 
 const RANGES = [7, 30, 90];
 

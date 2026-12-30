@@ -21,8 +21,6 @@ import {
  * Amounts are per the profile's `basis`, in the unit stored alongside them.
  */
 
-export { MICRO_UNITS, MICRO_SOURCES, MICRO_BASES };
-
 const MicroValueSchema = new mongoose.Schema(
   {
     key: {
@@ -46,7 +44,7 @@ const MicroValueSchema = new mongoose.Schema(
   { _id: false },
 );
 
-const MicroProfileSchema = new mongoose.Schema(
+export const MicroProfileSchema = new mongoose.Schema(
   {
     values: {
       type: [MicroValueSchema],
@@ -74,6 +72,3 @@ const MicroProfileSchema = new mongoose.Schema(
   },
   { _id: false },
 );
-
-export { MicroProfileSchema };
-export default MicroProfileSchema;
