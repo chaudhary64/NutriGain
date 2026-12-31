@@ -134,14 +134,25 @@ export default function GymTrackingPage() {
     checkAuth();
   }, [checkAuth]);
 
+  useEffect(() => {
+    const dismiss = (event) => {
+      const menu = statusMenuRef.current;
+      if (menu?.open && !menu.contains(event.target)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, []);
+
   const fetchGymHistory = async () => {
     try {
       const res = await fetch(`/api/daily-log?date=${currentDate}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      if (data.dailyLog) {
-        setTodayGymStatus(data.dailyLog.gymStatus || "not-completed");
-      }
+      setTodayGymStatus(data.dailyLog?.gymStatus || "not-completed");
       setDataError("history", false);
     } catch (error) {
       console.error("Error fetching gym history:", error);
@@ -156,11 +167,12 @@ export default function GymTrackingPage() {
         fetch("/api/workout-schedule"),
       ]);
 
+      if (!exercisesRes.ok || !scheduleRes.ok)
+        throw new Error("Plan unavailable");
       const exercisesData = await exercisesRes.json();
       const scheduleData = await scheduleRes.json();
 
-      if (Array.isArray(exercisesData) && exercisesData.length > 0)
-        setExercises(exercisesData);
+      if (Array.isArray(exercisesData)) setExercises(exercisesData);
 
       const rawDays = scheduleData?.days;
       const days = Array.isArray(rawDays)
@@ -602,15 +614,41 @@ export default function GymTrackingPage() {
   const scheduled = splitDays[selectedDayName] || ["Rest Day"];
   const muscleGroups = scheduled.length ? scheduled : ["Rest Day"];
   const picks = splitExercises[selectedDayName];
-  const isRestDay = scheduled.includes("Rest Day") && !picks;
+  const isRestDay = muscleGroups.includes("Rest Day") && !picks;
   const sections = buildExerciseSections(exercises, scheduled, picks);
+
+  // Resolve custom exercise picks the same way as the selected workout.
+  let nextWorkout;
+  if (isRestDay) {
+    for (let offset = 1; offset < WEEKDAYS.length; offset++) {
+      const day =
+        WEEKDAYS[
+          (WEEKDAYS.indexOf(selectedDayName) + offset) % WEEKDAYS.length
+        ];
+      const groups = buildExerciseSections(
+        exercises,
+        splitDays[day] || [],
+        splitExercises[day],
+      );
+      if (groups.length) {
+        nextWorkout = {
+          day,
+          name: groups.map(({ group }) => group).join(" & "),
+          count: groups.reduce((sum, group) => sum + group.exercises.length, 0),
+        };
+        break;
+      }
+    }
+  }
 
   // Date navigation — view and edit any past day (the API accepts any non-future date).
   const shiftDate = (days) => {
-    const next = new Date(currentDate);
+    const next = parseISO(currentDate);
     next.setDate(next.getDate() + days);
     const nextStr = format(next, "yyyy-MM-dd");
     if (nextStr > TODAY) return; // never navigate into the future
+    if (nextStr === currentDate) return;
+    setLoading(true);
     setCurrentDate(nextStr);
     setSetDrafts({}); // stale drafts from another date would mislead
     prRequestRef.current = null;
@@ -620,6 +658,7 @@ export default function GymTrackingPage() {
 
   const goToday = () => {
     if (currentDate === TODAY) return;
+    setLoading(true);
     setCurrentDate(TODAY);
     setSetDrafts({});
     prRequestRef.current = null;
@@ -654,9 +693,16 @@ export default function GymTrackingPage() {
     };
   };
 
-  const loggedSummaries = flatExercises
-    .map((ex) => summarizeSets(ex._id))
-    .filter(Boolean);
+  const summaries = new Map(
+    flatExercises.map((ex) => [ex._id, summarizeSets(ex._id)]),
+  );
+  const loggedSummaries = [...summaries.values()].filter(Boolean);
+  const setCount = loggedSummaries.reduce((sum, entry) => sum + entry.count, 0);
+  const workoutName = isRestDay
+    ? "Rest & recovery"
+    : picks
+      ? sections.map((section) => section.group).join(" & ") || "Custom workout"
+      : muscleGroups.join(" & ");
   const loggedCount = loggedSummaries.length;
   const dayVolume = loggedSummaries.reduce((sum, s) => sum + s.volume, 0);
   const isRowOpen = (id) => openExerciseId === id;
@@ -665,32 +711,33 @@ export default function GymTrackingPage() {
     <>
       <ToastHost gym toasts={toasts} onDismiss={dismissToast} />
       <div className="gym ng-container">
-        {/* Masthead — the session is the page, so the date lives here instead
-              of inside a plan card further down. */}
         <header className="gy-head m-in">
           <div className="gy-head-main">
-            <p className="gy-kicker">Training · Gym log</p>
+            <p className="gy-kicker">Training · Workout log</p>
             <h1 className="gy-title">
-              {muscleGroups.includes("Rest Day")
-                ? "Rest & "
-                : muscleGroups.join(" & ") + " "}
               <em>
-                {muscleGroups.includes("Rest Day") ? "recovery" : "day"}
+                Gym
                 <Underline />
               </em>
             </h1>
             <p className="gy-dek">
-              {format(parseISO(currentDate), "EEEE d MMMM")}
-              {isRestDay
-                ? " — no lifts scheduled."
-                : ` · ${totalExercises} exercise${totalExercises === 1 ? "" : "s"}`}
+              {format(parseISO(currentDate), "EEEE, d MMMM")}
             </p>
           </div>
           <div className="gy-head-tools">
             <div className="gy-tools-row">
               {/* The day's own reading of its status: set from a menu, so the
                     board keeps one primary action instead of two. */}
-              <details className="gy-status" ref={statusMenuRef}>
+              <details
+                className="gy-status"
+                ref={statusMenuRef}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.currentTarget.open = false;
+                    event.currentTarget.querySelector("summary").focus();
+                  }
+                }}
+              >
                 <summary
                   aria-label={`Day status: ${STATUS_META[todayGymStatus].label}`}
                 >
@@ -709,6 +756,7 @@ export default function GymTrackingPage() {
                       type="button"
                       aria-pressed={todayGymStatus === val}
                       onClick={() => {
+                        statusMenuRef.current?.querySelector("summary").focus();
                         statusMenuRef.current?.removeAttribute("open");
                         handleGymStatusUpdate(val);
                       }}
@@ -772,51 +820,76 @@ export default function GymTrackingPage() {
           </div>
         </header>
 
-        {renderStaleNotice("plan", "Couldn't load today's plan or exercises.")}
-
-        {/* Session — one exercise open at a time, the rest a scannable board. */}
-        <section className="gy-session m-in" aria-labelledby="gy-session-lbl">
-          <div className="gy-session-h">
-            <div className="gy-session-meta">
-              <h2 id="gy-session-lbl">Session</h2>
-              {isRestDay ? (
-                <span className="gy-progress">No lifts scheduled</span>
-              ) : (
-                <>
-                  <span className="gy-progress">
-                    <b>{loggedCount}</b> of {totalExercises} logged
-                    {dayVolume > 0 && ` · ${dayVolume.toLocaleString()} kg`}
-                  </span>
-                  {totalExercises > 0 && (
-                    <progress
-                      aria-label="Exercises logged"
-                      value={loggedCount}
-                      max={totalExercises}
-                    />
-                  )}
-                </>
-              )}
+        {renderStaleNotice("history", "Couldn’t load the workout status.")}
+        {renderStaleNotice("session", "Couldn’t load saved sets.")}
+        {renderStaleNotice("plan", "Couldn’t load your training plan.")}
+        <section
+          hidden={dataErrors.plan || dataErrors.session}
+          className="gy-session m-in"
+          aria-labelledby="gy-session-lbl"
+        >
+          <div className="gy-overview">
+            <div className="gy-session-h">
+              <div className="gy-session-meta">
+                <h2 id="gy-session-lbl">{workoutName}</h2>
+                <Link
+                  href="/dashboard/account#acc-training"
+                  className="gy-split-link"
+                >
+                  <Icon d={ICONS.pencil} className="w-3.5 h-3.5" />
+                  Edit training split
+                </Link>
+              </div>
             </div>
-            <Link
-              href="/dashboard/account#acc-training"
-              className="gy-split-link"
-            >
-              Edit training split <span aria-hidden="true">→</span>
-            </Link>
+            {totalExercises > 0 && (
+              <dl className="gy-stats" aria-live="polite">
+                <div>
+                  <dt>Exercises logged</dt>
+                  <dd>
+                    {loggedCount} <small>/ {totalExercises}</small>
+                  </dd>
+                  <progress
+                    aria-label="Exercises logged"
+                    value={loggedCount}
+                    max={totalExercises}
+                  />
+                </div>
+                <div>
+                  <dt>Working sets</dt>
+                  <dd>{setCount}</dd>
+                </div>
+                <div>
+                  <dt>Volume</dt>
+                  <dd>
+                    {dayVolume.toLocaleString()} <small>kg</small>
+                  </dd>
+                </div>
+              </dl>
+            )}
           </div>
           {isRestDay ? (
             <div className="gy-rest">
-              <p className="gy-rest-t">Recovery is part of the plan.</p>
-              <p className="gy-rest-d">
-                Take the day to rest and refuel. Your next workout follows your
-                training split.
-              </p>
+              {nextWorkout ? (
+                <>
+                  <p className="gy-kicker">Next workout · {nextWorkout.day}</p>
+                  <p className="gy-rest-t">{nextWorkout.name}</p>
+                  <p className="gy-rest-d">
+                    {nextWorkout.count}{" "}
+                    {nextWorkout.count === 1 ? "exercise" : "exercises"}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="gy-rest-t">No upcoming workouts</p>
+                  <p className="gy-rest-d">
+                    Edit your training split to schedule your next workout.
+                  </p>
+                </>
+              )}
             </div>
           ) : totalExercises === 0 ? (
             <div className="gy-rest">
-              <p className="gy-rest-t">
-                No exercises for {muscleGroups.join(" & ")}
-              </p>
+              <p className="gy-rest-t">No exercises scheduled</p>
               <p className="gy-rest-d">
                 Edit your training split in Account to choose exercises for this
                 day.
@@ -829,15 +902,18 @@ export default function GymTrackingPage() {
                   <div className="gy-group-h">
                     <h3 className="gy-group-name">{section.group}</h3>
                     <span className="gy-group-count">
-                      {section.exercises.length}
+                      {
+                        section.exercises.filter((ex) => summaries.get(ex._id))
+                          .length
+                      }{" "}
+                      / {section.exercises.length} logged
                     </span>
-                    <span className="gy-rule" aria-hidden="true" />
                   </div>
 
                   <ul className="gy-rows">
                     {section.exercises.map((ex) => {
                       const open = isRowOpen(ex._id);
-                      const summary = summarizeSets(ex._id);
+                      const summary = summaries.get(ex._id);
                       const pr = newPRs[ex._id];
                       const stateLabel = pr
                         ? `PR ${pr.newPR} kg`
@@ -845,7 +921,9 @@ export default function GymTrackingPage() {
                           ? "Saved"
                           : summary
                             ? "Logged"
-                            : "Not logged";
+                            : open
+                              ? "Close"
+                              : "Log sets";
                       const media = exerciseMedia(ex.name);
                       return (
                         <li
@@ -857,7 +935,9 @@ export default function GymTrackingPage() {
                             className="gy-row-h"
                             onClick={() => toggleRow(ex._id)}
                             aria-expanded={open}
-                            aria-controls={`gy-panel-${ex._id}`}
+                            aria-controls={
+                              open ? `gy-panel-${ex._id}` : undefined
+                            }
                           >
                             <span className="gy-thumb" aria-hidden="true">
                               {media && (
@@ -881,15 +961,27 @@ export default function GymTrackingPage() {
                               <span className="gy-row-name">
                                 {exerciseName(ex.name)}
                               </span>
-                              {summary && (
+                              {summary ? (
                                 <span className="gy-row-meta">
-                                  {`${summary.count} set${summary.count === 1 ? "" : "s"} · ${summary.top} kg top`}
+                                  {summary.count}{" "}
+                                  {summary.count === 1 ? "set" : "sets"} ·{" "}
+                                  {summary.top} kg top set ·{" "}
+                                  {summary.volume.toLocaleString()} kg volume
                                 </span>
+                              ) : (
+                                ex.prWeight != null && (
+                                  <span className="gy-row-meta">
+                                    Personal best · {ex.prWeight} kg
+                                  </span>
+                                )
                               )}
                             </span>
                             <span
                               className={`gy-row-state${pr ? " is-pr" : ""}`}
                             >
+                              {summary && !pr && (
+                                <Icon d={ICONS.check} className="w-3.5 h-3.5" />
+                              )}
                               {stateLabel}
                             </span>
                             <span className="gy-caret" aria-hidden="true">
@@ -1109,7 +1201,7 @@ export default function GymTrackingPage() {
                                     aria-hidden="true"
                                   >
                                     <span>Set</span>
-                                    <span>Kg</span>
+                                    <span>Weight (kg)</span>
                                     <span>Reps</span>
                                     <span></span>
                                   </div>
@@ -1218,7 +1310,9 @@ export default function GymTrackingPage() {
                                   >
                                     {savingExercise === ex._id
                                       ? "Saving…"
-                                      : "Log sets"}
+                                      : summary
+                                        ? "Update sets"
+                                        : "Log sets"}
                                   </button>
                                 </div>
                               </div>

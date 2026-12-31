@@ -17,13 +17,20 @@ export default function GymSkeleton() {
           </div>
         </div>
         <div className="gy-session">
-          <div className="gy-session-h">
-            <div className="gy-session-meta m-sk-head-l">
-              <Sk w={105} h={28} />
-              <Sk w="70%" h={14} />
-              <Sk w="90%" h={8} />
+          <div className="gy-overview">
+            <div className="gy-session-h">
+              <div className="gy-session-meta m-sk-head-l">
+                <Sk w={105} h={28} />
+                <Sk w={140} h={40} r={99} />
+              </div>
             </div>
-            <Sk w={158} h={44} r={99} />
+            <div className="gy-stats">
+              {[1, 2, 3].map((n) => (
+                <div key={n}>
+                  <Sk w="80%" h={60} />
+                </div>
+              ))}
+            </div>
           </div>
           <div className="gy-rest">
             <Sk w="min(100%, 300px)" h={26} />
