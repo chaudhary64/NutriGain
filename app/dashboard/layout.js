@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/AuthContext";
 import AppShell from "@/components/AppShell";
+import "./sidebar.css";
 import Loader from "@/components/Loader";
 
 /**

@@ -32,7 +32,7 @@ function showMenu(dialog) {
  */
 export default function AppShell({ variant = "dashboard", navSlot, children }) {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, setTheme } = useTheme();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -45,8 +45,14 @@ export default function AppShell({ variant = "dashboard", navSlot, children }) {
     const onKey = (e) => {
       if (e.key === "Escape") setMobileMenuOpen(false);
     };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileMenuOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
     document.addEventListener("keydown", onKey);
     return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
       document.body.style.overflow = "";
       document.removeEventListener("keydown", onKey);
     };
@@ -75,10 +81,9 @@ export default function AppShell({ variant = "dashboard", navSlot, children }) {
     }
     const items = [
       { label: "Today", href: "/dashboard", icon: "feed", strict: true },
-      { label: "Meal", href: "/dashboard/meal", icon: "meal" },
+      { label: "Meals", href: "/dashboard/meal", icon: "meal" },
       { label: "Gym", href: "/dashboard/gym", icon: "gym" },
       { label: "Progress", href: "/dashboard/stats", icon: "progress" },
-      { label: "Account", href: "/dashboard/account", icon: "profile" },
     ];
     // Admins are users too — the console is one extra row, never a second app.
     if (user?.isAdmin)
@@ -160,7 +165,7 @@ export default function AppShell({ variant = "dashboard", navSlot, children }) {
       title="Log out"
     >
       <NavIcon name="logout" />
-      Log out
+      {isAdmin && "Log out"}
     </button>
   );
 
@@ -208,22 +213,67 @@ export default function AppShell({ variant = "dashboard", navSlot, children }) {
     </div>
   );
 
+  const memberFooter = (
+    <div className="sb-member">
+      <Link
+        className="sb-user"
+        href="/dashboard/account"
+        aria-current={
+          isActive({ href: "/dashboard/account" }) ? "page" : undefined
+        }
+        onClick={() => setMobileMenuOpen(false)}
+      >
+        <span className="sb-ava" aria-hidden="true">
+          {initials}
+        </span>
+        <span className="sb-user-txt">
+          <b title={user?.name}>{user?.name || "Guest"}</b>
+          <span>Account settings</span>
+        </span>
+        <NavIcon name="arrow" />
+      </Link>
+      <div className="sb-tools">
+        <div role="group" aria-label="Appearance" className="sb-modes">
+          {["light", "dark"].map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={theme === mode}
+              onClick={() => setTheme(mode)}
+            >
+              <NavIcon name={mode === "light" ? "sun" : "moon"} />
+              {mode === "light" ? "Light" : "Dark"}
+            </button>
+          ))}
+        </div>
+        {logoutButton}
+      </div>
+    </div>
+  );
+
   const sidebar = (
     <aside className="sb" aria-label="Primary">
       <div className="sb-head">{brand}</div>
 
       <nav className="sb-nav" aria-label="Sections">
-        <p className="sb-section">{section}</p>
+        <p className="sb-section">
+          {section}
+          {!isAdmin && <Underline />}
+        </p>
         {navList(navItems)}
       </nav>
 
-      <div className="sb-foot">
-        {identity}
-        <div className="sb-acts">
-          {themeToggle(true)}
-          {logoutButton}
+      {isAdmin ? (
+        <div className="sb-foot">
+          {identity}
+          <div className="sb-acts">
+            {themeToggle(true)}
+            {logoutButton}
+          </div>
         </div>
-      </div>
+      ) : (
+        memberFooter
+      )}
     </aside>
   );
 
@@ -253,7 +303,10 @@ export default function AppShell({ variant = "dashboard", navSlot, children }) {
   // ------------------------------------------------------------------
 
   return (
-    <div className="app-shell min-h-screen bg-[var(--shell-bg)] text-[var(--shell-ink)] font-sans selection:bg-[var(--shell-accent)] selection:text-[var(--shell-on-accent)]">
+    <div
+      data-shell={variant}
+      className="app-shell min-h-screen bg-[var(--shell-bg)] text-[var(--shell-ink)] font-sans selection:bg-[var(--shell-accent)] selection:text-[var(--shell-on-accent)]"
+    >
       {/* Bypass block: the sidebar repeats on every page, so keyboard and
           screen-reader users get to skip it. */}
       <a className="skip-link" href="#main">
@@ -282,6 +335,14 @@ export default function AppShell({ variant = "dashboard", navSlot, children }) {
         <dialog
           ref={showMenu}
           onCancel={() => setMobileMenuOpen(false)}
+          onClick={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              event.clientX < event.currentTarget.getBoundingClientRect().left
+            ) {
+              setMobileMenuOpen(false);
+            }
+          }}
           id="mobile-menu"
           className="sb-menu"
           aria-label="Menu"
@@ -289,7 +350,7 @@ export default function AppShell({ variant = "dashboard", navSlot, children }) {
           <div className="sb-menu-head ng-container">
             {brand}
             <div className="flex items-center gap-1">
-              {themeToggle()}
+              {isAdmin && themeToggle()}
               <button
                 onClick={() => setMobileMenuOpen(false)}
                 className="sb-icon sb-menu-toggle"
@@ -308,10 +369,14 @@ export default function AppShell({ variant = "dashboard", navSlot, children }) {
             {navList(navItems, () => setMobileMenuOpen(false))}
           </nav>
 
-          <div className="sb-menu-foot ng-container">
-            {identity}
-            {logoutButton}
-          </div>
+          {isAdmin ? (
+            <div className="sb-menu-foot ng-container">
+              {identity}
+              {logoutButton}
+            </div>
+          ) : (
+            memberFooter
+          )}
         </dialog>
       )}
     </div>
