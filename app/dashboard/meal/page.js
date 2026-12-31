@@ -53,6 +53,18 @@ export default function MealTrackingPage() {
   // on every render: the answer only changes when the field moves.
   const [dropUp, setDropUp] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
+  const keyboardMove = useRef(false);
+  useEffect(() => {
+    if (!showMealDropdown || !keyboardMove.current) return;
+    keyboardMove.current = false;
+    const row = document.getElementById("m-food-" + activeIdx);
+    const list = row?.closest(".m-dd-results");
+    if (!list) return;
+    const item = row.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom;
+    if (item.top < box.top) list.scrollTop -= box.top - item.top;
+  }, [activeIdx, showMealDropdown, mealSearch]);
   // Research-backed: MacroFactor-style Consumed ↔ Remaining toggle —
   // remaining is the default because it helps plan the rest of the day.
   const [macroView, setMacroView] = useState("remaining");
@@ -415,13 +427,17 @@ export default function MealTrackingPage() {
   };
 
   const openDropdown = () => {
+    if (!showMealDropdown) setActiveIdx(0);
     const anchor = searchInputRef.current?.closest(".ml-dd-anchor");
     if (anchor) {
       const rect = anchor.getBoundingClientRect();
       const below = window.innerHeight - rect.bottom;
-      // Flip only when below is genuinely cramped and above is roomier, so a
-      // desktop list keeps opening downward.
-      setDropUp(below < 340 && rect.top > below);
+      const up = below < 352 && rect.top > below;
+      setDropUp(up);
+      anchor.style.setProperty(
+        "--menu-space",
+        Math.max(165, (up ? rect.top : below) - 16) + "px",
+      );
     }
     setShowMealDropdown(true);
   };
@@ -501,31 +517,15 @@ export default function MealTrackingPage() {
     });
   })();
 
-  // What the keyboard actually walks: the rows on screen, then the two actions
-  // pinned under them. Bounded to the visible slice so ArrowDown can never
-  // highlight a row that was cut off at 30.
   const searchTerm = mealSearch.trim();
   const visibleMeals = filteredMeals.slice(0, 30);
-  const menuSize = visibleMeals.length + 2;
+  const menuSize = visibleMeals.length;
 
   const pickMeal = (meal) => {
     setSelectedMeal(meal._id);
     setMealSearch(toTitleCase(meal.name));
     setShowMealDropdown(false);
     qtyInputRef.current?.focus();
-  };
-
-  const runMenuItem = (index) => {
-    if (index < visibleMeals.length) {
-      const meal = visibleMeals[index];
-      if (meal) pickMeal(meal);
-      return;
-    }
-    if (index === visibleMeals.length) {
-      openFoodSheet({ mode: "create", name: searchTerm });
-      return;
-    }
-    openFoodSheet({ mode: "quick" });
   };
 
   // Live preview of the picked-but-unsaved entry. It only tints the Daily
@@ -562,6 +562,8 @@ export default function MealTrackingPage() {
             <p className="ml-sub">
               {selectedIsToday ? "Today" : format(selDate, "EEEE, MMMM d")} ·{" "}
               <b>{daySummary}</b>
+              {mealCount > 0 &&
+                ` · ${Math.round(totalMacros.calories).toLocaleString()} kcal`}
               {previewing && (
                 <>
                   {" "}
@@ -687,15 +689,8 @@ export default function MealTrackingPage() {
               mode={macroView}
             />
           </div>
-        </section>
-
-        {/* Micronutrients — derived from the entries above, never stored.
-              Shown on any day with food, including a day whose foods have no
-              profiles: the six labels are how someone learns what is tracked,
-              and a hidden board reads as a missing feature. */}
-        {microRollup.totalEntries > 0 && (
           <MicroPanel rollup={microRollup} profile={user?.profile} />
-        )}
+        </section>
 
         {/* Log bar — search first, slot assigned before it is logged. */}
         <section
@@ -703,8 +698,32 @@ export default function MealTrackingPage() {
           aria-label="Log food"
         >
           <div className="ml-log-h">
-            <span className="ml-eyebrow">Log food</span>
-            <span className="ml-hint">↑↓ to browse · Enter to add</span>
+            <span className="ml-eyebrow">Food log</span>
+            <div className="ml-food-actions">
+              <button
+                type="button"
+                id="m-food-create"
+                aria-haspopup="dialog"
+                onClick={() =>
+                  openFoodSheet({
+                    mode: "create",
+                    name: selectedMeal ? "" : searchTerm,
+                  })
+                }
+              >
+                <Icon d={ICONS.plus} />
+                Create a food
+              </button>
+              <button
+                type="button"
+                id="m-food-quick"
+                aria-haspopup="dialog"
+                onClick={() => openFoodSheet({ mode: "quick" })}
+              >
+                <Icon d={ICONS.zap} />
+                Quick add
+              </button>
+            </div>
           </div>
 
           <form onSubmit={handleAddMeal}>
@@ -721,10 +740,12 @@ export default function MealTrackingPage() {
                   ref={searchInputRef}
                   autoComplete="off"
                   value={mealSearch}
+                  onClick={openDropdown}
                   onChange={(e) => {
                     // Editing the text means searching again — drop any
                     // picked meal so the input is a single source of truth.
                     setSelectedMeal("");
+                    keyboardMove.current = true;
                     setMealSearch(e.target.value);
                     openDropdown();
                     setActiveIdx(0);
@@ -737,7 +758,9 @@ export default function MealTrackingPage() {
                   }}
                   role="combobox"
                   aria-expanded={showMealDropdown}
-                  aria-controls="m-food-panel"
+                  aria-controls={
+                    showMealDropdown && menuSize ? "m-food-list" : undefined
+                  }
                   aria-autocomplete="list"
                   aria-activedescendant={
                     showMealDropdown && activeIdx < visibleMeals.length
@@ -751,12 +774,16 @@ export default function MealTrackingPage() {
                         openDropdown();
                         setActiveIdx(0);
                       } else {
-                        setActiveIdx((i) => Math.min(i + 1, menuSize - 1));
+                        keyboardMove.current = true;
+                        setActiveIdx((i) =>
+                          Math.max(0, Math.min(i + 1, menuSize - 1)),
+                        );
                       }
                       return;
                     }
                     if (e.key === "ArrowUp") {
                       e.preventDefault();
+                      keyboardMove.current = true;
                       setActiveIdx((i) => Math.max(i - 1, 0));
                       return;
                     }
@@ -770,7 +797,8 @@ export default function MealTrackingPage() {
                         setActiveIdx(0);
                         return;
                       }
-                      runMenuItem(Math.min(activeIdx, menuSize - 1));
+                      if (visibleMeals[activeIdx])
+                        pickMeal(visibleMeals[activeIdx]);
                     }
                   }}
                   placeholder="Search foods…"
@@ -802,130 +830,94 @@ export default function MealTrackingPage() {
                     id="m-food-panel"
                     data-lenis-prevent="true"
                   >
-                    {visibleMeals.length > 0 ? (
-                      <div
-                        id="m-food-list"
-                        role="listbox"
-                        aria-label="Matching foods"
-                      >
-                        {visibleMeals.map((meal, idx) => (
-                          <div
-                            key={meal._id}
-                            id={`m-food-${idx}`}
-                            role="option"
-                            aria-selected={activeIdx === idx}
-                            tabIndex={-1}
-                            onMouseEnter={() => setActiveIdx(idx)}
-                            onClick={() => pickMeal(meal)}
-                            className={`m-dd-item${activeIdx === idx ? " is-active" : ""}${selectedMeal === meal._id ? " is-picked" : ""}`}
-                          >
-                            <span className="m-dd-main">
-                              <span className="m-dd-name">
-                                {toTitleCase(meal.name)}
-                              </span>
-                              <span className="m-dd-sub">
-                                {meal.servingSize} · {meal.macros?.protein || 0}
-                                P · {meal.macros?.carbs || 0}C ·{" "}
-                                {meal.macros?.fats || 0}F
-                              </span>
-                            </span>
-                            <span
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 6,
-                                flex: "none",
-                              }}
-                            >
-                              {recentSet.has(meal._id) && (
-                                <span className="m-dd-recent">Recent</span>
-                              )}
-                              <span className="m-dd-kcal m-num">
-                                {meal.macros?.calories || 0} kcal
-                              </span>
-                              {/* Only reachable for a food this user made: the
-                                    API never returns someone else's private food. */}
-                              {meal.isPrivate && (
-                                <button
-                                  type="button"
-                                  className="m-dd-edit"
-                                  aria-label={`Edit ${toTitleCase(meal.name)}`}
-                                  title="Edit this food"
-                                  onClick={(event) => {
-                                    // The row's own click picks the food;
-                                    // editing is a separate action here.
-                                    event.stopPropagation();
-                                    openFoodSheet({ mode: "edit", meal });
-                                  }}
-                                >
-                                  <Icon d={ICONS.pencil} />
-                                </button>
-                              )}
-                            </span>
-                          </div>
-                        ))}
+                    {visibleMeals.length > 0 && (
+                      <div className="m-dd-head" aria-hidden="true">
+                        <span>
+                          {searchTerm ? "Matches" : "Foods"} ·{" "}
+                          {filteredMeals.length}
+                        </span>
+                        <span>Protein</span>
+                        <span>Carbs</span>
+                        <span>Fat</span>
+                        <span>kcal</span>
                       </div>
-                    ) : (
-                      <p className="m-dd-empty" role="status">
-                        No food matches
-                        {searchTerm ? ` “${searchTerm}”` : " your search"}.
-                      </p>
                     )}
+                    <div className="m-dd-results">
+                      {visibleMeals.length > 0 ? (
+                        <div
+                          id="m-food-list"
+                          role="listbox"
+                          aria-label="Matching foods"
+                        >
+                          {visibleMeals.map((meal, idx) => (
+                            <div
+                              key={meal._id}
+                              id={`m-food-${idx}`}
+                              role="option"
+                              aria-selected={activeIdx === idx}
+                              tabIndex={-1}
+                              onMouseMove={() => setActiveIdx(idx)}
+                              onClick={() => pickMeal(meal)}
+                              className={`m-dd-item${activeIdx === idx ? " is-active" : ""}${selectedMeal === meal._id ? " is-picked" : ""}`}
+                            >
+                              <span className="m-dd-main">
+                                <span className="m-dd-name">
+                                  {toTitleCase(meal.name)}
+                                </span>
+                                <span className="m-dd-sub">
+                                  {String(meal.servingSize) === "1"
+                                    ? "1 serving"
+                                    : meal.servingSize}
+                                  {recentSet.has(meal._id) && " · Recent"}
+                                </span>
+                              </span>
+                              {["protein", "carbs", "fats"].map((key) => (
+                                <span className="m-dd-macro" key={key}>
+                                  <span className="sr-only">{key} </span>
+                                  {meal.macros?.[key] ?? 0}
+                                  <small>g</small>
+                                </span>
+                              ))}
+                              <span className="m-dd-kcal m-num">
+                                {meal.macros?.calories ?? 0}
+                                <small> kcal</small>
+                              </span>
+                              <span className="m-dd-tools">
+                                {/* Only reachable for a food this user made: the
+                                    API never returns someone else's private food. */}
+                                {meal.isPrivate && (
+                                  <button
+                                    type="button"
+                                    className="m-dd-edit"
+                                    aria-label={`Edit ${toTitleCase(meal.name)}`}
+                                    title="Edit this food"
+                                    onClick={(event) => {
+                                      // The row's own click picks the food;
+                                      // editing is a separate action here.
+                                      event.stopPropagation();
+                                      openFoodSheet({ mode: "edit", meal });
+                                    }}
+                                  >
+                                    <Icon d={ICONS.pencil} />
+                                  </button>
+                                )}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="m-dd-empty" role="status">
+                          No food matches
+                          {searchTerm ? ` “${searchTerm}”` : " your search"}.
+                        </p>
+                      )}
 
-                    {filteredMeals.length > visibleMeals.length && (
-                      <p className="m-dd-more">
-                        Showing {visibleMeals.length} of {filteredMeals.length}{" "}
-                        — keep typing to narrow.
-                      </p>
-                    )}
-
-                    {/* A food that isn't in the library is not a dead end:
-                          it can be saved for next time, or counted once. The
-                          footer stays pinned so the way out never scrolls
-                          away behind 30 results. */}
-                    <div className="m-dd-foot">
-                      <button
-                        type="button"
-                        id="m-food-create"
-                        className={`m-dd-act${activeIdx === visibleMeals.length ? " is-active" : ""}`}
-                        onMouseEnter={() => setActiveIdx(visibleMeals.length)}
-                        onClick={() =>
-                          openFoodSheet({ mode: "create", name: searchTerm })
-                        }
-                      >
-                        <span className="m-dd-act-ico" aria-hidden="true">
-                          <Icon d={ICONS.plus} />
-                        </span>
-                        <span className="m-dd-act-main">
-                          <span className="m-dd-act-name">
-                            {searchTerm
-                              ? `Create “${searchTerm}”`
-                              : "Create a food"}
-                          </span>
-                          <span className="m-dd-act-sub">
-                            Saved to your foods
-                          </span>
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        id="m-food-quick"
-                        className={`m-dd-act${activeIdx === visibleMeals.length + 1 ? " is-active" : ""}`}
-                        onMouseEnter={() =>
-                          setActiveIdx(visibleMeals.length + 1)
-                        }
-                        onClick={() => openFoodSheet({ mode: "quick" })}
-                      >
-                        <span className="m-dd-act-ico" aria-hidden="true">
-                          <Icon d={ICONS.zap} />
-                        </span>
-                        <span className="m-dd-act-main">
-                          <span className="m-dd-act-name">Quick add</span>
-                          <span className="m-dd-act-sub">
-                            Counted once, this day only
-                          </span>
-                        </span>
-                      </button>
+                      {filteredMeals.length > visibleMeals.length && (
+                        <p className="m-dd-more">
+                          Showing {visibleMeals.length} of{" "}
+                          {filteredMeals.length} — keep typing to narrow.
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -974,12 +966,7 @@ export default function MealTrackingPage() {
                   id="m-type"
                   value={selectedMealType}
                   onChange={(e) => setSelectedMealType(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      searchInputRef.current?.focus();
-                    }
-                  }}
+                  onFocus={() => setShowMealDropdown(false)}
                   aria-label="Meal slot"
                   title="Meal slot"
                 >
@@ -1046,15 +1033,6 @@ export default function MealTrackingPage() {
           className="ml-ledger m-in"
           aria-label="Food logged for this day"
         >
-          <div className="ml-ledger-h">
-            <span className="ml-eyebrow">Day log</span>
-            <span className="ml-ledger-meta">
-              {mealCount === 0
-                ? "Nothing logged yet"
-                : `${mealCount} ${mealCount === 1 ? "entry" : "entries"} · ${Math.round(totalMacros.calories).toLocaleString()} kcal`}
-            </span>
-          </div>
-
           {MEAL_TYPES.map((type) => (
             <LedgerSection
               key={type}

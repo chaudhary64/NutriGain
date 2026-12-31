@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MICRO_KEYS, MICRO_NUTRIENTS } from "@/lib/nutrition/micros";
 import { MEAL_TYPES } from "@/lib/constants";
 import { MICRO_UNIT_LABEL, SLOT_LABEL } from "./format";
+import { Icon, ICONS } from "./icons";
 import "./food-sheet.css";
 
 /* ------------------------------------------------------------------ */
@@ -115,14 +116,15 @@ export default function FoodSheet({
     // the name instead of silently replacing it (and no selection block
     // flashes across a field on a phone).
     const nameEl = nameRef.current;
-    nameEl?.focus();
+    if (mode === "quick") el.querySelector("#ml-fs-cal")?.focus();
+    else nameEl?.focus();
     const end = nameEl?.value.length ?? 0;
     nameEl?.setSelectionRange(end, end);
 
     const handleClose = () => onCloseRef.current?.();
     el.addEventListener("close", handleClose);
     return () => el.removeEventListener("close", handleClose);
-  }, []);
+  }, [mode]);
 
   const isQuick = mode === "quick";
   const isEdit = mode === "edit";
@@ -144,16 +146,16 @@ export default function FoodSheet({
   };
 
   const heading = isQuick
-    ? "Log a one-off"
+    ? "Quick add"
     : isEdit
       ? "Edit food"
       : "Create a food";
-  const eyebrow = isQuick ? "Quick add" : isEdit ? "Your food" : "New food";
+
   const subtitle = isQuick
-    ? `Counted once — ${dateLabel} only. It stays out of your search.`
+    ? "Log once without saving to your food library."
     : isEdit
       ? "Only you can see this food. Past days keep the numbers they were logged with."
-      : "Saved to your foods, visible only to you.";
+      : "Save a private food to reuse in future meals.";
 
   const macroPayload = {
     calories: toNumber(calories),
@@ -316,11 +318,35 @@ export default function FoodSheet({
     }
   };
 
+  const energy = (
+    <div className="ml-fs-energy">
+      <label className="ml-fs-lbl" htmlFor="ml-fs-cal">
+        Calories
+      </label>
+      <div className="ml-fs-suffix">
+        <input
+          id="ml-fs-cal"
+          className="ml-fs-in"
+          type="number"
+          inputMode="decimal"
+          step="any"
+          min="0"
+          max="10000"
+          required
+          value={calories}
+          onChange={(e) => setCalories(e.target.value)}
+          placeholder="0"
+        />
+        <span>kcal</span>
+      </div>
+    </div>
+  );
   return (
     <>
       <dialog
         ref={dialogRef}
         className="ml-fs"
+        data-mode={mode}
         aria-labelledby="ml-fs-title"
         aria-describedby="ml-fs-sub"
         onClick={(event) => {
@@ -332,8 +358,10 @@ export default function FoodSheet({
           onSubmit={(event) => submit(event, { log: !isEdit && !isQuick })}
         >
           <div className="ml-fs-h">
+            <span className="ml-fs-symbol" aria-hidden="true">
+              <Icon d={isQuick ? ICONS.zap : ICONS.plus} />
+            </span>
             <div>
-              <div className="ml-fs-eyebrow">{eyebrow}</div>
               <h2 id="ml-fs-title" className="ml-fs-title" tabIndex={-1}>
                 {heading}
               </h2>
@@ -353,13 +381,15 @@ export default function FoodSheet({
 
           <div className="ml-fs-body">
             <div className="ml-fs-grid">
+              {isQuick && energy}
               <div>
                 <label className="ml-fs-lbl" htmlFor="ml-fs-name">
-                  Food
+                  Food name
                 </label>
                 <input
                   id="ml-fs-name"
                   ref={nameRef}
+                  required
                   className="ml-fs-in"
                   type="text"
                   maxLength={200}
@@ -372,7 +402,7 @@ export default function FoodSheet({
               {!isQuick && (
                 <div>
                   <label className="ml-fs-lbl" htmlFor="ml-fs-serving">
-                    One serving
+                    Serving size
                   </label>
                   <input
                     id="ml-fs-serving"
@@ -387,15 +417,20 @@ export default function FoodSheet({
               )}
             </div>
 
+            <div className="ml-fs-section">
+              <h3>{isQuick ? "Macros" : "Nutrition per serving"}</h3>
+              <span>{isQuick ? "Optional" : "Only calories required"}</span>
+            </div>
             <div className="ml-fs-macros">
+              {!isQuick && energy}
               {[
-                ["Calories", calories, setCalories, "kcal", "ml-fs-cal"],
                 ["Protein", protein, setProtein, "g", "ml-fs-pro"],
                 ["Carbs", carbs, setCarbs, "g", "ml-fs-car"],
                 ["Fat", fats, setFats, "g", "ml-fs-fat"],
               ].map(([label, value, setValue, unit, id]) => (
                 <div key={id}>
                   <label className="ml-fs-lbl" htmlFor={id}>
+                    <i aria-hidden="true" />
                     {label}
                   </label>
                   <div className="ml-fs-suffix">
@@ -429,7 +464,7 @@ export default function FoodSheet({
               <div className="ml-fs-more">
                 <div className="ml-fs-row">
                   <span className="ml-fs-lbl" id="ml-fs-slot-lbl">
-                    {isQuick ? "Meal" : "Log to"}
+                    {isQuick ? "Meal" : "Meal if logged"}
                   </span>
                   <span
                     className={`ml-fs-when${dateLabel === "today" ? "" : " is-past"}`}
@@ -543,7 +578,7 @@ export default function FoodSheet({
                 className="ml-fs-btn is-primary ml-fs-gap"
                 disabled={Boolean(busy)}
               >
-                {busy ? "Logging…" : "Log it"}
+                {busy ? "Logging…" : `Log to ${SLOT_LABEL[slot]}`}
               </button>
             ) : isEdit ? (
               <button
@@ -562,7 +597,7 @@ export default function FoodSheet({
                   disabled={Boolean(busy)}
                   onClick={(event) => submit(event, { log: false })}
                 >
-                  {busy === "save" ? "Saving…" : "Save"}
+                  {busy === "save" ? "Saving…" : "Save only"}
                 </button>
                 <button
                   type="submit"

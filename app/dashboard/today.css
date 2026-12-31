@@ -282,6 +282,9 @@ html[data-theme="dark"] .sb-main:has(> .today, > .m-sk-page .td-shell) {
 .td-lunch {
   background: url(/nutrigain/bowl.webp) center/contain no-repeat;
 }
+.td-dinner {
+  background: url(/nutrigain/dinner.svg) center/contain no-repeat;
+}
 .td-snacks {
   background-position: 100% 0;
 }

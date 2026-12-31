@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { toTitleCase } from "@/lib/format";
 import {
   MICRO_KEYS,
@@ -13,7 +13,7 @@ import { fmtMacro, fmtMicro, MICRO_UNIT_LABEL } from "./format";
 const MACRO_META = {
   calories: { icon: ICONS.flame, iconCls: "i-cal", barCls: "b-cal" },
   protein: { icon: ICONS.drumstick, iconCls: "i-pro", barCls: "b-pro" },
-  carbs: { icon: ICONS.wheat, iconCls: "i-car", barCls: "b-car" },
+  carbs: { icon: ICONS.bread, iconCls: "i-car", barCls: "b-car" },
   fats: { icon: ICONS.avocado, iconCls: "i-fat", barCls: "b-fat" },
 };
 
@@ -26,30 +26,80 @@ export function TargetCol({ label, macroKey, value, goal, preview = 0, mode }) {
   const eaten = value + preview;
   const isOver = value > goal;
   const remaining = goal - eaten;
-  const committedPct = Math.min((value / goal) * 100, 100);
-  const projectedPct = Math.min((eaten / goal) * 100, 100);
+  const committedPct = goal > 0 ? Math.min((value / goal) * 100, 100) : 0;
+  const projectedPct = goal > 0 ? Math.min((eaten / goal) * 100, 100) : 0;
   const ghostPct = Math.max(projectedPct - committedPct, 0);
 
   const fmtAmount = (n) =>
     macroKey === "calories" ? Math.round(n).toLocaleString() : fmtMacro(n);
   const shown = mode === "remaining" ? Math.max(remaining, 0) : eaten;
   const shownText = fmtAmount(shown);
-  // The headline names its own number ("kcal left" / "kcal eaten") instead of
-  // the old "2,093 of 2,100", where "of" meant remaining or consumed depending
-  // on the toggle. The note then carries the complementary fact only.
+  const over = remaining < 0;
   const modeWord = mode === "remaining" ? "left" : "eaten";
-  const pctOfGoal = goal > 0 ? Math.round((eaten / goal) * 100) : 0;
-  const note =
-    mode === "remaining"
-      ? `${pctOfGoal}% of ${goal.toLocaleString()} ${unit}`
-      : remaining < 0
-        ? `${fmtAmount(Math.abs(remaining))} ${unit} over`
-        : `${fmtAmount(remaining)} ${unit} left`;
+  const pctOfGoal = goal > 0 ? fmtPct((eaten / goal) * 100) : "—";
+  const note = over
+    ? fmtAmount(-remaining) + " " + unit + " over"
+    : pctOfGoal + " of " + fmtAmount(goal) + " " + unit;
+
+  if (macroKey === "calories") {
+    return (
+      <div className="ml-col is-cal">
+        <div className="ml-ring">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g transform="rotate(135 50 50)">
+              <circle
+                cx="50"
+                cy="50"
+                r="46"
+                pathLength="100"
+                strokeDasharray="75 100"
+              />
+              <path
+                className="ml-ticks"
+                d="M89 50 A39 39 0 1 1 50 11"
+                pathLength="75"
+                strokeDasharray=".5 2.5"
+              />
+              {ghostPct > 0 && (
+                <circle
+                  className="ml-arc"
+                  cx="50"
+                  cy="50"
+                  r="46"
+                  pathLength="100"
+                  strokeDasharray={projectedPct * 0.75 + " 100"}
+                  opacity="0.4"
+                />
+              )}
+              {committedPct > 0 && (
+                <circle
+                  className={isOver ? "ml-arc is-over" : "ml-arc"}
+                  cx="50"
+                  cy="50"
+                  r="46"
+                  pathLength="100"
+                  strokeDasharray={committedPct * 0.75 + " 100"}
+                />
+              )}
+            </g>
+          </svg>
+          <div className="ml-val m-num">
+            <Icon d={ICONS.flame} className="ml-flame" />
+            {shownText}
+            <small>
+              {unit} {modeWord}
+            </small>
+          </div>
+        </div>
+        <div className={over ? "ml-note is-over" : "ml-note"}>{note}</div>
+      </div>
+    );
+  }
 
   return (
-    <div className={`ml-col${macroKey === "calories" ? " is-cal" : ""}`}>
+    <div className={`ml-col ${meta.iconCls}`}>
       <div className="ml-col-lbl">
-        <Icon d={meta.icon} className={`m-ic ${meta.iconCls}`} />
+        <Icon d={meta.icon} className="m-ic" />
         {label}
       </div>
       <div className="ml-val m-num">
@@ -74,7 +124,7 @@ export function TargetCol({ label, macroKey, value, goal, preview = 0, mode }) {
           />
         )}
       </div>
-      <div className={`ml-note${remaining < 0 ? " is-over" : ""}`}>{note}</div>
+      <div className={`ml-note${over ? " is-over" : ""}`}>{note}</div>
     </div>
   );
 }
@@ -83,7 +133,7 @@ export function TargetCol({ label, macroKey, value, goal, preview = 0, mode }) {
    eaten: a trace is still progress. */
 const fmtPct = (pct) => (pct > 0 && pct < 1 ? "<1%" : `${Math.round(pct)}%`);
 
-function MicroCell({ nutrientKey, meta, value, profile }) {
+function MicroCell({ nutrientKey, meta, value, profile, emptyDay }) {
   const unit = MICRO_UNIT_LABEL[meta.unit] || meta.unit;
   // Sex and age decide the target, so the same day can be enough for one
   // profile and short for another — the number alone never says which.
@@ -99,157 +149,108 @@ function MicroCell({ nutrientKey, meta, value, profile }) {
       : value.verifiedEntries === 0
         ? "estimated"
         : "mixed";
-  // A total is silent about provenance unless something is missing: every food
-  // here is either measured from a table or partly guessed, and "MIXED" told
-  // nobody which. Only the absence of data needs a word.
-  const qualifier = status === "none" ? "not reported" : null;
-
+  const amount = emptyDay ? 0 : value?.amount;
   const targetText = target === null ? null : `${fmtMicro(target)} ${unit}`;
-  const pct = value && target ? (value.amount / target) * 100 : null;
-  const pctLabel = pct === null ? null : fmtPct(pct);
+  const pct = amount != null && target ? (amount / target) * 100 : null;
+  // Keep a nearly complete ring consistent with the count of targets met.
+  const pctLabel =
+    pct === null ? null : pct >= 99.5 && pct < 100 ? "<100%" : fmtPct(pct);
 
-  const title = value
-    ? [
-        targetText
-          ? `${fmtMicro(value.amount)} ${unit} of ${targetText} (${pctLabel})`
-          : `${fmtMicro(value.amount)} ${unit}`,
-        status === "mixed"
-          ? `${fmtMicro(value.verified)} ${unit} from food data · ${fmtMicro(value.estimated)} ${unit} estimated`
-          : status === "verified"
-            ? "all from food data"
-            : "all estimated",
-        targetText ? `${MICRO_RDI_SOURCE} adult RDA` : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : `No logged food reported ${meta.label.toLowerCase()}${
-        targetText ? ` · target ${targetText} (${MICRO_RDI_SOURCE})` : ""
-      }`;
+  const title = emptyDay
+    ? `Nothing logged${targetText ? " · target " + targetText : ""}`
+    : value
+      ? [
+          targetText
+            ? `${fmtMicro(value.amount)} ${unit} of ${targetText} (${pctLabel})`
+            : `${fmtMicro(value.amount)} ${unit}`,
+          status === "mixed"
+            ? `${fmtMicro(value.verified)} ${unit} from food data · ${fmtMicro(value.estimated)} ${unit} estimated`
+            : status === "verified"
+              ? "all from food data"
+              : "all estimated",
+          targetText ? `${MICRO_RDI_SOURCE} adult RDA` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : `No logged food reported ${meta.label.toLowerCase()}${
+          targetText ? ` · target ${targetText} (${MICRO_RDI_SOURCE})` : ""
+        }`;
 
   return (
-    <li
-      className={`ml-micro-cell${value ? "" : " is-empty"}`}
-      title={title}
-      data-micro={nutrientKey}
-    >
+    <li className="ml-micro-cell" title={title} data-micro={nutrientKey}>
+      <span
+        className={pct === null ? "ml-micro-ring is-missing" : "ml-micro-ring"}
+      >
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" />
+          {pct > 0 && (
+            <circle
+              cx="24"
+              cy="24"
+              r="21"
+              pathLength="100"
+              strokeDasharray={Math.min(100, pct) + " 100"}
+            />
+          )}
+        </svg>
+        <span>{pctLabel ?? "—"}</span>
+      </span>
       <span className="ml-micro-lbl">{meta.label}</span>
       <span className="ml-micro-val m-num">
-        {value ? fmtMicro(value.amount) : "—"}
+        {amount == null ? "—" : fmtMicro(amount)}
         {targetText ? (
           <small className="ml-micro-of">/ {targetText}</small>
         ) : (
-          value && <small>{unit}</small>
+          amount != null && <small>{unit}</small>
         )}
-      </span>
-      {/* Width is progress toward the target; the fill carries one weight so a
-          glance reads as "how far along", not as a code to learn. */}
-      <span className="ml-micro-bar" aria-hidden="true">
-        {pct !== null && pct > 0 && (
-          <span
-            className="ml-micro-fill"
-            style={{ width: `${Math.min(100, pct)}%` }}
-          />
-        )}
-      </span>
-      <span className="ml-micro-foot">
-        {pctLabel && <span className="ml-micro-pct">{pctLabel}</span>}
-        {qualifier && <span className="ml-micro-q">{qualifier}</span>}
       </span>
     </li>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* MicroPanel — the day's six nutrients, with the provenance of each  */
-/* total kept visible.                                               */
-/* ------------------------------------------------------------------ */
-
 export function MicroPanel({ rollup, profile }) {
-  // Coverage is a background fact, not a target to plan the day around: the
-  // calories and macros are what the next meal is steered by, so this strip
-  // stays one line until someone asks for the detail. Saying it once is
-  // enough, too: one recipe in the day weakens every nutrient it touches, so
-  // repeating the caveat in all six cells is noise, not detail.
-  const [open, setOpen] = useState(false);
+  const emptyDay = rollup.totalEntries === 0;
   const byKey = new Map(rollup.values.map((value) => [value.key, value]));
-  const partlyEstimated = rollup.values.some(
-    (value) => value.estimatedEntries > 0,
-  );
-
-  // Weakest nutrient first: the strip exists to show where the day is short,
-  // and a fixed alphabetical-ish order would bury that under "vitamin D".
-  const cells = MICRO_KEYS.map((key) => {
-    const value = byKey.get(key);
+  const missing = !emptyDay && MICRO_KEYS.some((key) => !byKey.has(key));
+  const met = MICRO_KEYS.filter((key) => {
     const target = microTarget(key, profile);
-    const pct = value && target ? (value.amount / target) * 100 : null;
-    return { key, value, pct };
-  }).sort((a, b) => {
-    if (a.pct === null && b.pct === null) return 0;
-    if (a.pct === null) return 1;
-    if (b.pct === null) return -1;
-    return a.pct - b.pct;
-  });
-
-  const reported = cells.filter((cell) => cell.pct !== null);
-  const lowest = reported[0];
-  const summary =
-    reported.length === 0
-      ? "No logged food reported micronutrients"
-      : [
-          `${reported.length} of ${cells.length} reported`,
-          lowest
-            ? `${MICRO_NUTRIENTS[lowest.key].label} lowest at ${fmtPct(lowest.pct)}`
-            : null,
-        ]
-          .filter(Boolean)
-          .join(" · ");
+    return target != null && byKey.get(key)?.amount >= target;
+  }).length;
+  const estimated = rollup.values.some((value) => value.estimatedEntries > 0);
 
   return (
-    <section
-      className={`ml-micros m-in${open ? " is-open" : ""}`}
-      aria-label="Micronutrient coverage"
-    >
-      <button
-        type="button"
-        className="ml-micros-h"
-        aria-expanded={open}
-        aria-controls="micro-board"
-        onClick={() => setOpen((value) => !value)}
-      >
-        <span className="ml-eyebrow">Nutrient coverage</span>
-        <span
-          className="ml-micro-sum"
-          title={`${summary} · ${MICRO_RDI_SOURCE} adult RDA`}
-        >
-          {summary}
+    <section className="ml-micros" aria-label="Micronutrients">
+      <div className="ml-micros-h">
+        <h2 className="ml-eyebrow">Micronutrients</h2>
+        <span className="ml-micro-summary">
+          <span>Logged / daily target · {MICRO_RDI_SOURCE}</span>
+          <strong>
+            {met} of {MICRO_KEYS.length} met
+          </strong>
         </span>
-        <span className="ml-micro-chev" aria-hidden="true">
-          <Icon d={ICONS.chevD} />
-        </span>
-      </button>
-
-      {/* Kept in the DOM and hidden, so aria-controls always resolves and the
-          board does not remount every time the strip is opened. */}
-      <div id="micro-board" hidden={!open}>
-        <ul className="ml-micro-grid">
-          {cells.map((cell) => (
-            <MicroCell
-              key={cell.key}
-              nutrientKey={cell.key}
-              meta={MICRO_NUTRIENTS[cell.key]}
-              value={cell.value}
-              profile={profile}
-            />
-          ))}
-        </ul>
-        <p className="ml-micro-note">
-          Targets are {MICRO_RDI_SOURCE} adult RDA · “—” means no logged food
-          reported that nutrient.
-          {partlyEstimated
-            ? " Some values are estimated from recipe ingredients."
-            : ""}
-        </p>
       </div>
+      <ul className="ml-micro-grid">
+        {MICRO_KEYS.map((key) => (
+          <MicroCell
+            key={key}
+            nutrientKey={key}
+            meta={MICRO_NUTRIENTS[key]}
+            value={byKey.get(key)}
+            profile={profile}
+            emptyDay={emptyDay}
+          />
+        ))}
+      </ul>
+      {(missing ||
+        estimated ||
+        rollup.enrichedEntries < rollup.totalEntries) && (
+        <p className="ml-micro-note">
+          {missing && "A dash means no logged food reported that nutrient. "}
+          {rollup.enrichedEntries < rollup.totalEntries &&
+            "Some foods have no micronutrient data. "}
+          {estimated && "Some values are estimated from recipe ingredients."}
+        </p>
+      )}
     </section>
   );
 }

@@ -54,49 +54,30 @@ function EntryRow({ entry, onUpdateQuantity, onDelete }) {
 
   return (
     <div className="ml-entry">
-      {/* The quantity lives in the stepper and the calories at the row's end;
-          repeating them here only made the name cell two lines tall. The
-          serving size stays in the nutrition label, one tap away. */}
-      <span className="ml-entry-name">{toTitleCase(entry.mealName)}</span>
-
-      {/* Macros, then calories, then micros — one nutrition block. The narrow
-          layout folds the same three items into two columns. */}
-      <span className="ml-meta">
-        <span className="ml-chips" title={`Total for ×${q}`}>
-          <span>{fmtMacro(tP)}P</span>
-          <span>{fmtMacro(tC)}C</span>
-          <span>{fmtMacro(tF)}F</span>
-        </span>
-
-        <span className="ml-kcal">
-          {tK.toLocaleString()}
-          <small>kcal</small>
-        </span>
-
-        {hasMicros ? (
-          <button
-            type="button"
-            className={`ml-micro-toggle${showMicros ? " is-open" : ""}`}
-            onClick={() => setShowMicros((open) => !open)}
-            aria-expanded={showMicros}
-            aria-controls={`entry-micros-${entry._id}`}
-            title={`Micronutrients in ${toTitleCase(entry.mealName)}`}
-          >
-            Micros
-            <span className="ml-micro-toggle-chev" aria-hidden="true">
-              <Icon d={ICONS.chevD} />
-            </span>
-          </button>
-        ) : (
-          <span
-            className="ml-micro-none"
-            title="No micronutrient profile for this food, so it adds nothing to the day's micros"
-          >
-            no micros
-          </span>
-        )}
+      <div className="ml-food-info">
+        <strong className="ml-entry-name">{toTitleCase(entry.mealName)}</strong>
+        <MacroLine values={[tP, tC, tF]} />
+      </div>
+      <span className="ml-kcal">
+        {tK.toLocaleString()}
+        <small>kcal</small>
       </span>
 
+      {hasMicros && (
+        <button
+          type="button"
+          className={`ml-micro-toggle${showMicros ? " is-open" : ""}`}
+          onClick={() => setShowMicros((open) => !open)}
+          aria-expanded={showMicros}
+          aria-controls={`entry-micros-${entry._id}`}
+          title={`Micronutrients in ${toTitleCase(entry.mealName)}`}
+        >
+          Micros
+          <span className="ml-micro-toggle-chev" aria-hidden="true">
+            <Icon d={ICONS.chevD} />
+          </span>
+        </button>
+      )}
       <div className="ml-step">
         <button
           type="button"
@@ -225,96 +206,97 @@ export default function LedgerSection({
       className={`ml-slot${has ? "" : " is-empty"}${expanded ? " is-open" : ""}`}
     >
       <div className="ml-slot-head">
-        <button
-          type="button"
-          className="ml-slot-toggle"
-          aria-expanded={has ? expanded : undefined}
-          aria-controls={has ? `slot-${slot}` : undefined}
-          onClick={has ? onToggle : onAdd}
-        >
-          <span className="ml-chev" aria-hidden="true">
-            <Icon d={ICONS.chevR} />
-          </span>
-          <span className={`ml-slot-ico ml-art-${slot}`} aria-hidden="true" />
-          <span className="ml-slot-id">
+        <span className={`ml-slot-ico ml-art-${slot}`} aria-hidden="true" />
+        <h3>
+          {has ? (
+            <button
+              type="button"
+              className="ml-slot-toggle"
+              aria-expanded={expanded}
+              aria-controls={`slot-${slot}`}
+              onClick={onToggle}
+            >
+              <span className="ml-slot-id">
+                <span className="ml-slot-name">{label}</span>
+                <span className="ml-slot-count">
+                  {entries.length} {entries.length === 1 ? "item" : "items"}
+                </span>
+                <span className="ml-chev" aria-hidden="true">
+                  <Icon d={ICONS.chevR} />
+                </span>
+              </span>
+              <span className="ml-slot-nums">
+                <span className="ml-slot-kcal">
+                  <b>{Math.round(totals.kcal).toLocaleString()}</b> kcal
+                </span>
+                {(macroCals > 0 || totals.kcal > 0) && (
+                  <span
+                    className="ml-slot-split"
+                    aria-hidden="true"
+                    title={splitTitle}
+                  >
+                    {totals.p > 0 && (
+                      <i className="seg-p" style={{ flexGrow: totals.p * 4 }} />
+                    )}
+                    {totals.c > 0 && (
+                      <i className="seg-c" style={{ flexGrow: totals.c * 4 }} />
+                    )}
+                    {totals.f > 0 && (
+                      <i className="seg-f" style={{ flexGrow: totals.f * 9 }} />
+                    )}
+                    {otherKcal >= 1 && (
+                      <i className="seg-o" style={{ flexGrow: otherKcal }} />
+                    )}
+                  </span>
+                )}
+              </span>
+              <MacroLine values={[totals.p, totals.c, totals.f]} />
+            </button>
+          ) : (
             <span className="ml-slot-name">{label}</span>
-            {has && (
-              <span className="ml-slot-count">
-                {entries.length} {entries.length === 1 ? "item" : "items"}
-              </span>
-            )}
-          </span>
-          {has && (
-            <span className="ml-slot-nums">
-              <span
-                className="ml-slot-macros"
-                title="Protein · carbohydrates · fats, in grams"
-                aria-label={`Protein ${fmtMacro(totals.p)} grams, carbohydrates ${fmtMacro(totals.c)} grams, fats ${fmtMacro(totals.f)} grams${otherKcal >= 1 ? `, ${Math.round(otherKcal)} calories unaccounted` : ""}`}
-              >
-                <span className="ml-macro is-p">
-                  <i>P</i>
-                  <b>{fmtMacro(totals.p)}</b>
-                </span>
-                <span className="ml-macro is-c">
-                  <i>C</i>
-                  <b>{fmtMacro(totals.c)}</b>
-                </span>
-                <span className="ml-macro is-f">
-                  <i>F</i>
-                  <b>{fmtMacro(totals.f)}</b>
-                </span>
-              </span>
-              {(macroCals > 0 || totals.kcal > 0) && (
-                <span
-                  className="ml-slot-split"
-                  aria-hidden="true"
-                  title={splitTitle}
-                >
-                  {totals.p > 0 && (
-                    <i className="seg-p" style={{ flexGrow: totals.p * 4 }} />
-                  )}
-                  {totals.c > 0 && (
-                    <i className="seg-c" style={{ flexGrow: totals.c * 4 }} />
-                  )}
-                  {totals.f > 0 && (
-                    <i className="seg-f" style={{ flexGrow: totals.f * 9 }} />
-                  )}
-                  {otherKcal >= 1 && (
-                    <i className="seg-o" style={{ flexGrow: otherKcal }} />
-                  )}
-                </span>
-              )}
-              <span className="ml-slot-kcal">
-                <b>{Math.round(totals.kcal).toLocaleString()}</b>
-                <small>kcal</small>
-              </span>
-            </span>
           )}
-        </button>
+        </h3>
         <button
           type="button"
-          className={`ml-slot-add${has ? "" : " is-labeled"}`}
+          className="ml-slot-add"
           onClick={onAdd}
           aria-label={`Add food to ${label}`}
           title={`Add to ${label}`}
         >
           <Icon d={ICONS.plus} />
-          {!has && <span>Add food</span>}
+          <span>Add food</span>
         </button>
       </div>
 
-      {expanded && (
-        <div className="ml-entries" id={`slot-${slot}`}>
-          {entries.map((entry) => (
-            <EntryRow
-              key={entry._id}
-              entry={entry}
-              onUpdateQuantity={onUpdateQuantity}
-              onDelete={onDelete}
-            />
-          ))}
+      {has && (
+        <div hidden={!expanded} className="ml-entries" id={`slot-${slot}`}>
+          {expanded &&
+            entries.map((entry) => (
+              <EntryRow
+                key={entry._id}
+                entry={entry}
+                onUpdateQuantity={onUpdateQuantity}
+                onDelete={onDelete}
+              />
+            ))}
         </div>
       )}
     </section>
+  );
+}
+function MacroLine({ values }) {
+  return (
+    <span className="ml-macro-line">
+      {["Protein", "Carbs", "Fat"].map((name, i) => (
+        <span key={name}>
+          <i aria-hidden="true" />
+          <span className="ml-macro-label">{name}</span>
+          <span className="ml-short" aria-hidden="true">
+            {name[0]}
+          </span>{" "}
+          {fmtMacro(values[i])} g
+        </span>
+      ))}
+    </span>
   );
 }

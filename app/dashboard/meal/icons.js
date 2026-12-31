@@ -9,32 +9,23 @@ export const ICONS = {
   flame: (
     <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
   ),
-  /* Food-source macro glyphs, drawn to match the system stroke style. A meat
-     leg for protein and a grain ear for carbs: the two pictures people read as
-     those nutrients, where the earlier drumstick's detached knuckles read as a
-     magnifying glass and stacked chevrons read as an arrow. */
   drumstick: (
     <>
-      <path d="M16.2 3.4c3 0 4.9 2.4 4.9 4.9 0 1.5-.6 2.8-1.6 3.8l-4.6 4.6a2.9 2.9 0 0 1-4.1 0l-1.9-1.9a2.9 2.9 0 0 1 0-4.1l4.6-4.6c1-1 2.1-1.7 2.7-2.7z" />
-      <circle cx="7.4" cy="18.4" r="2.2" />
-      <path d="M11.4 14.4 9 16.8" />
+      <path d="M9 15c-2.6-2.6-1.3-5.1.5-8A6.3 6.3 0 1 1 17 14.5c-2.9 1.8-5.4 3.1-8 .5Z" fill="currentColor" fillOpacity=".16" />
+      <path d="m8 13-3 3a2 2 0 1 0-.8 3.8A2 2 0 1 0 8 19l3-3M13 7.5Q14 6 15.8 6" />
     </>
   ),
-  wheat: (
+  bread: (
     <>
-      <path d="M12 21.5v-6" />
-      <path d="M12 15.5c-2.6 0-4-1.6-4-4.2 2.6 0 4 1.6 4 4.2z" />
-      <path d="M12 15.5c2.6 0 4-1.6 4-4.2-2.6 0-4 1.6-4 4.2z" />
-      <path d="M12 11.3c-2.6 0-4-1.6-4-4.2 2.6 0 4 1.6 4 4.2z" />
-      <path d="M12 11.3c2.6 0 4-1.6 4-4.2-2.6 0-4 1.6-4 4.2z" />
-      <path d="M12 7.1V2.5" />
+      <path d="M5 11.5C.5 10 1 3.5 12 3.5S23.5 10 19 11.5V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19Z" fill="currentColor" fillOpacity=".16" />
+      <path d="M7.5 8.5Q9 7 12 7M9 14h.1m4.9-2h.1m-1.6 4.5h.1" />
     </>
   ),
   avocado: (
-    <>
-      <path d="M12 3c3.2 3.2 6.5 7 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 10 8.8 6.2 12 3z" />
-      <circle cx="12" cy="14.2" r="2.8" />
-    </>
+    <g transform="rotate(25 12 12)">
+      <path d="M12 2c4.5 0 5.1 4.8 7.1 9.6a7.7 7.7 0 1 1-14.2 0C6.9 6.8 7.5 2 12 2Z" fill="currentColor" fillOpacity=".16" />
+      <circle cx="12" cy="14.5" r="3.3" fill="currentColor" />
+    </g>
   ),
   search: (
     <>

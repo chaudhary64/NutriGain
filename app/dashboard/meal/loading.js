@@ -45,9 +45,6 @@ export default function MealSkeleton() {
           </div>
         </div>
         <div className="ml-ledger">
-          <div className="ml-ledger-h">
-            <Sk w={96} h={32} />
-          </div>
           {[0, 1, 2, 3].map((i) => (
             <div className="ml-slot ml-slot-head" key={i}>
               <Sk w="var(--art)" h="var(--art)" r={99} />

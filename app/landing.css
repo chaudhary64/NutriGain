@@ -1268,8 +1268,13 @@ body:has(.ng-dialog[open]) {
     order: 4;
     display: grid;
     place-items: center;
-    width: 36px;
+    width: 44px;
     height: 44px;
+    border-radius: 50%;
+  }
+  .ng-toggle[aria-expanded="true"] {
+    background: var(--pine);
+    color: var(--paper);
   }
   .ng-toggle .lp2-ico {
     width: 25px;
@@ -1287,13 +1292,54 @@ body:has(.ng-dialog[open]) {
     align-items: stretch;
     gap: 0;
     position: absolute;
-    background: var(--paper);
+    background: var(--pine);
+    color: var(--paper);
     inset: 100% 4% auto;
-    padding: 12px 20px 20px;
-    border-radius: 0 0 16px 16px;
-    box-shadow: 0 15px 25px #172d201c;
+    padding: 8px clamp(18px, 5vw, 36px);
+    border-radius: 24px;
+    box-shadow: 0 18px 36px #172d2033;
+    counter-reset: section;
     max-height: calc(100dvh - 80px);
     overflow: auto;
+  }
+  .ng-bar nav > a {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 3vw, 24px);
+    min-height: clamp(58px, 12dvh, 88px);
+    font: 450 clamp(29px, 7.5vw, 46px)/1 var(--display);
+    letter-spacing: -0.045em;
+    counter-increment: section;
+  }
+  .ng-bar nav > a + a,
+  .ng-mobile-account {
+    border-top: 1px solid #fcf9f033;
+  }
+  .ng-bar nav > a::before {
+    content: counter(section, decimal-leading-zero) / "";
+    font: 500 12px/1 var(--font-geist-sans), sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    color: #c2d4bd;
+  }
+  .ng-bar nav a::after {
+    content: "";
+    margin-left: auto;
+    width: 20px;
+    height: 20px;
+    background: #ff9353;
+    clip-path: polygon(20% 10%,90% 10%,90% 80%,80% 80%,80% 27%,14% 93%,7% 86%,73% 20%,20% 20%);
+  }
+  .ng-bar nav a:is(:hover, :focus-visible) {
+    color: #ffb688;
+  }
+  .ng-bar nav a:is(:hover, :focus-visible)::after {
+    translate: 3px -3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ng-bar nav a::after {
+      transition: translate 180ms ease-out;
+    }
   }
   .ng-workspace nav button {
     gap: 7px;
@@ -1397,7 +1443,19 @@ body:has(.ng-dialog[open]) {
     display: none;
   }
   .ng-mobile-account .ng-login {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    font-size: 17px;
+  }
+  .ng-mobile-account .ng-name {
     display: block;
+    max-width: 100%;
+    padding-block: 14px;
+  }
+  .ng-mobile-account .ng-login::after {
+    rotate: 45deg;
+    background: currentColor;
   }
   .ng-hero {
     padding: 56px 0 clamp(144px, 34vw, 207px);
