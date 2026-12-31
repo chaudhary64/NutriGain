@@ -12,7 +12,7 @@ import {
   GOALS,
 } from "@/lib/nutrition/tdee";
 import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
-import { Icon, ICONS as shared } from "../Icon";
+import { Icon, ICONS as shared } from "../meal/icons";
 import ToastHost, { useToasts } from "../ToastHost";
 import "./account.css";
 
@@ -20,10 +20,11 @@ import "./account.css";
    has crossed it. Near the top rather than mid-viewport, so the first section is
    current when the page opens and the highlight follows the eye down the page.
    It also clears the sticky mobile bar and the rail's own top. */
-const READ_LINE = 132;
+const READ_LINE = 156;
 /* Where a rail jump parks a section heading — the same offset the CSS
    scroll-margin uses, so clicks and redirected deep links land identically. */
-const SCROLL_OFFSET = 88;
+const sectionOffset = () =>
+  window.matchMedia("(min-width: 1024px)").matches ? 88 : 140;
 
 /* How long scrolling has to stand still before a rail jump stops owning the
    highlight. Every scroll event restarts it, so it measures stillness, not the
@@ -115,7 +116,7 @@ export default function AccountPage() {
 
   const { toasts, pushToast, dismissToast } = useToasts();
   const [activeSection, setActiveSection] = useState(SECTIONS[0].id);
-  const lockRef = useRef(null);
+  const lockedUntil = useRef(0);
 
   /* ------------------------- Body profile ------------------------- */
   const [profileForm, setProfileForm] = useState(null); // null = display mode
@@ -185,7 +186,7 @@ export default function AccountPage() {
     const el = document.getElementById(id);
     if (!el) return; // let the browser handle a fragment this page does not own
     event.preventDefault();
-    lockRef.current = id;
+    lockedUntil.current = performance.now() + SETTLE_MS;
     setActiveSection(id);
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -199,7 +200,7 @@ export default function AccountPage() {
         : Math.max(
             0,
             Math.min(
-              el.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET,
+              el.getBoundingClientRect().top + window.scrollY - sectionOffset(),
               document.documentElement.scrollHeight - window.innerHeight,
             ),
           ),
@@ -218,14 +219,9 @@ export default function AccountPage() {
     // back once scrolling stands still. That stillness is what reclaims it
     // after a scroll nothing announces: a dragged scrollbar, a key press, a
     // fragment jump.
-    let settleTimer = null;
     const onScroll = () => {
-      if (lockRef.current) {
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(() => {
-          lockRef.current = null;
-          onScroll();
-        }, SETTLE_MS);
+      if (performance.now() < lockedUntil.current) {
+        lockedUntil.current = performance.now() + SETTLE_MS;
         return;
       }
       let current = ids[0];
@@ -247,7 +243,6 @@ export default function AccountPage() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
-      clearTimeout(settleTimer);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
@@ -269,7 +264,7 @@ export default function AccountPage() {
       const section = ANCHOR_SECTION[fragment] ?? fragment;
       if (!SECTION_IDS.has(section)) return; // a fragment this page does not own
       document.getElementById(section)?.scrollIntoView({ behavior: "instant" });
-      lockRef.current = null; // the fragment, not a click, decides here
+      lockedUntil.current = performance.now() + SETTLE_MS;
       setActiveSection(section);
     };
 
@@ -620,11 +615,10 @@ export default function AccountPage() {
       <ToastHost toasts={toasts} onDismiss={dismissToast} />
       <div className="mrd acc ng-container">
         <header className="acc-mast">
-          <p>Profile · Settings</p>
+          <p>Settings · Preferences</p>
           <h1>
-            Your{" "}
             <em>
-              account
+              Account
               <Underline />
             </em>
           </h1>
@@ -633,7 +627,21 @@ export default function AccountPage() {
         <div className="acc-layout">
           {/* Section rail — the page's own map, sticky while you read. */}
           <nav className="acc-rail" aria-label="Account sections">
-            <p className="acc-rail-lbl">On this page</p>
+            <label className="acc-jump">
+              <Icon d={ICONS[activeSection]} />
+              <span className="sr-only">Jump to account section</span>
+              <select
+                value={activeSection}
+                onChange={(e) => jumpToSection(e, e.target.value)}
+              >
+                {SECTIONS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+              <Icon d={ICONS.chevD} />
+            </label>
             <ul className="acc-rail-list">
               {SECTIONS.map((s) => (
                 <li key={s.id}>
@@ -663,9 +671,19 @@ export default function AccountPage() {
               <div className="acc-sec-h">
                 <div>
                   <h2 id="acc-profile-h">Profile</h2>
-                  <p className="acc-sec-sub">
-                    Your body details help us suggest daily goals.
-                  </p>
+                </div>
+                <div className="acc-idact">
+                  {profileForm ? (
+                    <span className="m-chip">Editing</span>
+                  ) : (
+                    <button
+                      onClick={startEditProfile}
+                      className="m-btn acc-btn"
+                    >
+                      <Icon d={ICONS.pencil} className="w-3.5 h-3.5" />
+                      Edit profile
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -680,26 +698,16 @@ export default function AccountPage() {
                     <p className="acc-name">{user.name}</p>
                     <p className="acc-email">{user.email}</p>
                   </div>
-                  <div className="acc-idact">
-                    {profileForm ? (
-                      <span className="m-chip">Editing</span>
-                    ) : (
-                      <button
-                        onClick={startEditProfile}
-                        className="m-btn m-btn-ghost"
-                      >
-                        <Icon d={ICONS.pencil} className="w-3.5 h-3.5" />
-                        Edit body details
-                      </button>
-                    )}
-                  </div>
                 </div>
 
                 <div className="acc-dossier-b">
                   {profileForm ? (
                     <div className="acc-card-b">
                       <>
-                        <div className="acc-form-grid">
+                        <fieldset className="acc-form-grid">
+                          <legend className="sr-only">
+                            Body details and activity
+                          </legend>
                           <div>
                             <label htmlFor="prf-sex" className="m-lbl">
                               Sex
@@ -846,7 +854,7 @@ export default function AccountPage() {
                               ))}
                             </select>
                           </div>
-                        </div>
+                        </fieldset>
 
                         {profileSuggestion && (
                           <div className="acc-suggest" aria-live="polite">
@@ -1061,7 +1069,7 @@ export default function AccountPage() {
                 <div>
                   <h2 id="acc-goals-h">Daily goals</h2>
                   <p className="acc-sec-sub">
-                    These targets apply to Today, Meal and Progress.
+                    Used in Today, Meals and Progress.
                   </p>
                 </div>
                 <div className="acc-sec-acts">
@@ -1092,7 +1100,7 @@ export default function AccountPage() {
                       className="m-btn acc-btn"
                     >
                       <Icon d={ICONS.pencil} className="w-3.5 h-3.5" />
-                      Edit
+                      Edit goals
                     </button>
                   )}
                 </div>
@@ -1101,7 +1109,7 @@ export default function AccountPage() {
               {savedSuggestion && !suggestionMatchesGoals && !editingGoals && (
                 <div className="acc-tip">
                   <p>
-                    From your body profile:{" "}
+                    Suggested from your profile ·{" "}
                     <b>{savedSuggestion.calories.toLocaleString()} kcal</b>,{" "}
                     <b>{savedSuggestion.protein} g</b> protein,{" "}
                     <b>{savedSuggestion.carbs} g</b> carbs,{" "}
@@ -1158,9 +1166,18 @@ export default function AccountPage() {
                   {macroFields.map((item) => (
                     <div key={item.field} className="acc-macro">
                       <span className="acc-macro-k">
-                        <i
-                          style={{ background: item.dot }}
-                          aria-hidden="true"
+                        <Icon
+                          className="acc-food-symbol"
+                          style={{ color: item.dot }}
+                          d={
+                            ICONS[
+                              {
+                                protein: "drumstick",
+                                carbs: "bread",
+                                fats: "avocado",
+                              }[item.field]
+                            ]
+                          }
                         />
                         {item.label}
                       </span>
@@ -1222,7 +1239,7 @@ export default function AccountPage() {
                 </p>
               ) : editingGoals && goalsDirty ? (
                 <p className="acc-status">
-                  Unsaved changes — save to update every meter.
+                  Save your changes to update your daily targets.
                 </p>
               ) : null}
             </section>
@@ -1236,13 +1253,11 @@ export default function AccountPage() {
               <div className="acc-sec-h">
                 <div>
                   <h2 id="acc-appearance-h">Appearance</h2>
-                  <p className="acc-sec-sub">
-                    Choose a theme for all your devices.
-                  </p>
+                  <p className="acc-sec-sub">Choose your dashboard theme.</p>
                 </div>
-                <div className="acc-sec-acts">
+                <div className="acc-theme-acts">
                   <div
-                    className="acc-seg"
+                    className="acc-themes"
                     role="group"
                     aria-label="Color theme"
                   >
@@ -1252,7 +1267,14 @@ export default function AccountPage() {
                       className={theme === "light" ? "on" : ""}
                       onClick={() => setTheme("light")}
                     >
-                      <Icon d={ICONS.sun} /> Light
+                      <span className="acc-preview sun" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <span>
+                        <Icon d={ICONS.sun} /> Light
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -1260,7 +1282,14 @@ export default function AccountPage() {
                       className={theme === "dark" ? "on" : ""}
                       onClick={() => setTheme("dark")}
                     >
-                      <Icon d={ICONS.moon} /> Dark
+                      <span className="acc-preview moon" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <span>
+                        <Icon d={ICONS.moon} /> Dark
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -1276,19 +1305,19 @@ export default function AccountPage() {
               <div className="acc-sec-h">
                 <div>
                   <h2 id="acc-security-h">Security</h2>
-                  <p className="acc-sec-sub">
-                    Password and session for this account.
-                  </p>
                 </div>
               </div>
 
               <div className="m-card acc-sheet">
-                <div className="acc-creds">
+                <details className="acc-creds">
+                  <summary>
+                    <Icon d={ICONS["acc-security"]} />
+                    Change password
+                    <Icon d={ICONS.chevD} />
+                  </summary>
                   <div className="acc-creds-h">
-                    <h3>Password</h3>
                     <p className="acc-creds-note">
-                      Changing it signs out every other device you&apos;re
-                      signed in on.
+                      Changing your password signs you out on other devices.
                     </p>
                   </div>
 
@@ -1402,7 +1431,7 @@ export default function AccountPage() {
                       </button>
                     </div>
                   </form>
-                </div>
+                </details>
 
                 <div className="acc-session">
                   <p className="acc-session-k">This browser</p>

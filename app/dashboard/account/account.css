@@ -26,7 +26,7 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
   max-width: 1320px;
 }
 .acc-mast {
-  margin-bottom: 36px;
+  margin-bottom: 18px;
 }
 .acc-mast p {
   font-size: 0.9rem;
@@ -41,7 +41,7 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
 .acc-mast em {
   display: inline-block;
   position: relative;
-  color: var(--link);
+  color: var(--ac);
 }
 .acc-mast svg {
   position: absolute;
@@ -57,25 +57,78 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
   --acc-body: 0.938rem;
   --acc-small: 0.875rem;
 
-  display: grid;
-  grid-template-columns: 182px minmax(0, 1fr);
-  gap: clamp(20px, 3vw, 44px);
-  align-items: start;
+  container-type: inline-size;
 }
 .acc-rail {
   position: sticky;
-  top: 28px;
+  top: 0;
+  z-index: 12;
+  background: var(--paper);
+  padding: 9px 0;
 }
-.acc-rail-lbl {
-  margin: 0 0 12px 14px;
-  font-weight: 550;
+.acc-jump {
+  display: none;
 }
 .acc-rail-list {
+  display: flex;
   list-style: none;
+  gap: 2px;
+  border-radius: 99px;
+  padding: 5px;
+  background: var(--card);
+  border: 1px solid var(--line);
   margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 5px;
+}
+.acc-rail-list li {
+  flex: 1 1 auto;
+}
+.acc-rail-list a {
+  justify-content: center;
+  min-height: 42px;
+  white-space: nowrap;
+  padding: 8px;
+}
+@container (max-width:730px) {
+  .acc .acc-rail-link svg {
+    display: none;
+  }
+  .acc-rail-list a {
+    font-size: 0.875rem;
+  }
+}
+@container (max-width:560px) {
+  .acc-rail-list {
+    display: none;
+  }
+  .acc-jump {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .acc-jump select {
+    appearance: none;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    color: var(--ac);
+    font: inherit;
+    font-weight: 600;
+    padding: 0 46px;
+    min-height: 48px;
+  }
+  .acc-jump svg {
+    position: absolute;
+    left: 17px;
+    pointer-events: none;
+    color: var(--ac);
+    width: 20px;
+    height: 20px;
+  }
+  .acc-jump svg:last-child {
+    left: auto;
+    right: 17px;
+  }
 }
 .acc-rail-link {
   display: flex;
@@ -90,13 +143,12 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
     background 0.18s,
     color 0.18s;
 }
-.acc-rail-link.on,
-.acc-seg button.on {
+.acc-rail-link.on {
   background: var(--ac);
   color: var(--on-ac);
 }
 .acc .acc-rail-link svg,
-.acc .acc-seg svg {
+.acc .acc-themes svg {
   width: 18px;
   height: 18px;
   flex: none;
@@ -106,33 +158,118 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
   min-width: 0;
   container-type: inline-size;
 }
-/* Sections — hierarchy from type and spacing, not five borders. */
+
 .acc-sec {
-  padding-bottom: 34px;
+  margin-top: 16px;
   scroll-margin-top: 88px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
 }
-.acc-sec + .acc-sec {
-  border-top: 1px solid var(--line);
-  padding-top: 34px;
-}
-.acc-sec:last-child {
-  padding-bottom: 8px;
-}
-.acc-sec-h {
+.acc-sec-h,
+.acc .sm-h {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
 }
-/* A section whose header is its whole body (Appearance) needs no gap under it. */
-.acc-sec-h:last-child {
-  margin-bottom: 0;
-}
-.acc-sec-h h2 {
-  font: 480 2rem/1.1 var(--brand-serif);
+.acc-sec-h h2,
+.acc .sm-h h2 {
+  font: 480 clamp(1.6rem, 3cqw, 2rem)/1.12 var(--brand-serif);
   letter-spacing: -0.035em;
   margin: 0;
+}
+.acc .acc-sec .m-card,
+.acc .sm-sheet {
+  border: 0;
+  border-radius: 0 0 22px 22px;
+}
+.acc-sec .acc-dossier-id {
+  background: var(--card);
+  padding-block: 18px;
+  gap: 16px;
+}
+.acc-sec .acc-avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 1.25rem;
+}
+.acc-sec .acc-name {
+  font-size: clamp(1.15rem, 3cqw, 1.65rem);
+}
+.acc-sec .acc-facts-w {
+  background: var(--sunken);
+}
+.acc-facts-w .acc-fact + .acc-fact {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(10px, 2cqw, 24px);
+}
+.acc-form-grid {
+  border: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.acc .sm-acts .sm-btn:not(.sm-btn-primary),
+.acc .acc-sec-h .acc-btn {
+  background: var(--sunken);
+  border-color: transparent;
+  color: var(--ac);
+  font-weight: 550;
+}
+.acc .sm-acts .sm-btn:not(.sm-btn-primary):hover,
+.acc .acc-sec-h .acc-btn:hover {
+  background: var(--track);
+  color: var(--t1);
+}
+.acc-sec .acc-status {
+  padding: 0 20px 16px;
+}
+.acc-food-symbol {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.acc-energy::before {
+  content: "";
+  height: 74px;
+  width: 84px;
+  background: center / contain no-repeat url(/nutrigain/target.webp);
+}
+@container (max-width:660px) {
+  .acc-energy::before {
+    display: none;
+  }
+  .acc .acc-sec-h,
+  .acc .sm-h {
+    padding: 14px 16px;
+  }
+}
+@container (max-width:520px) {
+  .acc-sec .acc-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 1rem;
+  }
+  .acc-sec .acc-dossier-id {
+    gap: 10px;
+  }
+  .acc #acc-profile .acc-sec-h {
+    flex-direction: row;
+    align-items: center;
+  }
+  .acc .acc-sec-h .acc-btn {
+    font-size: 0.875rem;
+    padding-inline: 12px;
+  }
+  .acc-facts-w .acc-fact + .acc-fact {
+    border: none;
+    padding: 0;
+  }
 }
 .acc-sec-sub {
   font-size: var(--acc-body);
@@ -148,9 +285,6 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
   flex-shrink: 0;
 }
 
-.acc .m-card {
-  border-radius: 22px;
-}
 .acc .m-btn {
   min-height: 42px;
   padding: 8px 16px;
@@ -216,8 +350,7 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
   .acc .acc-btn-danger:hover {
     background: var(--red-soft);
   }
-  .acc-led-show:hover,
-  .acc-seg button:not(.on):hover {
+  .acc-led-show:hover {
     color: var(--t1);
   }
 }
@@ -529,12 +662,7 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
   font-weight: 500;
   color: var(--t2);
 }
-.acc-macro-k i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
+
 .acc-macro-v {
   display: flex;
   align-items: baseline;
@@ -610,11 +738,10 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
   align-items: center;
   gap: 6px 16px;
   flex-wrap: wrap;
-  margin: 0 0 12px;
-  padding: 9px 14px;
+  margin: 0;
+  padding: 12px clamp(16px, 2cqw, 22px);
   background: var(--sunken);
-  border: 1px solid var(--line);
-  border-radius: 15px;
+  border-bottom: 1px solid var(--line);
 }
 .acc-tip p {
   margin: 0;
@@ -643,32 +770,103 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
 .acc-status.err {
   color: var(--red);
 }
-/* Theme segmented control */
+/* Theme previews */
 
-.acc-seg {
-  display: inline-flex;
-  background: var(--sunken);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px;
+#acc-appearance .acc-sec-h {
+  border: none;
+  align-items: center;
 }
-.acc-seg button {
+.acc-themes {
+  display: flex;
+  gap: 12px;
+}
+.acc-themes button {
+  flex: 1;
+  min-width: 0;
+  padding: 5px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--t1);
+  font: inherit;
+  cursor: pointer;
+}
+.acc-themes button.on {
+  border-color: var(--ac);
+  background: var(--sunken);
+}
+.acc-themes button:hover {
+  border-color: var(--link);
+}
+.acc-themes button span:last-child {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-weight: 550;
+  padding: 7px 0 3px;
+}
+.acc-preview {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  gap: 5px;
+  width: clamp(90px, 15cqw, 148px);
+  height: 64px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fcf9f0;
+}
+.acc-preview.moon {
+  background: #101b16;
+}
+.acc-preview i {
+  background: #dfe8d9;
+  border-radius: 4px;
+}
+.acc-preview i:first-child {
+  grid-row: span 2;
+  background: #133d2d;
+}
+.acc-preview.moon i {
+  background: #37483d;
+}
+.acc-preview.moon i:first-child {
+  background: #b8e5b6;
+}
+.acc-preview i:nth-child(2) {
+  background: linear-gradient(90deg, #f88a38 35%, transparent 35%) left center /
+    100% 5px no-repeat;
+}
+@container (max-width:590px) {
+  .acc-theme-acts,
+  .acc-preview {
+    width: 100%;
+  }
+}
+.acc-creds summary {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-weight: 500;
-  color: var(--t2);
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
+  gap: 10px;
   cursor: pointer;
-  transition:
-    background 0.18s,
-    color 0.18s;
+  padding: 18px 0;
+  font-weight: 550;
+}
+.acc-creds summary::-webkit-details-marker {
+  display: none;
+}
+.acc-creds summary svg {
+  width: 20px;
+  height: 20px;
+  color: var(--ac);
+}
+.acc-creds summary svg:last-child {
+  margin-left: auto;
+}
+.acc-creds[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.acc-creds .acc-creds-h {
+  padding-top: 0;
 }
 .acc-sheet {
   overflow: hidden;
@@ -685,12 +883,7 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
   padding: 22px 0 14px;
   border-bottom: 1px solid var(--line);
 }
-.acc-creds-h h3 {
-  margin: 0;
-  font-size: var(--acc-small);
-  font-weight: 500;
-  color: var(--t1);
-}
+
 .acc-creds-note {
   margin: 0;
   font-size: var(--acc-small);
@@ -841,41 +1034,17 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
   flex-shrink: 0;
 }
 
-@media (max-width: 1160px) {
-  .acc-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
+@media (max-width: 1023px) {
   .acc-rail {
-    position: static;
+    top: 57px;
   }
-  .acc-rail-lbl {
-    display: none;
-  }
-  .acc-rail-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .acc-rail-link {
-    background: var(--card);
-    border: 1px solid var(--line);
-    padding: 9px 13px;
+  .acc-sec {
+    scroll-margin-top: 140px;
   }
 }
 @media (max-width: 640px) {
   .acc.ng-container {
-    padding-top: 24px;
-  }
-  .acc-mast {
-    margin-bottom: 24px;
-  }
-  .acc .acc-rail-link svg {
-    display: none;
-  }
-  .acc-rail-link {
-    font-size: 0.875rem;
-    padding: 9px 10px;
+    padding-top: 22px;
   }
 }
 @container (max-width:660px) {
@@ -931,16 +1100,6 @@ html[data-theme="dark"] .sb-main:has(> .acc) {
 
   .acc-dossier-id {
     padding: 16px;
-  }
-  .acc-idact {
-    width: 100%;
-  }
-  .acc-idact .m-btn,
-  .acc-seg {
-    width: 100%;
-  }
-  .acc-seg button {
-    flex: 1;
   }
   .acc-facts:not(.acc-facts-w) {
     grid-template-columns: repeat(6, minmax(0, 1fr));

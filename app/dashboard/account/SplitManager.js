@@ -329,7 +329,7 @@ export default function SplitManager({ pushToast }) {
                 {showGallery ? "Close" : "Templates"}
               </button>
               <button type="button" onClick={startEditing} className="sm-btn">
-                Edit
+                Edit split
               </button>
             </>
           )}
