@@ -15,7 +15,7 @@ import {
 import { toTitleCase } from "@/lib/format";
 import ToastHost, { useToasts } from "../ToastHost";
 import { Icon, ICONS } from "./icons";
-import { TargetCol, MicroPanel, NutritionDialog } from "./Nutrition";
+import { DailyTargets, MicroPanel, NutritionDialog } from "./Nutrition";
 import LedgerSection from "./LedgerSection";
 import { MEAL_TYPES } from "@/lib/constants";
 import { SLOT_LABEL } from "./format";
@@ -67,7 +67,6 @@ export default function MealTrackingPage() {
   }, [activeIdx, showMealDropdown, mealSearch]);
   // Research-backed: MacroFactor-style Consumed ↔ Remaining toggle —
   // remaining is the default because it helps plan the rest of the day.
-  const [macroView, setMacroView] = useState("remaining");
   // Recently logged foods float to the top of search (persisted locally).
   const [recentIds, setRecentIds] = useState(() => {
     try {
@@ -635,60 +634,11 @@ export default function MealTrackingPage() {
 
         {/* Targets — one strip, four columns. The only place the numbers live. */}
         <section className="ml-targets m-in" aria-label="Daily targets">
-          <div className="ml-targets-h">
-            <span className="ml-eyebrow">Daily targets</span>
-            <div
-              className="ml-seg"
-              role="group"
-              aria-label="Macro breakdown view"
-            >
-              {["consumed", "remaining"].map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={macroView === v}
-                  className={macroView === v ? "on" : ""}
-                  onClick={() => setMacroView(v)}
-                >
-                  {v === "consumed" ? "Eaten" : "Left"}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="ml-cols">
-            <TargetCol
-              label="Calories"
-              macroKey="calories"
-              value={totalMacros.calories}
-              goal={goals.calories}
-              preview={previewOf("calories")}
-              mode={macroView}
-            />
-            <TargetCol
-              label="Protein"
-              macroKey="protein"
-              value={totalMacros.protein}
-              goal={goals.protein}
-              preview={previewOf("protein")}
-              mode={macroView}
-            />
-            <TargetCol
-              label="Carbs"
-              macroKey="carbs"
-              value={totalMacros.carbs}
-              goal={goals.carbs}
-              preview={previewOf("carbs")}
-              mode={macroView}
-            />
-            <TargetCol
-              label="Fats"
-              macroKey="fats"
-              value={totalMacros.fats}
-              goal={goals.fats}
-              preview={previewOf("fats")}
-              mode={macroView}
-            />
-          </div>
+          <DailyTargets
+            totals={totalMacros}
+            goals={goals}
+            previewOf={previewOf}
+          />
           <MicroPanel rollup={microRollup} profile={user?.profile} />
         </section>
 

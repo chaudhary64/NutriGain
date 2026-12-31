@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toTitleCase } from "@/lib/format";
 import {
   MICRO_KEYS,
@@ -17,7 +17,44 @@ const MACRO_META = {
   fats: { icon: ICONS.avocado, iconCls: "i-fat", barCls: "b-fat" },
 };
 
-export function TargetCol({ label, macroKey, value, goal, preview = 0, mode }) {
+export function DailyTargets({ totals, goals, previewOf }) {
+  const [macroView, setMacroView] = useState("remaining");
+  return (
+    <>
+      <div className="ml-targets-h">
+        <span className="ml-eyebrow">Daily targets</span>
+        <div className="ml-seg" role="group" aria-label="Macro breakdown view">
+          {["consumed", "remaining"].map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={macroView === v}
+              className={macroView === v ? "on" : ""}
+              onClick={() => setMacroView(v)}
+            >
+              {v === "consumed" ? "Eaten" : "Left"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="ml-cols">
+        {Object.keys(MACRO_META).map((key) => (
+          <TargetCol
+            key={key}
+            label={key[0].toUpperCase() + key.slice(1)}
+            macroKey={key}
+            value={totals[key] ?? 0}
+            goal={goals[key] ?? 0}
+            preview={previewOf?.(key)}
+            mode={macroView}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function TargetCol({ label, macroKey, value, goal, preview = 0, mode }) {
   const meta = MACRO_META[macroKey];
   const unit = macroKey === "calories" ? "kcal" : "g";
 

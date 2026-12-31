@@ -26,11 +26,6 @@ export default function DashboardSkeleton() {
               <div className="td-ring">
                 <Sk h="100%" r={99} />
               </div>
-              <span className="m-sk-text" aria-hidden="true">
-                <Sk h={11} />
-                <Sk h={11} />
-                <Sk w="64%" h={11} />
-              </span>
             </div>
             {[0, 1, 2].map((i) => (
               <div className="td-placeholder" key={i}>

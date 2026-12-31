@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Underline } from "@/components/HeroArt";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import { addDays, format } from "date-fns";
 import { useAuth } from "@/providers/AuthContext";
 import { FALLBACK_MACRO_GOALS } from "@/lib/nutrition/goals";
+import { DailyTargets } from "./meal/Nutrition";
+import "./meal/meal.css";
 import "./today.css";
 
 /* ------------------------------------------------------------------ */
@@ -28,13 +30,6 @@ const SLOTS = [
   { key: "dinner", label: "Dinner" },
 ];
 
-/* Each bar shows the share consumed. */
-const MACROS = [
-  { key: "protein", label: "Protein", unit: "g" },
-  { key: "carbs", label: "Carbs", unit: "g" },
-  { key: "fats", label: "Fats", unit: "g" },
-];
-
 const GYM_LABEL = {
   "not-completed": "Not logged",
   "partially-completed": "Partly logged",
@@ -53,43 +48,15 @@ const toTitle = (s) => String(s || "").replace(/\b\w/g, (c) => c.toUpperCase());
 /* The clock only ranks the slots; it never decides what counts as logged. */
 const clockSlot = () => {
   const hour = new Date().getHours();
-  return hour < 11 ? "breakfast" : hour < 16 ? "lunch" : "dinner";
+  return hour < 11
+    ? "breakfast"
+    : hour < 16
+      ? "lunch"
+      : hour < 18
+        ? "snacks"
+        : "dinner";
 };
 
-/** One macro's remaining allowance: the number left, and the bar spent. */
-function Macro({ label, remaining, goal, unit, pending, tone }) {
-  const spent = Math.max(0, goal - remaining);
-  const pct = goal > 0 ? Math.min(100, (spent / goal) * 100) : 0;
-  const over = remaining < 0;
-  return (
-    <div className="td-cell">
-      <span className="td-cell-k">{label}</span>
-      {pending ? (
-        <span className="td-pend" aria-hidden="true" />
-      ) : (
-        <div className={over ? "td-figure over" : "td-figure"}>
-          {over ? `+${fmt(-remaining)}` : fmt(remaining)}
-          <small>
-            {unit} {over ? "over" : "left"}
-          </small>
-        </div>
-      )}
-      <div className="td-track" data-tone={tone} aria-hidden="true">
-        <i
-          className={over ? "over" : ""}
-          style={{ width: `${pending ? 0 : pct}%` }}
-        />
-      </div>
-      {!pending && (
-        <p className="td-note">
-          {fmt(spent)} of <b>{fmt(goal)}</b> {unit}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** One dataset failed — say which, and offer the one action that fixes it. */
 function Stale({ label, message, retrying, onRetry }) {
   return (
     <div className="td-stale" role="status">
@@ -205,9 +172,21 @@ export default function TodayPage() {
   const gymStatus = log?.gymStatus || "not-completed";
   const weekday = format(new Date(), "EEEE");
   const todaySplit = Array.isArray(split?.[weekday]) ? split[weekday] : null;
-  /* A rest day has no session board on the gym page, so Today must not offer
-     to log one either. */
-  const isRest = Boolean(todaySplit?.includes("Rest Day"));
+  const picks = data.split?.exercises;
+  const session = (day) => {
+    const groups = split?.[day] || [];
+    if (picks?.[day]?.length === 0) return "";
+    if (picks?.[day]?.length)
+      return (
+        groups.filter((g) => g !== "Rest Day").join(" · ") || "Custom workout"
+      );
+    return groups.includes("Rest Day") ? "" : groups.join(" · ");
+  };
+  const workout = session(weekday);
+  const upcoming = Array.from({ length: 7 }, (_, i) =>
+    format(addDays(new Date(), i + 1), "EEEE"),
+  ).find((day) => session(day));
+  const isRest = !workout && (todaySplit?.length || upcoming);
 
   const bySlot = SLOTS.map((slot) => {
     const items = entries.filter((e) => e.mealType === slot.key);
@@ -221,51 +200,27 @@ export default function TodayPage() {
     };
   });
 
-  const remaining = {
-    calories: (goals.calories || 0) - (totals.calories || 0),
-    protein: (goals.protein || 0) - (totals.protein || 0),
-    carbs: (goals.carbs || 0) - (totals.carbs || 0),
-    fats: (goals.fats || 0) - (totals.fats || 0),
-  };
-
   /* The next open slot is the first empty slot from the current one onwards,
      so a 2pm page never sends you back to breakfast while dinner is still
      open. If only earlier slots are empty, the earliest of those is offered.
      A fully logged day has no open slot — the action becomes adding food. */
   const clockIndex = SLOTS.findIndex((s) => s.key === clockSlot());
   const nextSlot =
-    bySlot.find((s, i) => i >= clockIndex && s.items.length === 0) ||
-    bySlot.find((s) => s.items.length === 0) ||
-    null;
-  const openCount = bySlot.filter((s) => s.items.length === 0).length;
-
-  const sub = (() => {
-    if (loading) return "Loading today’s log…";
-    if (failed.log) return "Today’s log is unavailable right now.";
-    if (!nextSlot) return "Every slot logged — the rest of the day is yours.";
-    if (!entries.length)
-      return "Nothing logged yet — every target is still open.";
-    if (remaining.calories < 0)
-      return `${fmt(-remaining.calories)} kcal over — noted, not judged.`;
-    return `${openCount} ${openCount === 1 ? "slot" : "slots"} open — ${nextSlot.label.toLowerCase()} is next.`;
-  })();
-
-  const loggedKcal = fmt(totals.calories);
-  const spentPct =
-    goals.calories > 0
-      ? Math.min(100, ((totals.calories || 0) / goals.calories) * 100)
-      : 0;
-  const overDay = remaining.calories < 0;
-  /* The ring stops at the track's end; the caption still tells the truth
-     when the day runs past its goal. */
-  const goalPct =
-    goals.calories > 0
-      ? Math.round((totals.calories / goals.calories) * 100)
-      : 0;
+    loading || failed.log
+      ? null
+      : bySlot.find((s, i) => i >= clockIndex && s.items.length === 0) ||
+        bySlot.find((s) => s.items.length === 0) ||
+        null;
+  const mealCount = bySlot.filter((s) => s.items.length).length;
+  const sub = loading
+    ? "Loading today’s log…"
+    : failed.log
+      ? "Log unavailable"
+      : `${mealCount} of 4 meals logged · ${fmt(totals.calories)} kcal eaten`;
 
   return (
     <main
-      className="today brand-page ng-container"
+      className="today meal mrd brand-page ng-container"
       aria-busy={loading || undefined}
     >
       <header className="td-mast">
@@ -294,19 +249,7 @@ export default function TodayPage() {
         </div>
       </header>
 
-      {/* ---------- What is left ---------- */}
-      <section className="td-panel" aria-label="Left today">
-        <div className="td-head">
-          <h2>Left today</h2>
-          {!failed.log && (
-            <span className="td-total">
-              {loading
-                ? "Loading"
-                : `${loggedKcal} of ${fmt(goals.calories)} kcal logged`}
-            </span>
-          )}
-        </div>
-
+      <section className="ml-targets" aria-label="Daily targets">
         {failed.log ? (
           <Stale
             label="today's log"
@@ -314,59 +257,12 @@ export default function TodayPage() {
             retrying={retrying.log}
             onRetry={() => retry("log")}
           />
-        ) : (
-          <div className="td-budget">
-            <div className="td-energy">
-              <div className="td-ring" aria-hidden="true">
-                <svg viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="45" />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="45"
-                    pathLength="100"
-                    className={overDay ? "over" : ""}
-                    strokeDasharray={(loading ? 0 : spentPct) + " 100"}
-                  />
-                </svg>
-                {!loading && <strong>{goalPct}%</strong>}
-              </div>
-              <div className="td-cell">
-                <span className="td-cell-k">Calories</span>
-                {loading ? (
-                  <span className="td-pend tall" aria-hidden="true" />
-                ) : (
-                  <div className={`td-figure${overDay ? " over" : ""}`}>
-                    {overDay
-                      ? `+${fmt(-remaining.calories)}`
-                      : fmt(remaining.calories)}
-                    <small>{overDay ? "over" : "kcal left"}</small>
-                  </div>
-                )}
-
-                {!loading && (
-                  <p className="td-note">
-                    <span className="sr-only">
-                      {goalPct}% of the daily goal.{" "}
-                    </span>
-                    {entries.length}{" "}
-                    {entries.length === 1 ? "entry" : "entries"}
-                  </p>
-                )}
-              </div>
-            </div>
-            {MACROS.map((m) => (
-              <Macro
-                key={m.key}
-                tone={m.key}
-                label={m.label}
-                remaining={remaining[m.key]}
-                goal={goals[m.key] || 0}
-                unit={m.unit}
-                pending={loading}
-              />
-            ))}
+        ) : loading ? (
+          <div className="td-wait" role="status">
+            Loading daily targets…
           </div>
+        ) : (
+          <DailyTargets totals={totals} goals={goals} />
         )}
       </section>
 
@@ -375,7 +271,7 @@ export default function TodayPage() {
           <div className="td-head">
             <h2>Meals</h2>
             <Link href="/dashboard/meal" className="td-open">
-              Open food log →
+              Food log →
             </Link>
           </div>
           {failed.log ? (
@@ -389,46 +285,47 @@ export default function TodayPage() {
                 key={slot.key}
               >
                 <span className={"td-art td-" + slot.key} aria-hidden="true" />
-                <span className="td-slot-k">
-                  {slot.label}
-                  {nextSlot?.key === slot.key && !loading && (
-                    <span className="td-next">Next</span>
-                  )}
-                </span>
-                <div className="td-slot-list">
-                  {loading ? (
-                    <span className="td-slot-none">Loading…</span>
-                  ) : slot.items.length ? (
-                    /* Per-entry macros, not per-entry calories: the slot total
+                <div className="td-copy">
+                  <span className="td-slot-k">
+                    {slot.label}
+                    {nextSlot?.key === slot.key && !loading && (
+                      <span className="td-next">Next</span>
+                    )}
+                  </span>
+                  <div className="td-slot-list">
+                    {loading ? (
+                      <span className="td-slot-none">Loading…</span>
+                    ) : slot.items.length ? (
+                      /* Per-entry macros, not per-entry calories: the slot total
                        already carries the calorie figure beside each row. */
-                    slot.items.map((entry, idx) => (
-                      <span className="td-entry" key={entry._id || idx}>
-                        <span>
-                          {toTitle(entry.mealName)}
-                          {entry.quantity > 1 ? ` ×${entry.quantity}` : ""}
+                      slot.items.map((entry, idx) => (
+                        <span className="td-entry" key={entry._id || idx}>
+                          <span>
+                            {toTitle(entry.mealName)}
+                            {entry.quantity > 1 ? ` ×${entry.quantity}` : ""}
+                          </span>
+                          <small className="td-entry-m">
+                            {fmt(entry.macros?.protein)}P{" "}
+                            {fmt(entry.macros?.carbs)}C{" "}
+                            {fmt(entry.macros?.fats)}F
+                          </small>
                         </span>
-                        <small className="td-entry-m">
-                          {fmt(entry.macros?.protein)}P{" "}
-                          {fmt(entry.macros?.carbs)}C {fmt(entry.macros?.fats)}F
-                        </small>
-                      </span>
-                    ))
-                  ) : (
-                    <span className="td-slot-none">Nothing logged.</span>
-                  )}
+                      ))
+                    ) : null}
+                  </div>
                 </div>
                 <span className="td-slot-end">
-                  <span
-                    className={`td-slot-kcal${slot.kcal ? "" : " is-empty"}`}
-                  >
-                    {loading ? "—" : fmt(slot.kcal)} <u>kcal</u>
-                  </span>
+                  {slot.items.length > 0 && (
+                    <span className="td-slot-kcal">
+                      {loading ? "—" : fmt(slot.kcal)} <u>kcal</u>
+                    </span>
+                  )}
                   <Link
                     href={`/dashboard/meal?slot=${slot.key}`}
                     className="td-slot-log"
                     aria-label={`Log food to ${slot.label}`}
                   >
-                    Log
+                    + Add
                   </Link>
                 </span>
               </div>
@@ -441,7 +338,7 @@ export default function TodayPage() {
           <div className="td-head">
             <h2>Training</h2>
             <Link href="/dashboard/gym" className="td-open">
-              Open gym →
+              Gym →
             </Link>
           </div>
           {failed.split ? (
@@ -457,31 +354,33 @@ export default function TodayPage() {
               <div className="td-train-plan">
                 {loading ? (
                   <span className="td-train-note">Loading…</span>
-                ) : isRest ? (
-                  <>
-                    <span className="td-group">Rest day</span>
-                    <span className="td-train-note">
-                      Recovery — nothing planned.
-                    </span>
-                  </>
-                ) : todaySplit?.length ? (
-                  todaySplit.map((g) => (
-                    <span className="td-group" key={g}>
-                      {g}
-                    </span>
-                  ))
                 ) : (
                   <>
-                    <span className="td-train-note">
-                      No split set for {weekday}.
-                    </span>
-                    <Link href="/dashboard/account" className="td-open">
-                      Set your split →
-                    </Link>
+                    <h3>
+                      {workout || (isRest ? "Rest day" : "No training split")}
+                    </h3>
+                    {upcoming && (
+                      <p className="td-train-note">
+                        Next up · {upcoming}, {session(upcoming)}
+                      </p>
+                    )}
+                    {!workout && !isRest && (
+                      <p className="td-train-note">
+                        Choose your training days and exercises.
+                      </p>
+                    )}
                   </>
                 )}
               </div>
-              {!loading && !isRest && (
+              {!loading && !workout && (
+                <Link
+                  className="td-button td-secondary"
+                  href="/dashboard/account#acc-training"
+                >
+                  {isRest ? "View training split" : "Set up training split"}
+                </Link>
+              )}
+              {!loading && workout && (
                 <div className="td-train-end">
                   <span className="td-status">
                     <span
@@ -496,7 +395,11 @@ export default function TodayPage() {
                     href="/dashboard/gym"
                     className="td-button td-secondary"
                   >
-                    {gymStatus === "completed" ? "View session" : "Log workout"}
+                    {failed.log || gymStatus === "completed"
+                      ? "View session"
+                      : gymStatus === "partially-completed"
+                        ? "Continue workout"
+                        : "Log workout"}
                   </Link>
                 </div>
               )}
@@ -504,10 +407,9 @@ export default function TodayPage() {
           )}
         </section>
       </div>
-      <p className="td-foot">
-        Weight, streaks, and 30-day trends live in{" "}
-        <Link href="/dashboard/stats">Progress</Link>.
-      </p>
+      <Link className="td-open td-foot" href="/dashboard/stats">
+        View progress →
+      </Link>
     </main>
   );
 }
