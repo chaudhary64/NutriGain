@@ -22,7 +22,7 @@ import {
   ReferenceLine,
   ResponsiveContainer,
 } from "recharts";
-import { Icon, ICONS } from "../Icon";
+import { Icon, ICONS } from "../meal/icons";
 import "./stats.css";
 
 const RANGES = [7, 30, 90];
@@ -145,12 +145,15 @@ export default function StatsPage() {
     () =>
       [...weight.entries]
         .sort((a, b) => new Date(a.date) - new Date(b.date))
-        .slice(-90)
         .map((e) => ({
           date: format(new Date(e.date), "yyyy-MM-dd"),
           weight: e.weight,
-        })),
-    [weight.entries],
+        }))
+        .filter(
+          ({ date }) =>
+            stats && date >= stats.range.from && date <= stats.range.to,
+        ),
+    [weight.entries, stats],
   );
 
   const latestWeight =
@@ -164,7 +167,7 @@ export default function StatsPage() {
   /* Sparkline geometry for the lead plate's weight reading — a line plus a
      closed area, so two weigh-ins still read as a chart and not a rule. */
   const weightSpark = useMemo(() => {
-    const rows = weightRows.slice(-30).map((r) => r.weight);
+    const rows = weightRows.map((r) => r.weight);
     if (rows.length < 2) return null;
     const min = Math.min(...rows);
     const max = Math.max(...rows);
@@ -350,8 +353,8 @@ export default function StatsPage() {
   const training = stats?.training;
   const consistency = stats?.consistency;
   const avg = nutrition?.overallAvg;
-  const weeks = (nutrition?.weekly || []).slice(-5);
-  const trainingWeeks = (training?.weekly || []).slice(-5);
+  const weeks = nutrition?.weekly || [];
+  const trainingWeeks = training?.weekly || [];
   const maxTrainingVolume = Math.max(1, ...trainingWeeks.map((w) => w.volume));
 
   // Consistency year switcher — GitHub-profile model, matching the gym
@@ -450,11 +453,10 @@ export default function StatsPage() {
       <div className="st ng-container">
         <header className="st-mast">
           <div>
-            <p className="st-kicker">Insights · Trends</p>
+            <p className="st-kicker">Insights · Overview</p>
             <h1>
-              Your{" "}
               <em>
-                progress
+                Progress
                 <Underline />
               </em>
             </h1>
@@ -479,20 +481,13 @@ export default function StatsPage() {
               {fmtDate(stats.range.from)} –{" "}
               {format(parseISO(`${stats.range.to}T00:00:00`), "MMM d, yyyy")}
             </span>
-            <span>{stats.range.days}-day window</span>
             <span>
-              {nutrition.daysLogged}{" "}
-              {nutrition.daysLogged === 1 ? "day" : "days"} logged
+              {stats.range.days === days
+                ? "Last " + days + " days"
+                : error
+                  ? "Last available report"
+                  : "Updating…"}
             </span>
-            <span>
-              {training.sessionsInRange}{" "}
-              {training.sessionsInRange === 1 ? "session" : "sessions"}
-            </span>
-            {days > 7 && (
-              <span className="st-meta-r">
-                {nutrition.daysLoggedLast7} logged in the last 7 days
-              </span>
-            )}
           </div>
         )}
 
@@ -526,111 +521,98 @@ export default function StatsPage() {
 
         {/* ---------------------- The window, answered ---------------------- */}
         {stats && (
-          <section className="st-lead" aria-label="This window at a glance">
-            <div className="st-cell">
-              <span className="st-lbl2">Weight</span>
-              <div className="st-figure">
-                {latestWeight != null ? (
-                  <>
-                    {latestWeight}
-                    <small>kg</small>
-                  </>
-                ) : (
-                  <small>no weigh-ins</small>
+          <section className="st-overview" aria-label="Progress summary">
+            <div className="st-lead">
+              <a href="#weight-trend" className="st-cell">
+                <span className="st-lbl2">Latest weight</span>
+                <div className="st-figure">
+                  {latestWeight ?? "—"}
+                  <small>kg</small>
+                </div>
+                <p className="st-note">
+                  {weightError ? (
+                    "Weight unavailable"
+                  ) : !weightLoaded ? (
+                    "Loading…"
+                  ) : !weightRows.length ? (
+                    "No weigh-ins"
+                  ) : weightRows.length === 1 ? (
+                    "One weigh-in"
+                  ) : (
+                    <>
+                      <b>
+                        {weightChange ? signed(weightChange) + " kg" : "Steady"}
+                      </b>{" "}
+                      since {fmtDate(weightRows[0].date)}
+                    </>
+                  )}
+                </p>
+                {weightSpark && (
+                  <svg
+                    className="st-spark"
+                    viewBox="0 0 100 26"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path d={weightSpark.area} />
+                    <polyline
+                      points={weightSpark.line}
+                      fill="none"
+                      stroke="var(--link)"
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </svg>
                 )}
-              </div>
-              <p className="st-note">
-                {latestWeight != null ? (
-                  <>
-                    {weightChange != null && weightChange !== 0 ? (
-                      <b>{signed(weightChange)} kg</b>
-                    ) : (
-                      <b>flat</b>
-                    )}{" "}
-                    since{" "}
-                    {weightRows.length > 0 ? fmtDate(weightRows[0].date) : "—"}
-                    {/* No target means no comparison: the distance to a
-                        destination nobody set is not a number to show. */}
-                    {weight.targetWeight != null && (
-                      <>
-                        {" · "}
-                        {signed(
-                          Math.round(
-                            (latestWeight - weight.targetWeight) * 10,
-                          ) / 10,
-                        )}{" "}
-                        kg vs target
-                      </>
-                    )}
-                  </>
-                ) : (
-                  "The trend starts with one weigh-in."
-                )}
-              </p>
-              {weightSpark ? (
-                <svg
-                  className="st-spark"
-                  viewBox="0 0 100 26"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path d={weightSpark.area} fill="var(--sunken)" />
-                  <polyline
-                    points={weightSpark.line}
-                    fill="none"
-                    stroke="var(--link)"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    vectorEffect="non-scaling-stroke"
+              </a>
+              <a href="#nutrition" className="st-cell">
+                <span className="st-lbl2">Daily average</span>
+                <div className="st-figure">
+                  {nutrition.daysLogged ? avg.calories.toLocaleString() : "—"}
+                  <small>kcal</small>
+                </div>
+                <p className="st-note">
+                  {nutrition.daysLogged}{" "}
+                  {nutrition.daysLogged === 1 ? "day" : "days"} logged
+                </p>
+                <div className="st-meter" aria-hidden="true">
+                  <i
+                    style={{
+                      width: goalPct(avg?.calories || 0, goals.calories) + "%",
+                    }}
                   />
-                </svg>
-              ) : null}
+                </div>
+              </a>
+              <a href="#training" className="st-cell">
+                <span className="st-lbl2">Training</span>
+                <div className="st-figure">
+                  {training.sessionsInRange}
+                  <small>
+                    {training.sessionsInRange === 1 ? "session" : "sessions"}
+                  </small>
+                </div>
+                <p className="st-note">
+                  {training.volumeInRange.toLocaleString()} kg lifted
+                </p>
+                <div className="st-volume" aria-hidden="true">
+                  {trainingWeeks.map((w) => (
+                    <i
+                      key={w.weekStart}
+                      style={{
+                        height: (100 * w.volume) / maxTrainingVolume + "%",
+                      }}
+                    />
+                  ))}
+                </div>
+              </a>
             </div>
-
-            <div className="st-cell">
-              <span className="st-lbl2">Average daily intake</span>
-              <div className="st-figure">
-                {nutrition.daysLogged > 0 ? (
-                  <>
-                    {avg.calories.toLocaleString()}
-                    <small>kcal</small>
-                  </>
-                ) : (
-                  <small>nothing logged</small>
-                )}
-              </div>
-              <p className="st-note">
-                {nutrition.daysLogged > 0 ? (
-                  <>
-                    {goalPct(avg.calories, goals.calories)}% of{" "}
-                    {goals.calories.toLocaleString()} goal · {avg.protein}P{" "}
-                    {avg.carbs}C {avg.fats}F
-                  </>
-                ) : (
-                  "Log a meal to start this reading."
-                )}
-              </p>
-              <div className="st-meter" aria-hidden="true">
-                <i
-                  style={{
-                    width: `${goalPct(avg?.calories || 0, goals.calories)}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="st-cell">
-              <span className="st-lbl2">Activity · last 30 days</span>
-              <div className="st-figure">
-                {consistency.currentStreak}
-                <small>day streak</small>
-              </div>
-              <p className="st-note">
-                <b>{consistency.loggedDays}</b> of {consistency.totalDays} days
-                logged · {training.sessionsInRange}{" "}
-                {training.sessionsInRange === 1 ? "session" : "sessions"}
-              </p>
+            <div className="st-streak">
+              <span>
+                <Icon d={ICONS.flame} />
+                {consistency.currentStreak}-day streak
+              </span>
+              <span>Last 30 days</span>
               <div
                 className="st-dots"
                 role="img"
@@ -654,7 +636,11 @@ export default function StatsPage() {
         {stats && (
           <>
             {/* ---------------------- Weight trend + logging ---------------------- */}
-            <div className="m-card" style={{ marginBottom: 20 }}>
+            <div
+              id="weight-trend"
+              className="m-card"
+              style={{ marginBottom: 20 }}
+            >
               <div className="m-card-h">
                 <h2>Weight trend</h2>
                 <span className="st-weight-target">
@@ -758,8 +744,13 @@ export default function StatsPage() {
                     </div>
                   ) : weightRows.length < 2 ? (
                     <div className="st-empty">
+                      <strong>
+                        {weightRows.length
+                          ? latestWeight + " kg"
+                          : "Weight history"}
+                      </strong>
                       {weightRows.length === 0
-                        ? "No weigh-ins yet — log today's weight to start the trend."
+                        ? "No weigh-ins in this period. Log your weight to get started."
                         : "One entry so far — log another day to draw the trend."}
                     </div>
                   ) : (
@@ -941,7 +932,7 @@ export default function StatsPage() {
 
                   <div>
                     <div className="st-side-h">
-                      <span className="st-lbl2">Recent</span>
+                      <span className="st-lbl2">Recent · all dates</span>
                       <span className="st-caps">
                         {weight.entries.length} total
                       </span>
@@ -990,11 +981,11 @@ export default function StatsPage() {
 
             <div className="st-bands">
               {/* ---------------------- Weekly macros vs goals ---------------------- */}
-              <div className="m-card">
+              <div id="nutrition" className="m-card">
                 <div className="m-card-h">
                   <h2>Nutrition</h2>
                   <span className="m-crumb m-num">
-                    avg of {nutrition.daysLogged} logged{" "}
+                    Daily average · {nutrition.daysLogged} logged{" "}
                     {nutrition.daysLogged === 1 ? "day" : "days"}
                   </span>
                 </div>
@@ -1044,7 +1035,21 @@ export default function StatsPage() {
                             data-macro={m.key}
                             key={m.key}
                           >
-                            <span className="st-lbl2">{m.label}</span>
+                            <span className="st-lbl2">
+                              <Icon
+                                d={
+                                  ICONS[
+                                    {
+                                      calories: "flame",
+                                      protein: "drumstick",
+                                      carbs: "bread",
+                                      fats: "avocado",
+                                    }[m.key]
+                                  ]
+                                }
+                              />
+                              {m.label}
+                            </span>
                             <b className="m-num">
                               {m.value.toLocaleString()}
                               <small>{m.unit}/day</small>
@@ -1076,7 +1081,7 @@ export default function StatsPage() {
                             {weeks.map((w) => (
                               <div key={w.weekStart} className="st-week">
                                 <span className="st-wk-date m-num">
-                                  wk of {fmtDate(w.weekStart)}
+                                  Week of {fmtDate(w.weekStart)}
                                 </span>
                                 <span className="st-wk-bar">
                                   <i
@@ -1103,30 +1108,30 @@ export default function StatsPage() {
               </div>
 
               {/* ---------------------- Training frequency & volume ---------------------- */}
-              <div className="m-card">
+              <div id="training" className="m-card">
                 <div className="m-card-h">
                   <h2>Training</h2>
                   <span className="m-crumb m-num">
                     {training.sessionsInRange}{" "}
-                    {training.sessionsInRange === 1 ? "session" : "sessions"} in
-                    window
+                    {training.sessionsInRange === 1 ? "session" : "sessions"} ·{" "}
+                    {training.volumeInRange.toLocaleString()} kg lifted
                   </span>
                 </div>
                 <div className="st-body">
                   <div className="st-figs">
                     <div className="st-fig">
                       <b className="m-num">{training.sessionsLast7}</b>
-                      <span>sessions / 7d</span>
+                      <span>sessions in 7 days</span>
                     </div>
                     <div className="st-fig">
                       <b className="m-num">
                         {training.volumeLast7.toLocaleString()}
                       </b>
-                      <span>kg volume / 7d</span>
+                      <span>kg lifted in 7 days</span>
                     </div>
                     <div className="st-fig">
                       <b className="m-num">{training.activeDaysLast30}</b>
-                      <span>active days / 30d</span>
+                      <span>active days in 30 days</span>
                     </div>
                   </div>
 
@@ -1139,7 +1144,7 @@ export default function StatsPage() {
                         {trainingWeeks.map((w) => (
                           <div key={w.weekStart} className="st-week">
                             <span className="st-wk-date m-num">
-                              wk of {fmtDate(w.weekStart)}
+                              Week of {fmtDate(w.weekStart)}
                             </span>
                             <span className="st-wk-bar">
                               <i

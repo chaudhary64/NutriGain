@@ -165,9 +165,6 @@ html[data-theme="dark"] .sb-main:has(> .st) {
   font-weight: 550;
   color: var(--link);
 }
-.st-meta-r {
-  margin-left: auto;
-}
 .st-lead,
 .st .m-card {
   border: 1px solid var(--line);
@@ -504,9 +501,6 @@ html[data-theme="dark"] .sb-main:has(> .st) {
   gap: 14px;
 }
 @container (max-width:760px) {
-  .st-meta-r {
-    margin-left: 0;
-  }
   .st-wt,
   .st-lead {
     grid-template-columns: minmax(0, 1fr);
@@ -670,5 +664,266 @@ html[data-theme="dark"] .sb-main:has(> .st) {
   }
   .st button:hover {
     transform: none !important;
+  }
+}
+
+/* Linked report summaries and fixed 30-day activity strip */
+.st-overview {
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+}
+.st-overview .st-lead {
+  background: transparent;
+  border: none;
+  margin: 0;
+}
+.st-lead .st-cell {
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 0;
+  outline-offset: -3px;
+}
+.st-cell:first-child {
+  border-top-left-radius: 22px;
+}
+.st-cell:last-child {
+  border-top-right-radius: 22px;
+}
+@container (max-width:760px) {
+  .st-cell:first-child {
+    border-top-right-radius: 22px;
+  }
+  .st-cell:last-child {
+    border-top-right-radius: 0;
+  }
+}
+.st-cell:hover {
+  background: var(--sunken);
+}
+.st-cell::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: clamp(46px, 7cqw, 86px);
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+}
+.st-cell[href="#weight-trend"]::before {
+  background-image: url(/nutrigain/target.webp);
+}
+.st-cell[href="#nutrition"]::before {
+  background-image: url(/nutrigain/bowl.webp);
+}
+.st-cell[href="#training"]::before {
+  background-image: url(/nutrigain/kettlebell.webp);
+}
+.st-volume {
+  display: flex;
+  gap: 4px;
+  height: 28px;
+  align-items: flex-end;
+  margin-top: auto;
+}
+.st-volume i {
+  flex: 1;
+  background: var(--session);
+  border-radius: 4px;
+  max-width: 44px;
+}
+.st-streak,
+.st-streak span,
+.st-macro .st-lbl2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-streak {
+  padding: 14px var(--pad);
+  border-top: 1px solid var(--line);
+  background: var(--sunken);
+  border-radius: 0 0 22px 22px;
+  gap: 16px;
+  font-size: 0.875rem;
+}
+.st-streak span {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.st-streak span + span {
+  order: 3;
+  color: var(--t2);
+  font-weight: 400;
+}
+.st-streak .st-dots {
+  margin: 0;
+  gap: 4px;
+}
+.st-streak i {
+  background: var(--track);
+}
+.st-streak svg,
+.st-macro svg {
+  width: 20px;
+  height: 20px;
+  color: var(--target);
+}
+.st-macro[data-macro="protein"] svg {
+  color: var(--link);
+}
+.st-macro[data-macro="fats"] svg {
+  color: var(--both);
+}
+.st .m-card {
+  scroll-margin-top: 80px;
+}
+.st .st-wt-side {
+  background: color-mix(in srgb, var(--sunken) 52%, var(--card));
+  border-radius: 0 22px 22px 0;
+}
+.st-empty {
+  background: transparent;
+  padding: 18px 4px;
+}
+.st-empty strong {
+  display: block;
+  color: var(--t1);
+  font-size: 1.25rem;
+  margin-bottom: 6px;
+}
+.st-empty::before {
+  content: "";
+  display: block;
+  height: 100px;
+  margin: 0 auto 12px;
+  background: center / contain no-repeat url(/nutrigain/target.webp);
+}
+.st-empty-row {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--sunken);
+}
+.st .st-empty-row a.m-crumb {
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: var(--ac);
+  color: var(--on-ac);
+  text-decoration: none;
+}
+.st .m-lbl {
+  display: block;
+}
+.st .st-weeks {
+  max-height: 300px;
+  overflow: auto;
+  padding-right: 6px;
+}
+.st .st-figs {
+  background: var(--sunken);
+  border-radius: 16px;
+  padding: 16px;
+}
+.st .st-fig b {
+  color: var(--ac);
+}
+.st .st-wk-date {
+  width: 120px;
+}
+.st-meta {
+  gap: 8px;
+  margin: 0 0 20px;
+}
+.st-meta span + span::before {
+  content: "·";
+  margin-right: 8px;
+}
+.st-mast {
+  margin-bottom: 14px;
+}
+.st h1 em {
+  color: var(--ac);
+  font-style: italic;
+}
+@container (min-width: 761px) {
+  .st-cell .st-figure {
+    font-size: min(3.6cqw, 2.6rem);
+  }
+  .st-cell .st-lbl2,
+  .st-cell .st-figure {
+    padding-right: clamp(42px, 6cqw, 80px);
+  }
+}
+@container (max-width:760px) {
+  .st .st-wt-side {
+    border-radius: 0 0 22px 22px;
+  }
+  .st-lead .st-cell {
+    grid-template-columns: 1fr auto;
+    padding: 14px 16px 14px 76px;
+    row-gap: 2px;
+  }
+  .st-cell::before {
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+  }
+  .st-cell .st-lbl2 {
+    grid-column: 1;
+  }
+  .st-cell .st-figure {
+    grid-area: 1/2/3/3;
+    font-size: 1.55rem;
+    justify-content: end;
+    margin: 0;
+  }
+  .st-cell .st-note {
+    grid-row: 2;
+    grid-column: 1;
+    font-size: 0.8125rem;
+  }
+  .st-cell .st-spark,
+  .st-cell .st-meter,
+  .st-cell .st-volume {
+    display: none;
+  }
+  .st-streak {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .st-streak .st-dots {
+    order: 4;
+    grid-template-columns: repeat(30, 1fr);
+    gap: 2px;
+  }
+  .st-streak .st-dots i {
+    height: 14px;
+  }
+}
+@container (max-width:400px) {
+  .st-lead .st-cell {
+    padding-left: 54px;
+    padding-right: 10px;
+  }
+  .st-cell::before {
+    width: 34px;
+    left: 10px;
+  }
+  .st-cell .st-figure {
+    font-size: 1.25rem;
+    max-width: 90px;
+  }
+  .st-cell .st-figure small {
+    font-size: 0.8rem;
+  }
+  .st-meta .m-num {
+    width: auto;
+  }
+  .st .st-streak {
+    font-size: 0.8rem;
   }
 }

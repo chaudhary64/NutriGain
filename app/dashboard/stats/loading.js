@@ -5,15 +5,20 @@ function Bands() {
   return (
     <>
       <Sk w="65%" h={16} className="st-meta" />
-      <div className="st-lead">
-        {[0, 1, 2].map((i) => (
-          <div className="st-cell st-loading" key={i}>
-            <Sk w={110} h={14} className="st-lbl2" />
-            <Sk w={92} h={32} />
-            <Sk w="75%" h={14} className="st-note" />
-            <Sk h={14} />
-          </div>
-        ))}
+      <div className="st-overview">
+        <div className="st-lead">
+          {[0, 1, 2].map((i) => (
+            <div className="st-cell st-loading" key={i}>
+              <Sk w={110} h={14} className="st-lbl2" />
+              <Sk w={92} h={32} />
+              <Sk w="75%" h={14} className="st-note" />
+              <Sk h={14} />
+            </div>
+          ))}
+        </div>
+        <div className="st-streak">
+          <Sk w="100%" h={20} />
+        </div>
       </div>
       <div className="st-bands">
         <div className="m-card">
@@ -65,7 +70,7 @@ export default function StatsPageSkeleton() {
         <div className="st-mast">
           <div className="st-loading">
             <Sk w={106} />
-            <Sk w={260} h={50} />
+            <Sk w={196} h={50} />
           </div>
           <Sk w={255} h={48} r={99} />
         </div>
